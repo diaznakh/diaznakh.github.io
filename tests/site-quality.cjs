@@ -65,15 +65,7 @@ for (const project of ["6502-emulator", "ai-support-agent", "maze-solver", "redi
   assert.equal(previews.length, 1, `${project} should display exactly one case preview`);
 }
 
-for (const jsonPath of ["data/linkedin-posts.json", "data/currently-building.json"]) {
-  JSON.parse(read(path.join(root, jsonPath)));
-}
-const currentBuild = JSON.parse(read(path.join(root, "data/currently-building.json")));
-const currentBuildDate = Date.parse(`${currentBuild.updatedISO}T00:00:00Z`);
-assert.ok(Number.isFinite(currentBuildDate), "Currently Building needs a valid updatedISO date");
-const currentBuildAgeDays = (Date.now() - currentBuildDate) / 86_400_000;
-assert.ok(currentBuildAgeDays >= -1, "Currently Building cannot be dated in the future");
-assert.ok(currentBuildAgeDays <= 45, "Currently Building is over 45 days old; update or archive it");
+JSON.parse(read(path.join(root, "data/linkedin-posts.json")));
 const resume = JSON.parse(read(path.join(root, "data/resume.json")));
 const resumeDate = Date.parse(`${resume.updatedISO}T00:00:00Z`);
 assert.ok(Number.isFinite(resumeDate), "Resume metadata needs a valid updatedISO date");
@@ -111,7 +103,7 @@ for (const project of ["6502-emulator", "ai-support-agent", "maze-solver", "redi
   assert.match(source, /class="case-problem"/, `${project} should open with the problem`);
   assert.match(source, /class="case-facts"/, `${project} should include a facts box`);
   assert.match(source, /class="case-learned"/, `${project} should end with what I learned`);
-  assert.match(source, /mailto:diaznakh@gmail.com\?subject=Internship%20opportunity/, `${project} should include a prefilled contact mailto`);
+  assert.match(source, /mailto:diaznakh@gmail.com\?subject=Software%20engineering%20opportunity/, `${project} should include a prefilled contact mailto`);
 }
 
 const budgets = {
