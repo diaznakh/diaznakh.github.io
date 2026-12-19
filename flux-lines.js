@@ -137,10 +137,10 @@ void main() {
   float reveal = smoothstep(0.2, 0.85, pull);
   float shimmer = vn(p + dir * (t * spd * 0.5), 60.0, 12.0) * uShimmer * (1.0 - reveal * 0.75);
   float lit = clamp(band - shimmer, 0.0, 1.0);
-  float glow = pow(lit, uSharpness) * uGlow * (1.0 + reveal * 0.25);
+  float glow = pow(lit, uSharpness) * uGlow * (1.0 + reveal * 0.7);
   float core = uLine > 0.0 ? smoothstep(uLine + 0.75, uLine - 0.75, pixels) * max(smoothstep(0.08, 0.6, glow), reveal) : 0.0;
   float shine = clamp(glow, 0.0, 1.0);
-  float energy = max(shine * shine, core * 0.85) * uReveal;
+  float energy = max(shine * shine, core * 0.85) * uReveal * (1.0 + reveal * 0.4);
 
   float h = clamp(0.5 + (peaks - peaks2) * 0.8, 0.0, 1.0);
   vec3 tint = palette(h);
@@ -204,15 +204,16 @@ void main() {
   colors.forEach((h, i) => pal.set(hex(h), i * 3));
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Mouse-only: skip magnet/swirl on touch, tablet, and coarse-pointer devices.
-  const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  // any-* so hybrid/Windows laptops with touch still enable mouse; phones stay off.
+  const canHover = matchMedia("(any-hover: hover) and (any-pointer: fine)").matches;
   const interactive = !reduce && canHover;
   const opacity = 0.35;
   const speed = 0.3;
   const dpr = 0.5;
-  const mouseStrength = 1;
-  const mouseRadius = 0.35;
+  const mouseStrength = 2;
+  const mouseRadius = 0.42;
   const mouseDampening = 0.15;
+  const swirlTwist = 3;
 
   const pointer = { x: 0, y: 0, inside: false };
   const magnet = { x: 0, y: 0, active: 0 };
@@ -223,7 +224,7 @@ void main() {
   let last = 0;
   let visible = true;
 
-  const isMouseEvent = (event) => !event.pointerType || event.pointerType === "mouse";
+  const isMouseEvent = (event) => event.pointerType === "mouse";
 
   const render = () => {
     const ratio = canvas.width / Math.max(1, hero.clientWidth);
@@ -246,7 +247,7 @@ void main() {
     if (interactive) {
       gl.uniform4f(u("uMagnet"), magnet.x, magnet.y, magnet.active * mouseStrength, mouseRadius);
       const age = swirl.age;
-      const twist = 1.9 * Math.min(1, age / 0.23) * Math.exp(-Math.max(0, age - 0.23) * 1.1);
+      const twist = swirlTwist * Math.min(1, age / 0.23) * Math.exp(-Math.max(0, age - 0.23) * 1.1);
       gl.uniform4f(u("uSwirl"), swirl.x, swirl.y, canvas.height * 0.22 * (1 + age * 0.5), age < 6 ? twist : 0);
     } else {
       gl.uniform4f(u("uMagnet"), 0, 0, 0, mouseRadius);
