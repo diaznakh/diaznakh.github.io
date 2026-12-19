@@ -3,7 +3,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Zaid Khan — Technical Field Notes</title>
-    <link>https://diaznakh.github.io/#writing</link>
+    <link>https://diaznakh.github.io/writing/</link>
     <description>Notes on C++, systems programming, algorithms, networking, and learning by building.</description>
     <language>en</language>
     <atom:link href="https://diaznakh.github.io/rss.xml" rel="self" type="application/rss+xml" />

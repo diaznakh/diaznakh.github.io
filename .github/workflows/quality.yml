@@ -26,7 +26,6 @@ jobs:
       - name: Validate JSON
         run: |
           python -m json.tool data/linkedin-posts.json >/dev/null
-          python -m json.tool data/currently-building.json >/dev/null
           python -m json.tool data/resume.json >/dev/null
           python -m json.tool data/blog-posts.json >/dev/null
           python -m json.tool lighthouserc.json >/dev/null
@@ -47,7 +46,7 @@ jobs:
       - name: Check external links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --max-retries 2 --timeout 20 --accept 200,204,301,302,307,308,403,429,503 './**/*.html' './**/*.md'
+          args: --no-progress --max-retries 2 --timeout 20 --root-dir . --accept 200,204,301,302,307,308,403,429,503 './**/*.html' './**/*.md'
           fail: true
           token: ${{ secrets.GITHUB_TOKEN }}
 

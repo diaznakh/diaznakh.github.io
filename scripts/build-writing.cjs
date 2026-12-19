@@ -87,7 +87,8 @@ function renderWriting(posts) {
         <p>${escape(newest.summary)}</p>
         ${postLinkOpen(newest, "../", (isExternal(newest) ? "Read " + escape(newest.title) + " on LinkedIn" : "Read " + escape(newest.title)))}${postCta(newest)} <span aria-hidden="true">↗</span></a>
       </article>` : "";
-  const archive = posts.map((post) => `      <article>
+  // Archive omits the featured latest post so it is not listed twice.
+  const archive = posts.slice(1).map((post) => `      <article>
         <time datetime="${post.date}">${displayDate(post.date)}<br>${postDuration(post, false)}</time>
         <div><h2>${escape(post.title)}</h2><p>${escape(post.summary)}</p></div>
         ${postLinkOpen(post, "../", (isExternal(post) ? "Read " + escape(post.title) + " on LinkedIn" : "Read " + escape(post.title)))}${postCta(post)} ↗</a>
@@ -104,7 +105,7 @@ function renderWriting(posts) {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Zaid Khan — Technical Field Notes</title>
-    <link>${origin}#writing</link>
+    <link>${origin}writing/</link>
     <description>Notes on C++, systems programming, algorithms, networking, and learning by building.</description>
     <language>en</language>
     <atom:link href="${origin}rss.xml" rel="self" type="application/rss+xml" />
