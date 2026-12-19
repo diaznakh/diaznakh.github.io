@@ -15,13 +15,15 @@ assert.equal(sorted[0].url, external.url);
 assert.equal(sorted.find((post) => post.path === addition.path).path, addition.path);
 const rendered = renderWriting(sorted);
 for (const post of sorted.filter((post) => post.path)) {
-  for (const name of ["cards", "archive", "rss", "sitemap"]) {
+  for (const name of ["cards", "rss", "sitemap"]) {
     assert.ok(rendered[name].includes(post.path), name + " must include every local article");
   }
 }
 assert.ok(!rendered.cards.includes(external.url));
 assert.ok(!rendered.sitemap.includes("linkedin.com"));
-assert.ok(rendered.archive.includes(external.url));
+// Featured latest post is omitted from the archive listing.
+assert.ok(!rendered.archive.includes(external.url));
+assert.ok(rendered.archive.includes(addition.path));
 assert.ok(rendered.rss.includes(external.url));
 assert.match(rendered.featured, /Launch &lt;post&gt; &amp; &quot;notes&quot;/);
 assert.ok(rendered.featured.includes(external.url));
@@ -30,6 +32,7 @@ assert.match(rendered.featured, /Read on LinkedIn/);
 assert.ok(!posts.filter((post) => post.path).some((post) => rendered.featured.includes(post.path)));
 assert.match(rendered.cards, /CPU &lt;flags&gt; &amp; &quot;state&quot;/);
 assert.match(rendered.rss, /Sat, 05 Sep 2026 18:30:00 GMT/);
+assert.match(rendered.rss, /https:\/\/diaznakh\.github\.io\/writing\//);
 assert.throws(() => validatePosts([...posts, posts[0]]), /Duplicate/);
 assert.throws(() => validatePosts([{ ...addition, date: "2026-02-30" }]), /date/);
 assert.throws(() => validatePosts([{ ...addition, path: "blog/../../index.html" }]), /path/);
