@@ -108,7 +108,7 @@ for (const project of ["6502-emulator", "ai-support-agent", "maze-solver", "redi
 
 const budgets = {
   ".js": 45 * 1024,
-  ".css": 70 * 1024,
+  ".css": 80 * 1024, // room for the 404 pixel data-URI backdrop
   ".png": 750 * 1024,
   ".webp": 250 * 1024
 };
