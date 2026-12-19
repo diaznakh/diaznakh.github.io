@@ -1,6 +1,7 @@
 \documentclass[letterpaper,10pt]{article}
 
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[left=0.55in,right=0.55in,top=0.45in,bottom=0.45in]{geometry}
 \usepackage{titlesec}
 \usepackage{enumitem}
@@ -37,35 +38,35 @@ Srinagar, Jammu and Kashmir\\[2pt]
 
 \section*{Education}
 \textbf{National Institute of Technology Srinagar} \hfill Expected 2027\\
-Bachelor of Technology
+Bachelor of Technology, Chemical Engineering
 
 \section*{Projects}
 
-\textbf{ResearchComb} \textbar\ Python, Markdown, Research Workflows \hfill 2026
-\begin{itemize}
-  \item Built an open-source skill bundle for OpenAI Codex and Google Antigravity (AI coding assistants), with twelve research workflows plus an update command covering literature search, comparison, drafting, critique, and citation checks.
-  \item Designed a shared evidence record that separates source identity, access, and claim support; recorded Codex tests include 11/11 focused workflow cases and a 567-word comb-paper draft within the requested range.
-\end{itemize}
-
-\textbf{AI-Powered Customer Support Agent} \textbar\ Python, NLP, BM25, Evaluation \hfill 2026
-\begin{itemize}
-  \item Processed a 2.8M-record support dataset into 154,976 customer-agent pairs, with chronological conversation splits, duplicate removal, PII redaction, and leakage checks.
-  \item Implemented an eight-class Naive Bayes intent classifier, top-five BM25 retrieval, evidence-grounded reply drafting, and confidence- and risk-based escalation guardrails.
-  \item Built a reproducible evaluation harness across macro-F1, routing safety, automation coverage, escalation recall, and latency (95.95\% escalation recall on 150 held-out cases).
-\end{itemize}
-
-\textbf{Redis-Compatible In-Memory Server} \textbar\ C++17, TCP/IP, RESP, Multithreading \hfill 2025 -- 2026
+\textbf{\href{https://github.com/diaznakh/Redis-Server}{Redis-Compatible In-Memory Server}} \textbar\ C++17, TCP/IP, RESP, Multithreading \hfill 2025 -- 2026
 \begin{itemize}
   \item Built a minimal Redis-compatible server with POSIX TCP sockets and RESP, supporting PING, SET, GET, DEL, KEYS, and SAVE.
   \item Handled concurrent connections with a thread-per-client model and mutex-protected unordered map storage.
   \item Added automatic snapshot persistence on writes and startup reload; verified live TCP round trips and recovery across restarts.
 \end{itemize}
 
-\textbf{Standalone MOS 6502 CPU Core} \textbar\ C++17, CPU Emulation, Testing \hfill 2025 -- 2026
+\textbf{\href{https://github.com/diaznakh/NES-Emulator-in-Cpp/tree/my-cpu-changes}{Standalone MOS 6502 CPU Core}} \textbar\ C++17, CPU Emulation, Testing \hfill 2025 -- 2026
 \begin{itemize}
   \item Completed an unfinished MOS 6502 CPU core with a 64\,KB memory bus, instruction execution, and reset, IRQ, and NMI handling.
   \item Corrected binary and decimal-mode ADC/SBC, branch and page-crossing penalties, zero-page wrapping, stack operations, flags, BRK, and RTI.
   \item Added a runnable machine-code demo and 13 instruction-level tests covering arithmetic, branches, subroutines, stack behavior, and interrupts; all tests pass.
+\end{itemize}
+
+\textbf{\href{https://github.com/diaznakh/ResearchComb}{ResearchComb}} \textbar\ Python, Markdown, Research Workflows \hfill 2026
+\begin{itemize}
+  \item Built an open-source skill bundle for OpenAI Codex and Google Antigravity (AI coding assistants), with twelve research workflows plus an update command covering literature search, comparison, drafting, critique, and citation checks.
+  \item Designed a shared evidence record that separates source identity, access, and claim support; recorded Codex tests include 11/11 focused workflow cases and a 567-word comb-paper draft within the requested range.
+\end{itemize}
+
+\textbf{\href{https://github.com/diaznakh/Hiver-AiChatBot}{AI-Powered Customer Support Agent}} \textbar\ Python, NLP, BM25, Evaluation \hfill 2026
+\begin{itemize}
+  \item Processed a 2.8M-record support dataset into 154,976 customer-agent pairs, with chronological conversation splits, duplicate removal, PII redaction, and leakage checks.
+  \item Implemented an eight-class Naive Bayes intent classifier, top-five BM25 retrieval, evidence-grounded reply drafting, and confidence- and risk-based escalation guardrails.
+  \item Built a reproducible evaluation harness across macro-F1, routing safety, automation coverage, escalation recall, and latency (95.95\% escalation recall on 150 held-out cases).
 \end{itemize}
 
 \section*{Technical Skills}
@@ -81,7 +82,7 @@ Bachelor of Technology
 \textbf{Cursor Hackathon} \hfill March 2026\\
 \textit{Lead Organiser} \hfill NIT Srinagar
 \begin{itemize}
-  \item Led planning and execution of a two-day national-level hackathon in Kashmir, attracting 600+ students, developers, and technology enthusiasts.
+  \item Led planning and execution of India's first Cursor Hackathon at NIT Srinagar, attracting 600+ students, developers, and technology enthusiasts.
   \item Coordinated logistics, participant operations, outreach, and on-ground execution across the two-day event.
 \end{itemize}
 
