@@ -275,10 +275,56 @@ em { color:var(--acid); font-family:Georgia,"Times New Roman",serif; font-weight
 
 .stack-strip { display:grid; grid-template-columns:1fr 3fr; padding:28px 4vw; background:var(--acid); color:var(--ink); font:.72rem ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:.09em; }
 .stack-strip p { margin:0; }
-.contact { padding:130px 4vw 100px; }
+.contact { padding:130px 4vw 100px; overflow:visible; }
 .contact h2 { max-width:1100px; margin:50px 0 80px; font-size:clamp(3.6rem,8vw,8.5rem); line-height:.96; letter-spacing:-.065em; }
 .contact h2 em { white-space:nowrap; }
-.contact-links { display:flex; flex-wrap:wrap; gap:1.2rem 3rem; padding-top:28px; border-top:1px solid var(--line); font-size:.8rem; text-transform:uppercase; letter-spacing:.1em; }
+.contact-footer-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2.4rem 3rem; padding-top:28px; border-top:1px solid var(--line); }
+.contact-links { display:flex; flex-wrap:wrap; gap:1.2rem 3rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.1em; }
+
+/* LinkedIn 3D icon + hover profile card — adapted from vikas7754/evil-mule-52 (MIT) */
+.li-card { position:relative; z-index:6; flex:0 0 auto; width:55px; height:55px; margin:0 4px 0 0; padding:0 20px 0 0; font-size:17px; overflow:visible; }
+.li-card-tooltip { position:absolute; top:0; right:0; left:auto; width:max-content; max-width:min(280px,calc(100vw - 2.5rem)); padding:10px; border-radius:15px; opacity:0; visibility:hidden; pointer-events:none; transform:none; transition:top .3s ease,opacity .3s ease,visibility .3s ease; box-shadow:inset 5px 5px 5px rgba(0,0,0,.2),inset -5px -5px 15px rgba(255,255,255,.06),5px 5px 15px rgba(0,0,0,.35),-5px -5px 15px rgba(255,255,255,.04); }
+.li-card-profile { padding:10px; border:1px solid rgba(201,255,74,.35); border-radius:10px 15px; background:#151714; }
+.li-card:hover .li-card-tooltip,
+.li-card:focus-within .li-card-tooltip,
+.li-card:has(.li-card-btn:focus-visible) .li-card-tooltip { top:-150px; opacity:1; visibility:visible; pointer-events:auto; }
+.li-card-btn { position:relative; display:block; color:var(--paper); text-decoration:none; }
+.li-card-btn:focus-visible { outline-offset:8px; }
+.li-card-layer { position:relative; width:55px; height:55px; transition:transform .3s ease; }
+.li-card:hover .li-card-layer,
+.li-card:focus-within .li-card-layer,
+.li-card-btn:focus-visible .li-card-layer { transform:rotate(-35deg) skew(20deg); }
+.li-card-layer span { position:absolute; inset:0; width:100%; height:100%; border:1px solid var(--acid); border-radius:5px; color:var(--acid); transition:transform .3s ease,opacity .3s ease,box-shadow .3s ease; }
+.li-card:hover .li-card-layer span,
+.li-card:focus-within .li-card-layer span,
+.li-card-btn:focus-visible .li-card-layer span { box-shadow:-1px 1px 3px var(--acid); }
+.li-card-label { position:absolute; left:50%; bottom:-5px; color:var(--acid); font-weight:500; letter-spacing:.04em; white-space:nowrap; opacity:0; pointer-events:none; transform:translateX(-50%); transition:bottom .3s ease,opacity .3s ease; }
+.li-card:hover .li-card-label,
+.li-card:focus-within .li-card-label,
+.li-card-btn:focus-visible .li-card-label { bottom:-35px; opacity:1; }
+.li-card:hover .li-card-layer span:nth-child(1),
+.li-card:focus-within .li-card-layer span:nth-child(1),
+.li-card-btn:focus-visible .li-card-layer span:nth-child(1) { opacity:.2; }
+.li-card:hover .li-card-layer span:nth-child(2),
+.li-card:focus-within .li-card-layer span:nth-child(2),
+.li-card-btn:focus-visible .li-card-layer span:nth-child(2) { opacity:.4; transform:translate(5px,-5px); }
+.li-card:hover .li-card-layer span:nth-child(3),
+.li-card:focus-within .li-card-layer span:nth-child(3),
+.li-card-btn:focus-visible .li-card-layer span:nth-child(3) { opacity:.6; transform:translate(10px,-10px); }
+.li-card:hover .li-card-layer span:nth-child(4),
+.li-card:focus-within .li-card-layer span:nth-child(4),
+.li-card-btn:focus-visible .li-card-layer span:nth-child(4) { opacity:.8; transform:translate(15px,-15px); }
+.li-card:hover .li-card-layer span:nth-child(5),
+.li-card:focus-within .li-card-layer span:nth-child(5),
+.li-card-btn:focus-visible .li-card-layer span:nth-child(5) { opacity:1; transform:translate(20px,-20px); }
+.li-card-icon { display:grid; place-items:center; font-size:30px; line-height:1; background:var(--ink); color:var(--acid); fill:var(--acid); }
+.li-card-icon svg,.li-card-icon path { display:block; width:.9em; height:.9em; fill:var(--acid); }
+.li-card-user { display:flex; gap:10px; align-items:center; }
+.li-card-avatar { display:flex; align-items:center; justify-content:center; width:50px; height:50px; flex:0 0 auto; border:1px solid var(--acid); border-radius:10px; background:var(--ink); color:var(--acid); font-size:1.15rem; font-weight:700; letter-spacing:.02em; }
+.li-card-details { display:flex; flex-direction:column; gap:.15rem; min-width:0; color:var(--paper); }
+.li-card-name { color:var(--acid); font-size:1.05rem; font-weight:700; line-height:1.2; }
+.li-card-handle { color:#c4c7be; font-size:.72rem; line-height:1.35; overflow-wrap:anywhere; }
+.li-card-about { margin:0; padding-top:6px; color:#c4c7be; font-size:.78rem; line-height:1.4; }
 footer { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:32px 4vw; border-top:1px solid var(--line); color:#8a8c84; font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; }
 footer p { margin:0; } footer>a:last-child { justify-self:end; }
 
@@ -504,11 +550,25 @@ footer p { margin:0; } footer>a:last-child { justify-self:end; }
   .single-grid-demo { width:100vw; margin-block:4rem; padding:24px 5vw; } .single-grid-actions { width:100%; } .single-grid-actions button { flex:1; }
   .article-header { height:74px; padding:0 5vw; } .article-shell { padding:80px 0; } .article-shell h1 { font-size:15vw; } .article-nav { margin:-35px auto 70px; grid-template-columns:1fr; } .article-nav a+a { border-left:0; border-top:1px solid rgba(12,13,12,.14); text-align:left; } .project-shell { padding:70px 0 90px; } .project-shell>h1 { font-size:16vw; } .case-architecture { margin:70px 0; padding:26px; } .case-story-grid section { padding:28px; } .case-detail-section { margin:70px 0; } .case-implementation li { grid-template-columns:42px 1fr; } .case-results { margin:70px 0; } .case-evidence { margin:70px 0; padding:28px; } .case-evidence-list { grid-template-columns:1fr; } .case-next { padding:32px; }
   .writing-shell { padding:110px 0 80px; } .writing-archive article { grid-template-columns:1fr; gap:12px; } .writing-archive a { white-space:normal; }
-  .contact-links { flex-direction:column; } footer { grid-template-columns:1fr 1fr; padding:28px 5vw; } footer p { display:none; }
+  .contact-footer-row { flex-direction:column; align-items:flex-start; gap:1.6rem 2rem; } .contact-links { flex-direction:column; }
+  .li-card { order:-1; margin:4px 0 48px 22px; padding:0 24px 0 0; } .li-card-tooltip { left:0; right:auto; max-width:min(280px,calc(100vw - 10vw)); }
+  footer { grid-template-columns:1fr 1fr; padding:28px 5vw; } footer p { display:none; }
 }
 @media (hover:none) and (pointer:coarse) {
 }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } .motion-ready [data-reveal] { opacity:1; translate:none; } .wordmark-dot { animation:none!important; } .wordmark:hover .wordmark-dot,.wordmark:focus-visible .wordmark-dot { transform:none; } }
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+  .motion-ready [data-reveal] { opacity:1; translate:none; }
+  .wordmark-dot { animation:none!important; }
+  .wordmark:hover .wordmark-dot,.wordmark:focus-visible .wordmark-dot { transform:none; }
+  .li-card:hover .li-card-layer,
+  .li-card:focus-within .li-card-layer,
+  .li-card-btn:focus-visible .li-card-layer { transform:none; }
+  .li-card:hover .li-card-layer span,
+  .li-card:focus-within .li-card-layer span,
+  .li-card-btn:focus-visible .li-card-layer span { transform:none; box-shadow:none; }
+}
 
 .case-preview { margin:3.5rem 0 0; background:#121512; border:1px solid #343731; }
 .case-preview img { display:block; width:100%; height:auto; }
