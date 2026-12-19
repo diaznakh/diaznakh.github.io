@@ -204,9 +204,9 @@ void main() {
   colors.forEach((h, i) => pal.set(hex(h), i * 3));
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // any-* so hybrid/Windows laptops with touch still enable mouse; phones stay off.
-  const canHover = matchMedia("(any-hover: hover) and (any-pointer: fine)").matches;
-  const interactive = !reduce && canHover;
+  // No hover media-query gate — OS quirks can falsely report no hover on desktop.
+  // Touch/pen never pass isMouseEvent, so magnet/swirl stay inert on phones/tablets.
+  const interactive = !reduce;
   const opacity = 0.35;
   const speed = 0.3;
   const dpr = 0.5;
