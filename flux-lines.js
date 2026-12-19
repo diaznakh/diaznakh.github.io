@@ -204,14 +204,26 @@ void main() {
   colors.forEach((h, i) => pal.set(hex(h), i * 3));
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Mouse-only: skip magnet/swirl on touch, tablet, and coarse-pointer devices.
+  const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const interactive = !reduce && canHover;
   const opacity = 0.35;
   const speed = 0.3;
   const dpr = 0.5;
+  const mouseStrength = 1;
+  const mouseRadius = 0.35;
+  const mouseDampening = 0.15;
+
+  const pointer = { x: 0, y: 0, inside: false };
+  const magnet = { x: 0, y: 0, active: 0 };
+  const swirl = { x: 0, y: 0, age: 10 };
 
   let time = 0;
   let raf = 0;
   let last = 0;
   let visible = true;
+
+  const isMouseEvent = (event) => !event.pointerType || event.pointerType === "mouse";
 
   const render = () => {
     const ratio = canvas.width / Math.max(1, hero.clientWidth);
@@ -231,9 +243,15 @@ void main() {
     gl.uniform1f(u("uMaxHalf"), 28 * ratio);
     gl.uniform3fv(u("uColors[0]"), pal);
     gl.uniform1i(u("uColorCount"), colors.length);
-    // Mouse magnet + click swirl disabled for a calm editorial look
-    gl.uniform4f(u("uMagnet"), 0, 0, 0, 0.35);
-    gl.uniform4f(u("uSwirl"), 0, 0, 1, 0);
+    if (interactive) {
+      gl.uniform4f(u("uMagnet"), magnet.x, magnet.y, magnet.active * mouseStrength, mouseRadius);
+      const age = swirl.age;
+      const twist = 1.9 * Math.min(1, age / 0.23) * Math.exp(-Math.max(0, age - 0.23) * 1.1);
+      gl.uniform4f(u("uSwirl"), swirl.x, swirl.y, canvas.height * 0.22 * (1 + age * 0.5), age < 6 ? twist : 0);
+    } else {
+      gl.uniform4f(u("uMagnet"), 0, 0, 0, mouseRadius);
+      gl.uniform4f(u("uSwirl"), 0, 0, 1, 0);
+    }
     gl.uniform1f(u("uReveal"), 1);
     gl.uniform1f(u("uLight"), 0);
     gl.uniform1f(u("uOpaque"), 0);
@@ -248,6 +266,20 @@ void main() {
     const dt = last ? Math.min(Math.max((now - last) / 1000, 0.0005), 0.05) : 1 / 60;
     last = now;
     time += dt;
+
+    if (interactive) {
+      swirl.age += dt;
+      const engaged = pointer.inside;
+      const follow = mouseDampening > 0 ? 1 - Math.exp(-dt / mouseDampening) : 1;
+      if (engaged) {
+        magnet.x += (pointer.x - magnet.x) * follow;
+        magnet.y += (pointer.y - magnet.y) * follow;
+      }
+      const target = engaged ? 1 : 0;
+      magnet.active += (target - magnet.active) * (1 - Math.exp(-dt / 0.3));
+      if (Math.abs(target - magnet.active) < 0.001) magnet.active = target;
+    }
+
     render();
     raf = requestAnimationFrame(frame);
   };
@@ -264,6 +296,43 @@ void main() {
     wake();
   };
 
+  // Map client coords into half-res canvas space (gl_FragCoord origin is bottom-left).
+  // Listen on window/hero — canvas has pointer-events:none so links stay clickable.
+  const locate = (event) => {
+    const rect = hero.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const ratio = canvas.width / Math.max(1, rect.width);
+    pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+    pointer.x = x * ratio;
+    pointer.y = (rect.height - y) * ratio;
+  };
+
+  const onPointerMove = (event) => {
+    if (!isMouseEvent(event)) return;
+    const wasInside = pointer.inside;
+    locate(event);
+    if (pointer.inside && !wasInside && magnet.active < 0.05) {
+      magnet.x = pointer.x;
+      magnet.y = pointer.y;
+    }
+    wake();
+  };
+
+  const onPointerDown = (event) => {
+    if (!isMouseEvent(event)) return;
+    onPointerMove(event);
+    if (!pointer.inside) return;
+    swirl.x = pointer.x;
+    swirl.y = pointer.y;
+    swirl.age = 0;
+    wake();
+  };
+
+  const onPointerLeave = () => {
+    pointer.inside = false;
+  };
+
   new ResizeObserver(resize).observe(hero);
   new IntersectionObserver((entries) => {
     visible = entries.some((entry) => entry.isIntersecting);
@@ -274,6 +343,13 @@ void main() {
     last = 0;
     wake();
   });
+
+  if (interactive) {
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    hero.addEventListener("pointerleave", onPointerLeave);
+  }
 
   resize();
 })();
