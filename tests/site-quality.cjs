@@ -131,6 +131,18 @@ assert.match(styles, /--ink:#0c0d0c/, "site ink color must remain #0c0d0c");
 assert.match(styles, /--paper:#f1f0e9/, "site paper color must remain #f1f0e9");
 assert.match(styles, /--acid:#c9ff4a/, "site acid color must remain #c9ff4a");
 
+const homepage = read(path.join(root, "index.html"));
+assert.match(homepage, /data-stroke-heading/, "homepage hero must mount Stroke Text");
+assert.match(homepage, /I build software/, "homepage hero wording must stay intact");
+assert.match(homepage, /close to the metal\./, "homepage hero second line must stay intact");
+assert.match(homepage, /stroke-text\.js/, "homepage must load the Stroke Text script");
+assert.match(homepage, /stroke-text\.css/, "homepage must load the StrokeText styles");
+assert.ok(!homepage.includes("#A78BFA") && !homepage.includes("#a78bfa"), "homepage must not use React Bits default purple");
+const strokeJs = read(path.join(root, "stroke-text.js"));
+assert.match(strokeJs, /prefers-reduced-motion/, "StrokeText must respect reduced motion");
+assert.match(strokeJs, /Commons Clause/, "StrokeText port must keep the React Bits license notice");
+assert.ok(!strokeJs.includes("#A78BFA") && !strokeJs.includes("#a78bfa"), "StrokeText must not use the default purple stroke");
+
 const reflectiveJs = read(path.join(root, "reflective-card.js"));
 assert.match(reflectiveJs, /rootMargin:\s*"280px 0px"/, "reflective card should lazy-boot near the viewport");
 assert.match(reflectiveJs, /2023BCHE008|uTheme/, "reflective card script should remain present");

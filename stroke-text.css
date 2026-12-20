@@ -1,0 +1,58 @@
+/* Stroke Text — ported from React Bits (https://reactbits.dev/text-animations/stroke-text), MIT + Commons Clause.
+ * Copyright (c) 2026 David Haz. */
+
+.stroke-text {
+  display: block;
+  width: 100%;
+  line-height: 0;
+}
+
+.stroke-text__svg {
+  display: block;
+  width: min(100%, var(--stroke-text-width, 600px));
+  height: auto;
+  margin: 0;
+  overflow: visible;
+}
+
+.stroke-text__stroke,
+.stroke-text__fill {
+  user-select: none;
+}
+
+.hero-title__fallback {
+  display: block;
+}
+
+.hero-title.is-stroke-ready .hero-title__fallback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hero-title__lines {
+  display: block;
+}
+
+.hero-title__lines .stroke-text + .stroke-text {
+  margin-top: 0.02em;
+}
+
+.hero-title__lines .stroke-text--em .stroke-text__fill,
+.hero-title__lines .stroke-text--em .stroke-text__stroke {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-title.is-stroke-ready .stroke-text__stroke {
+    stroke-dashoffset: 0 !important;
+  }
+}
