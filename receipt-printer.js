@@ -131,6 +131,7 @@
   };
 
   const resetVisual = () => {
+    clearFreePaper();
     paper.style.opacity = "";
     paper.style.filter = "";
     feed.style.height = "0px";
@@ -265,6 +266,7 @@
   const finishGone = () => {
     motionFrame = 0;
     drag = null;
+    clearFreePaper();
     setState("gone");
     feed.style.height = "0px";
     feed.style.overflow = "";
@@ -277,15 +279,47 @@
     announce("Receipt torn off.");
   };
 
+  const clearFreePaper = () => {
+    if (paper.parentElement !== feed) {
+      feed.appendChild(paper);
+    }
+    paper.style.position = "";
+    paper.style.left = "";
+    paper.style.top = "";
+    paper.style.width = "";
+    paper.style.margin = "";
+    paper.style.transform = "";
+    paper.style.transformOrigin = "";
+    paper.style.zIndex = "";
+    paper.style.pointerEvents = "";
+  };
+
   const startFall = (vx = 0, vy = 0) => {
     clearTimers();
     drag = null;
-    // Keep the release pose; fall continues from here (no snap to origin).
     const release = { ...pose };
-    setPose(release.x, release.y, release.rot);
     setTear(1);
+
+    // Feed perspective makes position:fixed local — reparent to body.
+    // Measure the untransformed layout box first, then re-apply the drag pose
+    // so release does not jump from AABB vs transform mismatch.
+    setPose(0, 0, 0);
+    stage.style.setProperty("--rp-curl", "0");
+    paper.style.transform = "none";
+    const layoutRect = paper.getBoundingClientRect();
+    document.body.appendChild(paper);
+    paper.style.position = "fixed";
+    paper.style.left = `${layoutRect.left}px`;
+    paper.style.top = `${layoutRect.top}px`;
+    paper.style.width = `${layoutRect.width}px`;
+    paper.style.margin = "0";
+    paper.style.transformOrigin = "50% 100%";
+    paper.style.transform = `translate3d(${release.x}px, ${release.y}px, 0) rotate(${release.rot}deg)`;
+    paper.style.zIndex = "40";
+    paper.style.pointerEvents = "none";
     setState("falling");
-    feed.style.overflow = "visible";
+    feed.style.height = "0px";
+    feed.style.overflow = "hidden";
     announce("Receipt torn from the printer.");
 
     if (reduceMotion.matches) {
@@ -297,13 +331,12 @@
     let x = release.x;
     let y = release.y;
     let rot = release.rot;
-    // Gentle drop from the torn pose — avoid a hard downward impulse that
-    // reads as a teleport back through the slot.
-    let velX = vx * 0.4 + (release.x === 0 ? (Math.random() * 60 - 30) : Math.sign(release.x) * 55);
-    let velY = Math.max(60, Math.min(220, Math.abs(vy) * 0.2 + 90));
-    let velR = rot * 0.55 + (Math.random() * 50 - 25);
+    let velX = vx * 0.35 + (release.x === 0 ? (Math.random() * 60 - 30) : Math.sign(release.x) * 55);
+    let velY = Math.max(90, Math.min(240, Math.abs(vy) * 0.22 + 100));
+    let velR = rot * 0.55 + (Math.random() * 48 - 24);
     let last = performance.now();
-    const killY = Math.max(window.innerHeight, paperHeight) + paperHeight;
+    const startY = y;
+    const killY = window.innerHeight + layoutRect.height + 80;
 
     const tick = (now) => {
       if (state !== "falling") return;
@@ -313,8 +346,8 @@
       x += velX * dt;
       y += velY * dt;
       rot += velR * dt;
-      setPose(x, y, rot);
-      const fade = Math.max(0, 1 - Math.max(0, y - release.y - paperHeight * 0.2) / (killY * 0.85));
+      paper.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg)`;
+      const fade = Math.max(0, 1 - Math.max(0, y - startY - layoutRect.height * 0.1) / (killY * 0.9));
       paper.style.opacity = String(fade);
 
       if (y < killY && fade > 0.02) {
