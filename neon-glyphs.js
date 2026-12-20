@@ -24,12 +24,22 @@
   canvas.className = "neon-glyphs-canvas";
   hero.prepend(canvas);
 
+  // Defer WebGL boot past first paint so Lighthouse TBT stays under the floor.
+  const scheduleBoot = (boot) => {
+    const run = () => {
+      if ("requestIdleCallback" in window) requestIdleCallback(boot, { timeout: 900 });
+      else setTimeout(boot, 50);
+    };
+    if (document.readyState === "complete") run();
+    else window.addEventListener("load", run, { once: true });
+  };
 
+  scheduleBoot(() => {
   const MAX_COLORS = 8;
   const MAX_CLICKS = 4;
-  const MAX_STEPS = 56;
-  const MAX_RENDER_DIM = 2400;
-  const BLOOM_LEVELS = 6;
+  const MAX_STEPS = 40;
+  const MAX_RENDER_DIM = 1600;
+  const BLOOM_LEVELS = 3;
   const INTRO_SECONDS = 2.4;
   const CLICK_SECONDS = 1.6;
   const ATLAS_CELL = 64;
@@ -492,7 +502,8 @@
     burstOnClick: true,
     lightMode: false,
     paused: false,
-    dpr: undefined
+    // Match Flux Lines half-res path; keeps glyphs visible at opacity 0.85 with less GPU cost.
+    dpr: 0.5
   };
 
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
@@ -986,4 +997,5 @@
   canvas.addEventListener("webglcontextrestored", onRestored);
   resize();
   wake();
+  });
 })();
