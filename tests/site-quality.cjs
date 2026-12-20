@@ -126,6 +126,43 @@ const specularJs = read(path.join(root, "specular-button.js"));
 assert.match(specularJs, /MAX_ACTIVE_LIGHTS/, "specular buttons must cap concurrent WebGL contexts");
 assert.match(specularJs, /card-nav__cta/, "specular pool must prioritize the nav GitHub CTA");
 
+const specularCss = read(path.join(root, "specular-button.css"));
+assert.match(specularCss, /--sb-rim/, "specular buttons need a CSS acid rim when WebGL slots are full");
+assert.match(specularCss, /--sb-glow/, "specular buttons need a CSS edge glow fallback");
+assert.match(
+  specularCss,
+  /\.project-case-actions a\.specular-button:not\(:first-child\)[\s\S]*?--sb-text-color:\s*#0c0d0c/,
+  "secondary case-study CTAs must use ink text on paper pages"
+);
+assert.match(
+  specularCss,
+  /\.project-folder-meta \.specular-button\.project-open[\s\S]*?padding:\s*10px 18px 10px 0/,
+  "folder project CTAs must flush label text with paragraphs"
+);
+
+const folderCss = read(path.join(root, "folder.css"));
+assert.match(folderCss, /\.project-folders\s*\{[^}]*align-items:\s*stretch/, "project folder grid must stretch cards for shared CTA baseline");
+assert.match(folderCss, /grid-template-rows:\s*subgrid/, "folder cards must subgrid so titles, paragraphs, and CTAs share row tracks");
+assert.match(folderCss, /\.project-folder-meta\s*\{[^}]*display:\s*contents/, "folder meta must hoist children into the card subgrid");
+assert.match(
+  folderCss,
+  /@supports not \(grid-template-rows:\s*subgrid\)[\s\S]*margin-top:\s*auto/,
+  "Explore case study buttons need a flex fallback baseline without subgrid"
+);
+assert.match(
+  folderCss,
+  /@supports not \(grid-template-rows:\s*subgrid\)[\s\S]*min-height:\s*calc\(1\.12em \* 2\)/,
+  "without subgrid, titles reserve two lines so paragraphs start level"
+);
+
+for (const project of ["6502-emulator", "ai-support-agent", "maze-solver", "redis-server", "researchcomb"]) {
+  const source = read(path.join(root, "projects", project, "index.html"));
+  assert.ok(
+    !/data-sb-text="#f1f0e9"/.test(source),
+    `${project} must not use paper-colored specular button text on paper pages`
+  );
+}
+
 assert.match(styles, /\.hero\s*\{[^}]*background:\s*var\(--ink\)/, "hero must keep an ink background fallback");
 assert.match(styles, /--ink:#0c0d0c/, "site ink color must remain #0c0d0c");
 assert.match(styles, /--paper:#f1f0e9/, "site paper color must remain #f1f0e9");

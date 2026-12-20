@@ -278,7 +278,7 @@
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 48px 28px;
   justify-items: stretch;
-  align-items: start;
+  align-items: stretch;
   padding: 36px 12px 48px;
   border-top: 1px solid #cac9c1;
   overflow: visible;
@@ -296,31 +296,32 @@
   width: 100%;
   max-width: none;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 18px;
+  display: grid;
+  /* Subgrid: number/status/title/paragraph/proof/CTA share row tracks across a desktop band. */
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: span 7;
+  align-items: start;
+  justify-items: start;
+  row-gap: 0;
+  column-gap: 0;
   text-align: left;
   box-sizing: border-box;
   padding: 0 8px;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
 }
 
 .project-folder-card .folder-root {
   /* Extra stage room for spread pages when open */
-  align-self: center;
+  justify-self: center;
   margin: 28px auto 44px;
 }
 
+/* Hoist meta children into the card subgrid so peers align across columns. */
 .project-folder-meta {
-  width: 100%;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-  overflow-wrap: anywhere;
-  word-break: normal;
-  hyphens: auto;
+  display: contents;
 }
 
 .project-folder-meta .project-number {
@@ -343,6 +344,7 @@
   color: #55564f;
   line-height: 1.55;
   font-size: 0.95rem;
+  align-self: start;
 }
 
 .project-folder-meta .project-proof {
@@ -353,17 +355,52 @@
 
 .project-folder-meta .project-open {
   display: inline-flex;
-  margin-top: 0.25rem;
+  margin-top: 0;
+  padding-top: 0.85rem;
   font: 0.65rem ui-monospace, SFMono-Regular, Menlo, monospace;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   border-bottom: 0;
-  padding-bottom: 0;
   color: var(--ink, #0c0d0c);
+  align-self: start;
 }
 
 .project-folder-meta .project-status {
   margin-bottom: 0.7rem;
+}
+
+/* Fallback when subgrid is unavailable: reserve two title lines + pin CTAs. */
+@supports not (grid-template-rows: subgrid) {
+  .project-folder-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    height: 100%;
+    grid-row: auto;
+  }
+
+  .project-folder-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    hyphens: auto;
+  }
+
+  .project-folder-meta h2,
+  .project-folder-meta h3 {
+    min-height: calc(1.12em * 2);
+  }
+
+  .project-folder-meta .project-open {
+    margin-top: auto;
+  }
 }
 
 .project-folder-meta .project-meta-line {
