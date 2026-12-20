@@ -40,19 +40,22 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const PRINT_MS = 2200;
   const INTRO_MS = 620;
+  const TEAR_MS = 1650;
   const TEAR_DRAG = 56;
   const TEAR_FLICK = 900;
-  const MAX_LIFT = 24;
-  const MAX_TWIST = 10;
+  const MAX_LIFT = 36;
+  const MAX_TWIST = 12;
 
   let state = "idle";
   let printTimer = 0;
   let introTimer = 0;
   let tearTimer = 0;
   let printFrame = 0;
+  let tearFrame = 0;
   let drag = null;
   let tornOnce = false;
   let paperHeight = 420;
+  let pose = { x: 0, y: 0, rot: 0 };
 
   const pickQuote = () => QUOTES[Math.floor(Math.random() * QUOTES.length)];
 
@@ -77,10 +80,23 @@
   };
 
   const setDrag = (x = 0, y = 0, rot = 0) => {
+    pose = { x, y, rot };
     stage.style.setProperty("--rp-drag-x", `${x}px`);
     stage.style.setProperty("--rp-drag-y", `${y}px`);
     stage.style.setProperty("--rp-drag-rot", `${rot}deg`);
   };
+
+  const setPaperOpacity = (value) => {
+    paper.style.opacity = String(Math.max(0, Math.min(1, value)));
+  };
+
+  const easeInOutCubic = (t) => (t < 0.5
+    ? 4 * t * t * t
+    : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  const easeInCubic = (t) => t * t * t;
 
   const measurePaper = () => {
     const previousHeight = feed.style.height;
@@ -118,14 +134,21 @@
       cancelAnimationFrame(printFrame);
       printFrame = 0;
     }
+    if (tearFrame) {
+      cancelAnimationFrame(tearFrame);
+      tearFrame = 0;
+    }
   };
 
   const resetVisual = () => {
     paper.style.transform = "";
     paper.style.opacity = "";
+    paper.style.filter = "";
     setDrag(0, 0, 0);
     feed.style.height = "0px";
+    feed.style.overflow = "";
     stage.style.setProperty("--rp-feed", "0");
+    stage.style.setProperty("--rp-curl", "0.45");
   };
 
   const markPrinted = () => {
@@ -179,9 +202,16 @@
   };
 
   const finishTear = () => {
+    tearFrame = 0;
     setState("torn");
     feed.style.height = "0px";
+    feed.style.overflow = "";
     stage.style.setProperty("--rp-feed", "0");
+    stage.style.setProperty("--rp-curl", "0.45");
+    paper.style.transform = "";
+    paper.style.opacity = "";
+    paper.style.filter = "";
+    setDrag(0, 0, 0);
     paper.setAttribute("aria-hidden", "true");
     announce("Receipt torn off. Print again with the button or by clicking the printer.");
     try {
@@ -191,26 +221,71 @@
     }
   };
 
+  // Smooth peel → lift → fade. Used for drag-threshold completion and
+  // programmatic/automatic tear (same motion either way).
   const tearOff = (vx = 0, vy = 0) => {
     if (state !== "printed") return;
+
+    const start = { ...pose };
     clearTimers();
     drag = null;
     tornOnce = true;
     setState("tearing");
-    setDrag(0, 0, 0);
     feed.style.height = `${paperHeight}px`;
+    feed.style.overflow = "visible";
+    setPaperOpacity(1);
+    paper.style.transform = "";
+    announce("Tearing receipt.");
 
     if (reduceMotion.matches) {
-      paper.style.opacity = "0";
+      setPaperOpacity(0);
       finishTear();
       return;
     }
 
-    const tilt = Math.max(-16, Math.min(16, vx * 0.04 + (Math.random() * 12 - 6)));
-    const lift = Math.min(-160, -220 + Math.max(vy, -1600) * 0.08);
-    paper.style.transform = `translate3d(${tilt * 2.2}px, ${lift}%, 0) rotate(${tilt}deg)`;
-    paper.style.opacity = "0";
-    tearTimer = window.setTimeout(finishTear, 540);
+    const sideBias = Math.max(-1, Math.min(1, (vx || 0) / 480));
+    const flickBoost = Math.max(0, Math.min(1.35, Math.abs(vy || 0) / 1400));
+    const endX = start.x + sideBias * 72 + (Math.random() * 28 - 14);
+    const endY = start.y - (paperHeight * (0.92 + flickBoost * 0.28) + 120);
+    const endRot = start.rot + sideBias * 18 + (Math.random() * 10 - 5);
+    const duration = TEAR_MS * (1 - flickBoost * 0.12);
+
+    const started = performance.now();
+    const tick = (now) => {
+      if (state !== "tearing") return;
+      const t = Math.min(1, (now - started) / duration);
+
+      // Phase A (0–0.42): peel up from the slot with growing curl.
+      // Phase B (0.42–1): accelerate away and fade out.
+      const peelT = Math.min(1, t / 0.42);
+      const flyT = Math.max(0, (t - 0.42) / 0.58);
+      const peel = easeOutCubic(peelT);
+      const fly = easeInCubic(flyT);
+      const travel = t < 0.42
+        ? peel * 0.28
+        : 0.28 + easeInOutCubic(flyT) * 0.72;
+
+      const x = start.x + (endX - start.x) * travel;
+      const y = start.y + (endY - start.y) * travel;
+      const rot = start.rot + (endRot - start.rot) * (0.35 * peel + 0.65 * fly);
+      setDrag(x, y, rot);
+
+      const curl = 0.45 + peel * 0.55 + fly * 0.35;
+      stage.style.setProperty("--rp-curl", String(curl));
+
+      // Stay fully visible while peeling; fade only on the flyaway.
+      const opacity = t < 0.48 ? 1 : 1 - easeInCubic((t - 0.48) / 0.52);
+      setPaperOpacity(opacity);
+      paper.style.filter = `blur(${fly * 1.1}px)`;
+
+      if (t < 1) {
+        tearFrame = requestAnimationFrame(tick);
+      } else {
+        finishTear();
+      }
+    };
+
+    tearFrame = requestAnimationFrame(tick);
   };
 
   const onPointerDown = (event) => {
@@ -276,6 +351,11 @@
   paper.addEventListener("pointermove", onPointerMove);
   paper.addEventListener("pointerup", onPointerUp);
   paper.addEventListener("pointercancel", onPointerUp);
+
+  // Programmatic/automatic tear uses the same slow peel path as a drag release.
+  stage.addEventListener("receipt:tear", () => {
+    if (state === "printed") tearOff(10, -500);
+  });
 
   reprint.addEventListener("click", requestPrint);
 

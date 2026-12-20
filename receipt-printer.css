@@ -116,7 +116,13 @@
 
 .receipt-stage.is-tearing .receipt-paper {
   pointer-events: none;
-  transition: transform 520ms cubic-bezier(.22, .7, .2, 1), opacity 520ms ease;
+  /* Tear motion is rAF-driven in JS for a slow, continuous peel. */
+}
+
+.receipt-stage.is-tearing .receipt-feed {
+  /* Keep the flying receipt unclipped for the full tear path. */
+  overflow: visible;
+  z-index: 5;
 }
 
 .receipt-paper__inner {
