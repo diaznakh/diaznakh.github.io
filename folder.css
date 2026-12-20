@@ -1,0 +1,334 @@
+/* Folder — ported from React Bits (https://reactbits.dev/components/folder), MIT + Commons Clause.
+   Colors derived from site palette (--ink, --paper, --acid) and existing project accents. */
+
+.folder-root {
+  --folder-ground: rgba(12, 13, 12, 0.28);
+  --folder-ground-soft: rgba(12, 13, 12, 0.16);
+  --folder-focus: var(--acid, #c9ff4a);
+  position: relative;
+  display: inline-block;
+  width: var(--folder-w);
+  height: calc(var(--folder-tab-h) + var(--folder-h));
+  vertical-align: middle;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.folder-stage {
+  position: absolute;
+  inset: 0;
+  perspective: var(--folder-depth);
+  perspective-origin: calc(var(--folder-w) / 2) calc(var(--folder-tab-h) + var(--folder-h) / 2);
+  cursor: pointer;
+  outline: none;
+  isolation: isolate;
+}
+
+.folder-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.folder-ground {
+  z-index: 1;
+  width: var(--folder-w);
+  height: calc(var(--folder-h) * 0.14);
+  margin-top: calc(var(--folder-h) * -0.07);
+  border-radius: 50%;
+  background: var(--folder-ground);
+  filter: blur(calc(var(--folder-h) * 0.05));
+  pointer-events: none;
+}
+
+.folder-back {
+  z-index: 4;
+  width: var(--folder-w);
+  height: calc(var(--folder-tab-h) + var(--folder-h));
+}
+
+.folder-back-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--folder-inside-top), var(--folder-inside-bottom));
+}
+
+.folder-back-rim {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.folder-focus {
+  fill: none;
+  stroke: none;
+}
+
+.folder-stage:focus-visible .folder-focus {
+  stroke: var(--folder-focus);
+  stroke-width: 2;
+}
+
+.folder-tab-text {
+  position: absolute;
+  top: 0;
+  display: flex;
+  height: var(--folder-tab-h);
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(1px * var(--folder-scale));
+  overflow: hidden;
+  color: var(--folder-tab-ink);
+  font-size: calc(10.5px * var(--folder-scale));
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-measure {
+  left: 0;
+  width: auto;
+  padding: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.folder-item {
+  z-index: 10;
+  width: var(--folder-doc-w);
+  height: var(--folder-doc-h);
+  overflow: hidden;
+  border-radius: calc(7px * var(--folder-scale));
+  background: var(--folder-paper);
+  box-shadow:
+    0 0 0 0.5px rgba(12, 13, 12, 0.08),
+    0 calc(1px * var(--folder-scale)) calc(2px * var(--folder-scale)) rgba(12, 13, 12, 0.12),
+    0 calc((2px + var(--folder-lift, 0) * 16px) * var(--folder-scale))
+      calc((5px + var(--folder-lift, 0) * 26px) * var(--folder-scale))
+      rgba(12, 13, 12, calc(0.1 + var(--folder-lift, 0) * 0.14));
+  outline: none;
+}
+
+.folder-root[data-open] .folder-item {
+  cursor: pointer;
+}
+
+.folder-item:focus-visible {
+  outline: 2px solid var(--folder-focus);
+  outline-offset: 3px;
+}
+
+.folder-front {
+  z-index: 40;
+  width: var(--folder-w);
+  height: var(--folder-front-h);
+}
+
+.folder-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--folder-front-radius);
+}
+
+.folder-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(rgba(255, 255, 255, var(--folder-glint, 0)), rgba(255, 255, 255, var(--folder-glint, 0))),
+    rgba(0, 0, 0, var(--folder-dim, 0));
+  pointer-events: none;
+}
+
+.folder-face-outer {
+  background: linear-gradient(
+    160deg,
+    var(--folder-front-top) 0%,
+    var(--folder-base) 48%,
+    var(--folder-front-bottom) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.folder-doc {
+  display: flex;
+  height: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: calc(6px * var(--folder-scale));
+  padding: calc(14px * var(--folder-scale)) calc(13px * var(--folder-scale));
+}
+
+.folder-doc-title {
+  overflow: hidden;
+  margin-bottom: calc(4px * var(--folder-scale));
+  color: var(--folder-paper-text);
+  font-size: calc(11px * var(--folder-scale));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-doc-text {
+  margin-top: calc(-6px * var(--folder-scale));
+  margin-bottom: calc(4px * var(--folder-scale));
+  color: var(--folder-paper-ink-strong);
+  font-size: calc(9px * var(--folder-scale));
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.folder-doc-heading {
+  width: 56%;
+  height: calc(7px * var(--folder-scale));
+  flex: none;
+  margin-bottom: calc(4px * var(--folder-scale));
+  border-radius: 999px;
+  background: var(--folder-paper-ink-strong);
+}
+
+.folder-doc-line {
+  height: calc(4px * var(--folder-scale));
+  flex: none;
+  border-radius: 999px;
+  background: var(--folder-paper-ink);
+}
+
+.folder-doc-block {
+  height: calc(40px * var(--folder-scale));
+  flex: none;
+  margin: calc(3px * var(--folder-scale)) 0;
+  border-radius: calc(5px * var(--folder-scale));
+  background: var(--folder-paper-ink);
+  opacity: 0.75;
+}
+
+.folder-doc-cta {
+  margin-top: auto;
+  color: #4b650e;
+  font-size: calc(9.5px * var(--folder-scale));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.project-folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 56px 32px;
+  justify-items: center;
+  align-items: start;
+  padding: 36px 8px 48px;
+  border-top: 1px solid #cac9c1;
+  overflow: visible;
+}
+
+.section.work,
+.work-shell {
+  overflow: visible;
+}
+
+.project-folder-card {
+  width: 100%;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.project-folder-card .folder-root {
+  /* Extra stage room for spread pages when open */
+  margin: 24px 36px 48px;
+}
+
+.project-folder-meta {
+  width: 100%;
+}
+
+.project-folder-meta .project-number {
+  display: block;
+  margin-bottom: 0.55rem;
+}
+
+.project-folder-meta h2,
+.project-folder-meta h3 {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.project-folder-meta p {
+  margin: 0 0 0.85rem;
+  color: #55564f;
+  line-height: 1.55;
+  font-size: 0.95rem;
+}
+
+.project-folder-meta .project-proof {
+  color: #33372b;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.project-folder-meta .project-open {
+  display: inline-block;
+  font: 0.65rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 5px;
+  color: #4b650e;
+}
+
+.project-folder-meta .project-status {
+  margin-bottom: 0.7rem;
+}
+
+.project-folder-sr-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 700px) {
+  .project-folders {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .project-folder-card .folder-root {
+    margin: 12px 12px 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-layer,
+  .folder-item {
+    transition: none !important;
+  }
+}
