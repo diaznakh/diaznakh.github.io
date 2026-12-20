@@ -494,7 +494,7 @@
     scramble: 0.5,
     brightness: 1.15,
     fade: 0.75,
-    aberration: 0.25,
+    aberration: 0.08,
     variation: 0,
     opacity: 0.85,
     intro: true,
