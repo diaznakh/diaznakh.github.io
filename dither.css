@@ -1,0 +1,42 @@
+/* Dither background — ported from React Bits (https://reactbits.dev/backgrounds/dither), MIT + Commons Clause.
+ * Site palette: --ink / --paper / --acid. Canvas never captures pointers.
+ */
+
+.article-carousel-card {
+  /* Solid ink base so the dither field reads cleanly under copy. */
+  background: #0c0d0c;
+}
+
+.dither-host {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.dither-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.article-carousel-card > :not(.dither-host):not(.carousel-card-rim) {
+  position: relative;
+  z-index: 1;
+}
+
+.article-carousel-card .carousel-card-rim {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dither-canvas {
+    opacity: 0.9;
+  }
+}
