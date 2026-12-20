@@ -149,6 +149,42 @@
   content: "— ";
 }
 
+.receipt-contact {
+  margin: 2px 0 0;
+}
+
+.receipt-contact__title {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: .14em;
+  font-weight: 700;
+}
+
+.receipt-contact__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 10px;
+  align-items: start;
+  margin: 0 0 8px;
+  font-size: 9px;
+  line-height: 1.35;
+  letter-spacing: .02em;
+}
+
+.receipt-contact__row span:first-child {
+  color: rgba(37, 37, 42, .62);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.receipt-contact__row span:last-child {
+  text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .receipt-barcode {
   display: flex;
   align-items: flex-end;
