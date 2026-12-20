@@ -137,11 +137,23 @@ assert.match(homepage, /I build software/, "homepage hero wording must stay inta
 assert.match(homepage, /close to the metal\./, "homepage hero second line must stay intact");
 assert.match(homepage, /stroke-text\.js/, "homepage must load the Stroke Text script");
 assert.match(homepage, /stroke-text\.css/, "homepage must load the StrokeText styles");
+assert.match(homepage, /receipt-printer\.css/, "homepage must load receipt printer styles");
+assert.match(homepage, /receipt-printer\.js/, "homepage must load receipt printer script");
+assert.match(homepage, /id="receipt"/, "homepage must include the receipt section");
+assert.ok(homepage.indexOf('id="receipt"') > homepage.indexOf('id="contact"'), "receipt section must follow contact");
+assert.match(homepage, /THANK YOU FOR VISITING/, "receipt must close with the thank-you line");
+const receiptHtml = homepage.slice(homepage.indexOf('id="receipt"'));
+assert.ok(receiptHtml.includes("diaznakh@gmail.com"), "receipt contact must keep the public email");
+assert.ok(!receiptHtml.includes("2023BCHE008"), "receipt must omit enrolment number");
 assert.ok(!homepage.includes("#A78BFA") && !homepage.includes("#a78bfa"), "homepage must not use React Bits default purple");
 const strokeJs = read(path.join(root, "stroke-text.js"));
 assert.match(strokeJs, /prefers-reduced-motion/, "StrokeText must respect reduced motion");
 assert.match(strokeJs, /Commons Clause/, "StrokeText port must keep the React Bits license notice");
 assert.ok(!strokeJs.includes("#A78BFA") && !strokeJs.includes("#a78bfa"), "StrokeText must not use the default purple stroke");
+const receiptJs = read(path.join(root, "receipt-printer.js"));
+assert.match(receiptJs, /prefers-reduced-motion/, "receipt printer must respect reduced motion");
+assert.match(receiptJs, /IntersectionObserver/, "receipt printer should start when scrolled into view");
+assert.ok(!/reactbits|React Bits Pro/i.test(receiptJs), "receipt printer must be an original implementation");
 
 const reflectiveJs = read(path.join(root, "reflective-card.js"));
 assert.match(reflectiveJs, /rootMargin:\s*"280px 0px"/, "reflective card should lazy-boot near the viewport");

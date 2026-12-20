@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="specular-button.css?v=2">
   <link rel="stylesheet" href="reflective-card.css?v=2">
   <link rel="stylesheet" href="stroke-text.css?v=1">
+  <link rel="stylesheet" href="receipt-printer.css?v=1">
   <script src="boot.js?v=20261020-tbt" defer></script>
   <script src="neon-glyphs.js?v=9" defer></script>
   <script src="pixel-snow.js?v=2" defer></script>
@@ -43,6 +44,7 @@
   <script src="folder.js?v=6" defer></script>
   <script src="specular-button.js?v=2" defer></script>
   <script src="stroke-text.js?v=4" defer></script>
+  <script src="receipt-printer.js?v=1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -343,6 +345,115 @@
         </div>
       </div>
     </section>
+
+    <section class="section receipt-section" id="receipt" aria-labelledby="receipt-heading">
+      <div class="section-heading" data-reveal>
+        <p class="eyebrow">Receipt / Takeaway</p>
+        <div>
+          <h2 id="receipt-heading">A printed snapshot of the work.</h2>
+          <p class="receipt-hint">Scroll to print. Drag the receipt up to tear it off. Click the printer—or the reprint button—to print again.</p>
+        </div>
+      </div>
+
+      <div class="receipt-stage" data-receipt-printer data-state="idle">
+        <div class="receipt-printer" role="button" tabindex="0" aria-label="Thermal printer. Activate to print a résumé receipt when idle.">
+          <div class="receipt-printer__body" aria-hidden="true">
+            <div class="receipt-printer__top">
+              <span class="receipt-printer__badge">ZK · Thermal</span>
+              <span class="receipt-printer__light"></span>
+            </div>
+            <div class="receipt-printer__slot"></div>
+            <div class="receipt-printer__lip"></div>
+          </div>
+        </div>
+
+        <div class="receipt-feed" aria-hidden="true">
+          <article class="receipt-paper" aria-label="Printed résumé receipt" aria-hidden="true">
+            <div class="receipt-paper__inner">
+              <header class="receipt-paper__header">
+                <strong>Zaid Khan</strong>
+                <span>National Institute of Technology Srinagar</span>
+                <span>Srinagar, Jammu and Kashmir</span>
+              </header>
+
+              <hr class="receipt-rule">
+
+              <p class="receipt-section-label">Education</p>
+              <div class="receipt-row--stack">
+                <b>B.Tech, Chemical Engineering</b>
+                <span>Expected 2027 · 2023 batch</span>
+              </div>
+
+              <hr class="receipt-rule">
+
+              <p class="receipt-section-label">Projects</p>
+              <div class="receipt-row--stack">
+                <b>AI-Powered Customer Support Agent</b>
+                <span>Python, NLP, BM25, Evaluation · 2026</span>
+              </div>
+              <div class="receipt-row--stack">
+                <b>Redis-Compatible In-Memory Server</b>
+                <span>C++17, TCP/IP, RESP, Multithreading · 2025–2026</span>
+              </div>
+              <div class="receipt-row--stack">
+                <b>Standalone MOS 6502 CPU Core</b>
+                <span>C++17, CPU Emulation, Testing · 2025–2026</span>
+              </div>
+              <div class="receipt-row--stack">
+                <b>Containerised Web Application &amp; CI/CD Pipeline</b>
+                <span>Docker, Compose, GitHub Actions, AWS EC2, NGINX · 2026</span>
+              </div>
+
+              <hr class="receipt-rule">
+
+              <p class="receipt-section-label">Skills</p>
+              <ul class="receipt-skills">
+                <li>C++, C, Python</li>
+                <li>Data Structures &amp; Algorithms, OS, Networks</li>
+                <li>MySQL, Redis</li>
+                <li>Linux, Git, Make, pytest</li>
+                <li>Docker, GitHub Actions, AWS EC2, NGINX</li>
+              </ul>
+
+              <hr class="receipt-rule">
+
+              <p class="receipt-section-label">Leadership</p>
+              <div class="receipt-row--stack">
+                <b>Lead Organiser · Cursor Hackathon</b>
+                <span>NIT Srinagar · March 2026 · 600+ participants</span>
+              </div>
+              <div class="receipt-row--stack">
+                <b>Operations Lead · GDSC</b>
+                <span>NIT Srinagar · Spring 2023 – Autumn 2024</span>
+              </div>
+
+              <hr class="receipt-rule">
+
+              <p class="receipt-section-label">Contact</p>
+              <div class="receipt-row"><span>Email</span><span>diaznakh@gmail.com</span></div>
+              <div class="receipt-row"><span>GitHub</span><span>github.com/diaznakh</span></div>
+              <div class="receipt-row"><span>Web</span><span>diaznakh.github.io</span></div>
+
+              <div class="receipt-barcode" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <span class="receipt-code">ZK · NIT · 2027</span>
+              <p class="receipt-thanks">THANK YOU FOR VISITING</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="receipt-actions">
+          <button type="button" class="receipt-reprint" data-receipt-reprint hidden>Print again</button>
+        </div>
+        <p class="receipt-live" data-receipt-live aria-live="polite"></p>
+      </div>
+    </section>
+
     <footer><a class="wordmark" href="#top" aria-label="ZK. Back to top">ZK<span>.</span></a><p>Designed and built with intent.</p><a href="#top">Back to top ↑</a></footer>
   </main>
 </body>
