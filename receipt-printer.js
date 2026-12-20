@@ -44,7 +44,7 @@
   const TEAR_THRESHOLD = 64;
   const CLAIM_DRAG_PX = 10;
   const SETTLE_MS = 320;
-  const GRAVITY = 2600;
+  const GRAVITY = 1750;
 
   let state = "idle";
   let introTimer = 0;
@@ -280,9 +280,12 @@
   const startFall = (vx = 0, vy = 0) => {
     clearTimers();
     drag = null;
+    // Keep the release pose; fall continues from here (no snap to origin).
+    const release = { ...pose };
+    setPose(release.x, release.y, release.rot);
+    setTear(1);
     setState("falling");
     feed.style.overflow = "visible";
-    setTear(1);
     announce("Receipt torn from the printer.");
 
     if (reduceMotion.matches) {
@@ -291,25 +294,27 @@
       return;
     }
 
-    let x = pose.x;
-    let y = pose.y;
-    let rot = pose.rot;
-    let velX = vx;
-    let velY = Math.max(280, vy);
-    let velR = rot * 0.35 + (Math.random() * 40 - 20);
+    let x = release.x;
+    let y = release.y;
+    let rot = release.rot;
+    // Gentle drop from the torn pose — avoid a hard downward impulse that
+    // reads as a teleport back through the slot.
+    let velX = vx * 0.4 + (release.x === 0 ? (Math.random() * 60 - 30) : Math.sign(release.x) * 55);
+    let velY = Math.max(60, Math.min(220, Math.abs(vy) * 0.2 + 90));
+    let velR = rot * 0.55 + (Math.random() * 50 - 25);
     let last = performance.now();
     const killY = Math.max(window.innerHeight, paperHeight) + paperHeight;
 
     const tick = (now) => {
       if (state !== "falling") return;
-      const dt = Math.min(0.048, (now - last) / 1000);
+      const dt = Math.min(0.032, (now - last) / 1000);
       last = now;
       velY += GRAVITY * dt;
       x += velX * dt;
       y += velY * dt;
       rot += velR * dt;
       setPose(x, y, rot);
-      const fade = Math.max(0, 1 - Math.max(0, y - paperHeight * 0.35) / (killY * 0.7));
+      const fade = Math.max(0, 1 - Math.max(0, y - release.y - paperHeight * 0.2) / (killY * 0.85));
       paper.style.opacity = String(fade);
 
       if (y < killY && fade > 0.02) {
@@ -422,7 +427,7 @@
 
     if (up >= TEAR_THRESHOLD) {
       // Torn free at the bottom slot — fall away on release.
-      startFall(vx * 0.35, Math.max(320, Math.abs(vy) * 0.45 + 240));
+      startFall(vx, vy);
       return;
     }
 
