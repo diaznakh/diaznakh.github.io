@@ -207,24 +207,50 @@
   justify-content: center;
   justify-self: end;
   height: calc(var(--cn-bar, 60px) - var(--cn-inset, 8px) * 2);
+  min-height: calc(var(--cn-bar, 60px) - var(--cn-inset, 8px) * 2);
   padding: 0 16px;
   border: 0;
   border-radius: calc(var(--cn-radius, 18px) - var(--cn-inset, 8px));
   background: var(--cn-cta);
   box-shadow: var(--cn-cta-shadow);
-  color: var(--cn-cta-ink);
+  color: var(--cn-cta-ink) !important;
   font-family: inherit;
   font-size: inherit;
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
+  text-transform: none;
+  letter-spacing: normal;
   cursor: pointer;
   outline: none;
   transition: filter 0.2s ease;
 }
 
-.card-nav__cta:hover {
+.card-nav__cta:hover,
+.card-nav__cta:focus-visible,
+.card-nav__cta:active {
+  color: var(--cn-cta-ink) !important;
   filter: var(--cn-cta-hover);
+}
+
+/* Specular CTA keeps ink label on acid glass */
+.card-nav__cta.specular-button {
+  --sb-radius: calc(var(--cn-radius, 18px) - var(--cn-inset, 8px));
+  --sb-tint: #c9ff4a;
+  --sb-tint-opacity: 1;
+  --sb-text-color: #0c0d0c;
+  background: color-mix(in srgb, var(--sb-tint) calc(var(--sb-tint-opacity) * 100%), transparent);
+  box-shadow: var(--cn-cta-shadow);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card-nav__cta.specular-button:hover,
+.card-nav__cta.specular-button:focus-visible {
+  color: var(--sb-text-color) !important;
+  filter: none;
 }
 
 .card-nav[data-narrow] .card-nav__bar {
@@ -354,15 +380,33 @@
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
+  text-transform: none;
+  letter-spacing: normal;
   cursor: pointer;
   outline: none;
   opacity: 0.82;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, color 0.2s ease;
 }
 
 .card-nav__link:hover,
 .card-nav__link:focus-visible {
   opacity: 1;
+  color: inherit;
+}
+
+/* Keep links readable on acid / tinted cards — never acid-on-acid */
+.card-nav__card[data-tinted] .card-nav__link,
+.card-nav__card[data-tinted] .card-nav__link:hover,
+.card-nav__card[data-tinted] .card-nav__link:focus-visible {
+  color: inherit;
+  opacity: 0.9;
+}
+
+.card-nav__card[data-tinted] .card-nav__link:hover,
+.card-nav__card[data-tinted] .card-nav__link:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .card-nav__arrow {
