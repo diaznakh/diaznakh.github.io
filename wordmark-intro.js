@@ -3,8 +3,7 @@
   const logo = document.querySelector(".card-nav__logo.wordmark .wordmark-mark");
   if (!logo) return;
 
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const DOTS = [
     [4, 4, false], [10, 4, false], [16, 4, false], [22, 4, false],
@@ -17,39 +16,46 @@
   const DELAYS = [8, 36, 14, 58, 22, 70, 44, 18, 82, 28, 64, 40, 12, 76, 32, 54, 6, 90, 48, 24, 100];
   const VB_W = 52;
   const VB_H = 32;
-  const BASE = 4;
   const HOLD_MS = 220;
   const MOVE_MS = 1180;
-  const EASE = "cubic-bezier(0.17, 0.84, 0.28, 1)";
 
   const shell = document.querySelector("[data-card-nav]");
   const surface = shell?.getAttribute("data-surface") === "light" ? "light" : "dark";
-
-  document.documentElement.classList.add("wordmark-intro-active");
+  const root = document.documentElement;
 
   const layer = document.createElement("div");
   layer.className = `wordmark-intro-layer wordmark-intro-layer--${surface}`;
   layer.setAttribute("aria-hidden", "true");
 
-  const nodes = DOTS.map(([, , accent], index) => {
-    const el = document.createElement("span");
-    el.className = accent ? "wordmark-intro-dot accent" : "wordmark-intro-dot";
-    layer.append(el);
-    return { el, delay: DELAYS[index] || 0, cx: DOTS[index][0], cy: DOTS[index][1] };
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "wordmark-intro-mark");
+  svg.setAttribute("focusable", "false");
+
+  const circles = DOTS.map(([, , accent], index) => {
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("class", accent ? "wordmark-dot accent" : "wordmark-dot");
+    circle.style.setProperty("--intro-delay", `${HOLD_MS + DELAYS[index]}ms`);
+    svg.append(circle);
+    return circle;
   });
 
+  layer.append(svg);
+  root.classList.add("wordmark-intro-active");
   document.body.append(layer);
 
+  let finished = false;
   const finish = () => {
+    if (finished) return;
+    finished = true;
     layer.remove();
-    document.documentElement.classList.remove("wordmark-intro-active");
-    document.documentElement.classList.add("wordmark-intro-done");
+    root.classList.remove("wordmark-intro-active");
+    root.classList.add("wordmark-intro-done");
   };
 
-  const run = () => {
+  const start = () => {
     const rect = logo.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) {
-      requestAnimationFrame(run);
+      requestAnimationFrame(start);
       return;
     }
 
@@ -59,40 +65,30 @@
     const formH = formW * (VB_H / VB_W);
     const formLeft = (vw - formW) / 2;
     const formTop = Math.max(84, (vh - formH) / 2 - vh * 0.03);
+    const startR = (2.05 / VB_W) * formW;
+    const endR = (2.05 / VB_W) * rect.width;
 
-    const animations = nodes.map(({ el, delay, cx, cy }) => {
+    svg.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
+    svg.setAttribute("width", String(vw));
+    svg.setAttribute("height", String(vh));
+
+    circles.forEach((circle, index) => {
+      const [cx, cy] = DOTS[index];
       const startX = formLeft + (cx / VB_W) * formW;
       const startY = formTop + (cy / VB_H) * formH;
       const endX = rect.left + (cx / VB_W) * rect.width;
       const endY = rect.top + (cy / VB_H) * rect.height;
-      const startScale = ((2.05 * 2) / VB_W) * formW / BASE;
-      const endScale = ((2.05 * 2) / VB_W) * rect.width / BASE;
-
-      return el.animate(
-        [
-          { transform: `translate3d(${startX}px, ${startY}px, 0) scale(${startScale})` },
-          { transform: `translate3d(${endX}px, ${endY}px, 0) scale(${endScale})` }
-        ],
-        {
-          duration: MOVE_MS,
-          delay: HOLD_MS + delay,
-          easing: EASE,
-          fill: "both"
-        }
-      );
+      circle.setAttribute("cx", String(startX));
+      circle.setAttribute("cy", String(startY));
+      circle.setAttribute("r", String(startR));
+      circle.style.setProperty("--intro-dx", `${endX - startX}px`);
+      circle.style.setProperty("--intro-dy", `${endY - startY}px`);
+      circle.style.setProperty("--intro-s", String(endR / startR));
     });
 
-    const last = animations[animations.length - 1];
-    if (last && last.finished) {
-      last.finished.then(finish).catch(finish);
-    } else {
-      window.setTimeout(finish, HOLD_MS + Math.max(...DELAYS) + MOVE_MS + 48);
-    }
+    layer.classList.add("is-ready");
+    window.setTimeout(finish, HOLD_MS + Math.max(...DELAYS) + MOVE_MS + 40);
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(run), { once: true });
-  } else {
-    requestAnimationFrame(run);
-  }
+  requestAnimationFrame(start);
 })();
