@@ -199,15 +199,29 @@ void main() {
     speed: num(el.dataset.sbSpeed, 0.35),
     followMouse: el.dataset.sbFollow !== "false",
     proximity: Math.max(1, num(el.dataset.sbProximity, 250)),
-    autoAnimate: el.dataset.sbAuto === "true",
+    // Traveling edge light on by default (React Bits Specular look). Opt out with data-sb-auto="false".
+    autoAnimate: el.dataset.sbAuto !== "false",
     disabled: el.matches(":disabled, [aria-disabled='true']")
   });
 
-  // Cap concurrent Specular WebGL contexts so Neon Glyphs / Reflective Card / Pixel Snow
-  // are not evicted. CSS tint keeps labels readable when the light canvas is idle.
-  const MAX_ACTIVE_LIGHTS = 4;
+  // Cap concurrent Specular WebGL contexts so Neon Glyphs / Reflective Card / Pixel Snow /
+  // Dither keep room. Raised past the old limit of 4 so a full projects row + recruiter
+  // CTAs can all keep their edge lights instead of silently waiting with no animation.
+  const MAX_ACTIVE_LIGHTS = 16;
   const activeLights = new Set();
   const waitingLights = new Set();
+
+  const visibilityScore = (el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return -Infinity;
+    const viewTop = 0;
+    const viewBottom = window.innerHeight || 1;
+    const overlap = Math.min(rect.bottom, viewBottom) - Math.max(rect.top, viewTop);
+    if (overlap <= 0) return -Math.min(Math.abs(rect.top - viewBottom), Math.abs(rect.bottom - viewTop));
+    const mid = (rect.top + rect.bottom) / 2;
+    const center = viewBottom / 2;
+    return overlap * 1000 - Math.abs(mid - center);
+  };
 
   const styleSpecularButton = (el) => {
     const size = el.dataset.sbSize || "md";
@@ -456,12 +470,15 @@ void main() {
     resizeObserver.observe(el);
 
     const flushWaiters = () => {
-      for (const waiter of [...waitingLights]) {
-        if (activeLights.size >= MAX_ACTIVE_LIGHTS) break;
-        if (!waiter.isConnected || !waiter.__specularWantLight) {
+      const ordered = [...waitingLights]
+        .filter((waiter) => {
+          if (waiter.isConnected && waiter.__specularWantLight) return true;
           waitingLights.delete(waiter);
-          continue;
-        }
+          return false;
+        })
+        .sort((a, b) => visibilityScore(b) - visibilityScore(a));
+      for (const waiter of ordered) {
+        if (activeLights.size >= MAX_ACTIVE_LIGHTS) break;
         waitingLights.delete(waiter);
         attachSpecularLight(waiter);
       }
@@ -520,8 +537,25 @@ void main() {
     const setWanted = (wanted) => {
       el.__specularWantLight = wanted;
       if (wanted) {
-        if (!el.__specularLight) attachSpecularLight(el);
-        else el.__specularLight.wake();
+        if (!el.__specularLight) {
+          // If the pool is full, free the least-visible non-pinned light for this one.
+          if (activeLights.size >= MAX_ACTIVE_LIGHTS && !isPinnedCta(el)) {
+            let weakest = null;
+            let weakestScore = Infinity;
+            for (const other of activeLights) {
+              if (isPinnedCta(other)) continue;
+              const score = visibilityScore(other);
+              if (score < weakestScore) {
+                weakestScore = score;
+                weakest = other;
+              }
+            }
+            if (weakest && visibilityScore(el) > weakestScore) {
+              weakest.__specularLight?.release(true);
+            }
+          }
+          attachSpecularLight(el);
+        } else el.__specularLight.wake();
       } else if (el.__specularLight && !isPinnedCta(el)) {
         el.__specularLight.release(false);
       } else if (!wanted) {
@@ -534,7 +568,7 @@ void main() {
         const visible = entries.some((entry) => entry.isIntersecting);
         setWanted(visible);
       },
-      { rootMargin: "120px 0px" }
+      { rootMargin: "80px 0px", threshold: [0, 0.01, 0.25, 0.5, 1] }
     );
     intersection.observe(el);
 
