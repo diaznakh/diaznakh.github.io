@@ -82,7 +82,7 @@
   const LEVEL_LIGHT = [0.42, 0.58, 0.76, 0.92, 1];
   const INTRO_SECONDS = 1.4;
 
-  // Linked preview settings: density=0.7; remaining props match React Bits defaults.
+  // Linked preview settings: density=0.7; opacity eased from default 1 so About copy stays readable.
   const SETTINGS = {
     color: "#ffffff",
     variant: Math.max(0, VARIANTS.indexOf("snowflake")),
@@ -100,7 +100,7 @@
     mouseInteraction: true,
     intro: true,
     fade: 0,
-    opacity: 1,
+    opacity: 0.7,
     lightMode: false,
     paused: false,
     dpr: undefined
