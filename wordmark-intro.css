@@ -1,0 +1,50 @@
+/* ZK. logo intro: dots form across the viewport, then converge into Card Nav. */
+
+.card-nav__logo .wordmark-dot {
+  animation: none;
+}
+
+html.wordmark-intro-active .card-nav__logo .wordmark-mark {
+  opacity: 0;
+}
+
+.wordmark-intro-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.wordmark-intro-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--paper);
+  transform: translate3d(-100vw, -100vh, 0);
+  will-change: transform;
+}
+
+.wordmark-intro-layer--light .wordmark-intro-dot {
+  background: var(--ink);
+}
+
+.wordmark-intro-dot.accent,
+.wordmark-intro-layer--light .wordmark-intro-dot.accent {
+  background: var(--acid);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-intro-layer {
+    display: none !important;
+  }
+
+  html.wordmark-intro-active .card-nav__logo .wordmark-mark {
+    opacity: 1;
+  }
+}
