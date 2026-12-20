@@ -282,8 +282,10 @@ em { color:var(--acid); font-family:Georgia,"Times New Roman",serif; font-weight
 .contact-footer-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2.4rem 3rem; padding-top:28px; border-top:1px solid var(--line); }
 .contact-links { display:flex; flex-wrap:wrap; gap:1.2rem 3rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.1em; }
 
-/* LinkedIn 3D icon + hover profile card — adapted from vikas7754/evil-mule-52 (MIT) */
+/* Contact 3D icon cards — adapted from vikas7754/evil-mule-52 (MIT) */
+.contact-cards { display:flex; flex-wrap:wrap; align-items:flex-start; gap:1.75rem 2.1rem; flex:0 0 auto; }
 .li-card { position:relative; z-index:6; flex:0 0 auto; width:55px; height:55px; margin:0 4px 0 0; padding:0 20px 0 0; font-size:17px; overflow:visible; }
+.li-card:hover,.li-card:focus-within { z-index:8; }
 .li-card-tooltip { position:absolute; top:0; right:0; left:auto; width:max-content; max-width:min(280px,calc(100vw - 2.5rem)); padding:10px; border-radius:15px; opacity:0; visibility:hidden; pointer-events:none; transform:none; transition:top .3s ease,opacity .3s ease,visibility .3s ease; box-shadow:inset 5px 5px 5px rgba(0,0,0,.2),inset -5px -5px 15px rgba(255,255,255,.06),5px 5px 15px rgba(0,0,0,.35),-5px -5px 15px rgba(255,255,255,.04); }
 .li-card-profile { padding:10px; border:1px solid rgba(201,255,74,.35); border-radius:10px 15px; background:#151714; }
 .li-card:hover .li-card-tooltip,
@@ -552,7 +554,7 @@ footer p { margin:0; } footer>a:last-child { justify-self:end; }
   .article-header { height:74px; padding:0 5vw; } .article-shell { padding:80px 0; } .article-shell h1 { font-size:15vw; } .article-nav { margin:-35px auto 70px; grid-template-columns:1fr; } .article-nav a+a { border-left:0; border-top:1px solid rgba(12,13,12,.14); text-align:left; } .project-shell { padding:70px 0 90px; } .project-shell>h1 { font-size:16vw; } .case-architecture { margin:70px 0; padding:26px; } .case-story-grid section { padding:28px; } .case-detail-section { margin:70px 0; } .case-implementation li { grid-template-columns:42px 1fr; } .case-results { margin:70px 0; } .case-evidence { margin:70px 0; padding:28px; } .case-evidence-list { grid-template-columns:1fr; } .case-next { padding:32px; }
   .writing-shell { padding:110px 0 80px; } .writing-archive article { grid-template-columns:1fr; gap:12px; } .writing-archive a { white-space:normal; }
   .contact-footer-row { flex-direction:column; align-items:flex-start; gap:1.6rem 2rem; } .contact-links { flex-direction:column; }
-  .li-card { order:-1; margin:4px 0 48px 22px; padding:0 24px 0 0; } .li-card-tooltip { left:0; right:auto; max-width:min(280px,calc(100vw - 10vw)); }
+  .contact-cards { order:-1; margin:4px 0 48px 0; gap:1.5rem 1.9rem; } .li-card { margin:4px 0 0 22px; padding:0 24px 0 0; } .li-card-tooltip { left:0; right:auto; max-width:min(280px,calc(100vw - 10vw)); }
   footer { grid-template-columns:1fr 1fr; padding:28px 5vw; } footer p { display:none; }
 }
 @media (hover:none) and (pointer:coarse) {
