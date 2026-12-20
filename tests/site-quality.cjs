@@ -143,6 +143,25 @@ assert.match(strokeJs, /prefers-reduced-motion/, "StrokeText must respect reduce
 assert.match(strokeJs, /Commons Clause/, "StrokeText port must keep the React Bits license notice");
 assert.ok(!strokeJs.includes("#A78BFA") && !strokeJs.includes("#a78bfa"), "StrokeText must not use the default purple stroke");
 
+const carouselJs = read(path.join(root, "carousel.js"));
+const carouselCss = read(path.join(root, "carousel.css"));
+assert.match(carouselJs, /Commons Clause/, "Carousel port must keep the React Bits license notice");
+assert.match(carouselJs, /prefers-reduced-motion/, "Carousel must respect reduced motion");
+assert.match(carouselCss, /pointer:\s*fine/, "Carousel hover styles must require a fine pointer");
+assert.ok(!carouselJs.includes("#A78BFA") && !carouselJs.includes("#a78bfa"), "Carousel must not use React Bits default purple");
+assert.ok(!carouselCss.includes("#A78BFA") && !carouselCss.includes("purple"), "Carousel CSS must stay on the site palette");
+assert.match(homepage, /carousel\.js/, "homepage must load the Carousel script");
+assert.match(homepage, /carousel\.css/, "homepage must load the Carousel styles");
+assert.match(homepage, /data-rb-carousel/, "homepage writing section must mount the Carousel");
+assert.match(homepage, /linkedin\.com\/posts\/diaznakh/, "homepage carousel must include the LinkedIn article");
+assert.match(homepage, /data-fill-height="true"/, "homepage carousel must fill the LinkedIn tracker height");
+assert.ok(!styles.includes("#0a66c2"), "LinkedIn mark must not use LinkedIn brand blue");
+assert.match(styles, /\.linkedin-mark[^}]*background:var\(--acid\)/, "LinkedIn mark must use the acid accent");
+assert.match(styles, /scroll-padding-top:\s*88px/, "fixed Card Nav needs scroll padding so section headings stay clear");
+const writingPage = read(path.join(root, "writing/index.html"));
+assert.match(writingPage, /data-rb-carousel/, "writing page must use the Carousel");
+assert.equal((writingPage.match(/data-rb-carousel/g) || []).length, 2, "writing featured and archive must both use the Carousel");
+
 const reflectiveJs = read(path.join(root, "reflective-card.js"));
 assert.match(reflectiveJs, /rootMargin:\s*"280px 0px"/, "reflective card should lazy-boot near the viewport");
 assert.match(reflectiveJs, /2023BCHE008|uTheme/, "reflective card script should remain present");

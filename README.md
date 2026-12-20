@@ -12,12 +12,13 @@ Static engineering portfolio deployed through GitHub Pages.
 - `writing/` — complete writing archive
 - `llms.txt` — machine-readable site description and key links
 - `data/linkedin-posts.json` — manually maintained LinkedIn tracker
-- `data/blog-posts.json` — shared writing metadata (local articles and external LinkedIn posts); run `node scripts/build-writing.cjs` after editing to refresh the homepage carousel, writing featured post and archive, RSS, and sitemap
+- `data/blog-posts.json` — shared writing metadata (local articles and external LinkedIn posts); run `node scripts/build-writing.cjs` after editing to refresh the React Bits article carousels (homepage writing, writing featured, writing archive), RSS, and sitemap
+- `carousel.js` / `carousel.css` — vanilla port of the React Bits Carousel used in article sections
 - `data/resume.json` — résumé path and review date used by freshness checks
 
 ## Scripts
 
-- `script.js` — homepage UI, data loading, reveals, and carousel
+- `script.js` — homepage UI, data loading, and reveals
 - `maze-redis-demo.js` — page-specific Redis and maze sandbox
 - `maze-comparison.js` — A* and Dijkstra article visualizer
 - `cpu-demo.js` — bounded 6502 case-study demo

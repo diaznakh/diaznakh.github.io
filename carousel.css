@@ -1,0 +1,561 @@
+/* Carousel — ported from React Bits (https://reactbits.dev/components/carousel), MIT + Commons Clause.
+ * Site theme uses --ink / --paper / --acid. Hover filters only with fine pointers.
+ */
+
+.carousel-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.carousel-container.has-frame {
+  gap: 16px;
+}
+
+.carousel-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  gap: 12px;
+  box-sizing: border-box;
+  border-radius: var(--carousel-radius);
+}
+
+.carousel-container:focus-visible .carousel-stage {
+  outline: 2px solid var(--acid);
+  outline-offset: 4px;
+}
+
+.carousel-container.has-frame .carousel-stage {
+  padding: 12px;
+  border-radius: calc(var(--carousel-radius) + 12px);
+  background: var(--carousel-frame);
+  box-shadow: var(--carousel-frame-shadow);
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+
+.carousel-container.has-frame.is-round .carousel-stage {
+  border-radius: 50%;
+}
+
+.carousel-frame-rim {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px var(--carousel-frame-edge),
+    inset 0 1px 0 var(--carousel-frame-highlight);
+  pointer-events: none;
+}
+
+.carousel-viewport {
+  position: relative;
+  align-self: stretch;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.carousel-viewport[data-draggable="true"] {
+  cursor: grab;
+}
+
+.carousel-viewport[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.carousel-slide {
+  position: absolute;
+  top: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.carousel-slide:not([data-current]) {
+  cursor: pointer;
+}
+
+.carousel-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  padding: calc(20px * var(--carousel-scale, 1));
+  box-sizing: border-box;
+  border-radius: var(--carousel-radius);
+  background: var(--carousel-tile);
+  box-shadow: var(--carousel-tile-shadow);
+  color: var(--carousel-ink);
+  overflow: hidden;
+  transition: filter 0.25s ease;
+}
+
+.carousel-card-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px var(--carousel-tile-edge),
+    inset 0 1px 0 var(--carousel-tile-highlight);
+  pointer-events: none;
+}
+
+.carousel-card.is-custom {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 14px;
+  padding: calc(22px * var(--carousel-scale, 1));
+}
+
+.carousel-card.is-round {
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14%;
+  text-align: center;
+}
+
+.carousel-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--carousel-badge);
+  color: var(--acid);
+}
+
+.carousel-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.carousel-text {
+  position: relative;
+  margin-top: auto;
+  min-width: 0;
+  opacity: var(--carousel-focus, 1);
+}
+
+.article-carousel-text {
+  position: relative;
+  margin-top: 0;
+  min-width: 0;
+  opacity: var(--carousel-focus, 1);
+}
+
+.carousel-title {
+  margin: 0;
+  font-size: calc(18px * var(--carousel-scale, 1));
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--carousel-ink);
+}
+
+.carousel-description {
+  margin: 8px 0 0;
+  font-size: calc(14px * var(--carousel-scale, 1));
+  line-height: 1.5;
+  color: var(--carousel-muted);
+}
+
+.article-carousel-meta {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.1rem;
+  color: #8c8e86;
+  font: 0.62rem / 1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.article-carousel-card .carousel-title {
+  font-size: clamp(1.35rem, 3.2vw, 2.55rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.article-carousel-card .carousel-description {
+  margin-top: 0.7rem;
+  font-size: clamp(0.9rem, 1.6vw, 1.02rem);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.article-carousel-link {
+  position: relative;
+  width: max-content;
+  margin-top: auto;
+  padding-top: 0.4rem;
+  color: var(--acid);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.article-carousel-link span {
+  display: inline-block;
+  margin-left: 0.35rem;
+  transition: transform 180ms ease;
+}
+
+.carousel-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--carousel-radius);
+  background: #000000;
+  pointer-events: none;
+}
+
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 100%;
+}
+
+.carousel-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--carousel-tile);
+  box-shadow:
+    inset 0 0 0 1px var(--carousel-tile-edge),
+    inset 0 1px 0 var(--carousel-tile-highlight),
+    var(--carousel-tile-shadow);
+  color: var(--carousel-ink);
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    filter 0.2s ease,
+    transform 0.2s ease;
+}
+
+.carousel-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.carousel-arrow:not(:disabled):active {
+  filter: var(--carousel-press);
+  transform: scale(0.92);
+  transition-duration: 0s;
+}
+
+.carousel-arrow:focus-visible,
+.carousel-dot:focus-visible,
+.carousel-bar:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+
+.carousel-dots {
+  display: flex;
+  align-items: center;
+}
+
+.carousel-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel-dot-mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--carousel-faint);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.carousel-dot.is-active .carousel-dot-mark {
+  background: var(--acid);
+  transform: scale(1.2);
+}
+
+.carousel-bars {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.carousel-bar {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel-bar-track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--carousel-faint);
+  overflow: hidden;
+  transition: background-color 0.2s ease;
+}
+
+.carousel-bar-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--acid);
+  transform-origin: left center;
+}
+
+.carousel-counter {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--carousel-muted);
+}
+
+.carousel-counter-current {
+  display: inline-block;
+  color: var(--carousel-ink);
+}
+
+.writing-carousel-slot {
+  min-width: 0;
+  width: 100%;
+}
+
+.writing-carousel-slot .carousel-container {
+  margin-inline: auto;
+}
+
+.carousel-container.is-fill-height {
+  align-items: stretch;
+  gap: 0;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+}
+
+.carousel-container.is-fill-height.has-frame {
+  gap: 0;
+}
+
+.carousel-container.is-fill-height .carousel-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  justify-content: flex-start;
+}
+
+.writing-grid .writing-carousel-slot--fill {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+.writing-grid .writing-carousel-slot--fill > [data-rb-carousel],
+.writing-grid .writing-carousel-slot--fill .carousel-container {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+}
+
+@media (min-width: 821px) {
+  .writing-grid .article-carousel-card .carousel-title {
+    font-size: clamp(1.7rem, 3.6vw, 3.6rem);
+    -webkit-line-clamp: 5;
+  }
+
+  .writing-grid .article-carousel-card .carousel-description {
+    -webkit-line-clamp: 5;
+    font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+  }
+}
+
+@media (max-width: 820px) {
+  .carousel-container.is-fill-height {
+    height: auto;
+    max-height: none;
+  }
+
+  .writing-grid .writing-carousel-slot--fill,
+  .writing-grid .writing-carousel-slot--fill .carousel-container {
+    height: auto;
+  }
+
+  /* Keep dots under the card, never over description/link text. */
+  .carousel-stage {
+    justify-content: flex-start;
+  }
+
+  .carousel-viewport {
+    flex: 0 0 auto;
+  }
+
+  .carousel-controls {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
+    margin-top: 4px;
+  }
+
+  .writing-grid .article-carousel-card .carousel-title {
+    font-size: clamp(1.35rem, 6vw, 1.9rem);
+    -webkit-line-clamp: 4;
+  }
+
+  .writing-grid .article-carousel-card .carousel-description,
+  .article-carousel-card .carousel-description {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    font-size: clamp(0.92rem, 3.6vw, 1.02rem);
+  }
+
+  .article-carousel-card.is-custom {
+    overflow: hidden;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .article-carousel-link {
+    margin-top: 0.85rem;
+    padding-top: 0;
+  }
+}
+
+.writing-featured .writing-carousel-slot,
+.writing-archive .writing-carousel-slot {
+  max-width: min(720px, 100%);
+}
+
+.writing-archive {
+  border-top: 1px solid var(--line);
+  padding-top: 40px;
+}
+
+.writing-archive-heading {
+  margin: 0 0 28px;
+  color: #8c8e86;
+  font: 0.7rem / 1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* No-JS / pre-mount: keep every article link readable in a stack. */
+[data-rb-carousel]:not([data-ready]) {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+[data-rb-carousel]:not([data-ready]) > [data-carousel-item] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(201, 255, 74, 0.08), #111310 60%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .carousel-slide:hover .carousel-card {
+    filter: var(--carousel-hover);
+  }
+
+  .carousel-arrow:not(:disabled):hover {
+    filter: var(--carousel-hover);
+  }
+
+  .carousel-arrow:not(:disabled):hover:active {
+    filter: var(--carousel-press);
+  }
+
+  .carousel-dot:not(.is-active):hover .carousel-dot-mark,
+  .carousel-bar:hover .carousel-bar-track {
+    background: var(--carousel-soft);
+  }
+
+  .article-carousel-link:hover span {
+    transform: translate(4px, -4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-card,
+  .carousel-dot-mark,
+  .carousel-arrow,
+  .article-carousel-link span {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .article-carousel-card .carousel-title {
+    -webkit-line-clamp: 4;
+    font-size: clamp(1.25rem, 7vw, 1.85rem);
+  }
+
+  .article-carousel-card .carousel-description {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  .writing-featured .writing-carousel-slot,
+  .writing-archive .writing-carousel-slot {
+    max-width: 100%;
+  }
+}
