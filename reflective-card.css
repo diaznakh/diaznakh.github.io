@@ -38,7 +38,11 @@
   height: 100%;
   overflow: hidden;
   border-radius: var(--rc-radius);
-  background: var(--rc-base);
+  /* Soft metal fallback if WebGL is unavailable — avoids a flat seam panel. */
+  background:
+    radial-gradient(120% 80% at 18% 12%, rgba(255, 255, 255, 0.16), transparent 42%),
+    linear-gradient(165deg, #2a2832 0%, #1d1c22 48%, #15141a 100%);
+  background-color: var(--rc-base);
   box-shadow: var(--rc-shadow);
   transform: translate3d(0, var(--rc-lift, 0px), 0) rotateX(var(--rc-rotate-x, 0deg)) rotateY(var(--rc-rotate-y, 0deg));
   opacity: var(--rc-presence, 1);

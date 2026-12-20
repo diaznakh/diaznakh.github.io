@@ -114,7 +114,27 @@ for (const file of htmlFiles) {
   if (!source.includes("card-nav.js")) continue;
   assert.match(source, /card-nav__logo\s+wordmark/, `${file} must keep the Card Nav ZK wordmark logo`);
   assert.match(source, /class="wordmark-mark"/, `${file} must keep the dotted ZK wordmark SVG`);
+  assert.match(source, /class="card-nav__cta"[^>]*href="https:\/\/github\.com\/diaznakh"/, `${file} must keep the bar GitHub CTA`);
+  assert.ok(!source.includes("card-nav__cta--wide"), `${file} must not hardcode an expanded-menu GitHub CTA`);
 }
+
+const cardNavJs = read(path.join(root, "card-nav.js"));
+assert.ok(!cardNavJs.includes("card-nav__cta--wide") || cardNavJs.includes("never clone"), "card-nav must not mount an expanded-menu GitHub CTA");
+assert.match(cardNavJs, /cta--wide[\s\S]*remove\(\)/, "card-nav should strip any leftover wide GitHub CTA nodes");
+
+const specularJs = read(path.join(root, "specular-button.js"));
+assert.match(specularJs, /MAX_ACTIVE_LIGHTS/, "specular buttons must cap concurrent WebGL contexts");
+assert.match(specularJs, /card-nav__cta/, "specular pool must prioritize the nav GitHub CTA");
+
+assert.match(styles, /\.hero\s*\{[^}]*background:\s*var\(--ink\)/, "hero must keep an ink background fallback");
+assert.match(styles, /--ink:#0c0d0c/, "site ink color must remain #0c0d0c");
+assert.match(styles, /--paper:#f1f0e9/, "site paper color must remain #f1f0e9");
+assert.match(styles, /--acid:#c9ff4a/, "site acid color must remain #c9ff4a");
+
+const reflectiveJs = read(path.join(root, "reflective-card.js"));
+assert.match(reflectiveJs, /rootMargin:\s*"280px 0px"/, "reflective card should lazy-boot near the viewport");
+assert.match(reflectiveJs, /2023BCHE008|uTheme/, "reflective card script should remain present");
+assert.match(read(path.join(root, "index.html")), /2023BCHE008/, "homepage Reflective Card must keep ID 2023BCHE008");
 
 const budgets = {
   ".js": 45 * 1024,

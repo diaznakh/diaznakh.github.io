@@ -203,31 +203,54 @@ void main() {
     disabled: el.matches(":disabled, [aria-disabled='true']")
   });
 
-  function mountSpecularButton(el) {
-    if (el.dataset.specularReady) return;
-    el.dataset.specularReady = "1";
+  // Cap concurrent Specular WebGL contexts so Neon Glyphs / Reflective Card / Pixel Snow
+  // are not evicted. CSS tint keeps labels readable when the light canvas is idle.
+  const MAX_ACTIVE_LIGHTS = 4;
+  const activeLights = new Set();
+  const waitingLights = new Set();
 
+  const styleSpecularButton = (el) => {
     const size = el.dataset.sbSize || "md";
     el.classList.add("specular-button", `specular-button--${size}`);
-
     const tint = el.dataset.sbTint || "#c9ff4a";
     const tintOpacity = clamp(num(el.dataset.sbTintOpacity, 0.22), 0, 1);
     const blur = Math.max(0, num(el.dataset.sbBlur, 0));
     const textColor = el.dataset.sbText || "#0c0d0c";
     const radius = Math.max(0, num(el.dataset.sbRadius, 14));
-
     el.style.setProperty("--sb-radius", `${radius}px`);
     el.style.setProperty("--sb-tint", tint);
     el.style.setProperty("--sb-tint-opacity", String(tintOpacity));
     el.style.setProperty("--sb-blur", `${blur}px`);
     el.style.setProperty("--sb-text-color", textColor);
-
+    el.style.color = textColor;
     let label = el.querySelector(".specular-button__label");
     if (!label) {
       label = document.createElement("span");
       label.className = "specular-button__label";
       while (el.firstChild) label.append(el.firstChild);
       el.append(label);
+    }
+    return label;
+  };
+
+  const isPinnedCta = (el) => el.classList.contains("card-nav__cta");
+
+  function attachSpecularLight(el) {
+    if (el.__specularLight) return el.__specularLight;
+    if (activeLights.size >= MAX_ACTIVE_LIGHTS && !isPinnedCta(el)) {
+      waitingLights.add(el);
+      return null;
+    }
+
+    // Prefer pinned nav CTAs: free a non-pinned light if the pool is full.
+    if (activeLights.size >= MAX_ACTIVE_LIGHTS && isPinnedCta(el)) {
+      for (const other of activeLights) {
+        if (!isPinnedCta(other)) {
+          other.__specularLight?.release(true);
+          break;
+        }
+      }
+      if (activeLights.size >= MAX_ACTIVE_LIGHTS) return null;
     }
 
     const canvas = document.createElement("canvas");
@@ -242,10 +265,16 @@ void main() {
       depth: false,
       stencil: false
     });
-    if (!gl) return;
+    if (!gl) {
+      canvas.remove();
+      return null;
+    }
 
     const program = link(gl);
-    if (!program) return;
+    if (!program) {
+      canvas.remove();
+      return null;
+    }
 
     const uniforms = {};
     for (const name of UNIFORMS) uniforms[name] = gl.getUniformLocation(program, name);
@@ -267,7 +296,7 @@ void main() {
     let settings = readSettings(el);
     let raf = 0;
     let last = 0;
-    let visible = true;
+    let alive = true;
 
     const toRgb = (value) => {
       if (colors.has(value)) return colors.get(value);
@@ -312,6 +341,7 @@ void main() {
     };
 
     const draw = (s) => {
+      if (!alive || gl.isContextLost()) return;
       const { width, height } = view;
       const scaleX = canvas.width / (width + PAD * 2);
       const scaleY = canvas.height / (height + PAD * 2);
@@ -341,7 +371,7 @@ void main() {
 
     const frame = (now) => {
       raf = 0;
-      if (!visible) return;
+      if (!alive) return;
       settings = readSettings(el);
       const s = settings;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
@@ -371,10 +401,11 @@ void main() {
     };
 
     const wake = () => {
-      if (!raf && visible) raf = requestAnimationFrame(frame);
+      if (!raf && alive) raf = requestAnimationFrame(frame);
     };
 
     const measure = (entry) => {
+      if (!alive) return;
       const box = entry?.borderBoxSize?.[0];
       view.width = Math.max(1, box ? box.inlineSize : el.offsetWidth);
       view.height = Math.max(1, box ? box.blockSize : el.offsetHeight);
@@ -423,20 +454,95 @@ void main() {
 
     const resizeObserver = new ResizeObserver((entries) => measure(entries[entries.length - 1]));
     resizeObserver.observe(el);
-    const intersection = new IntersectionObserver((entries) => {
-      visible = entries.some((entry) => entry.isIntersecting);
-      if (visible) {
-        last = 0;
-        wake();
+
+    const flushWaiters = () => {
+      for (const waiter of [...waitingLights]) {
+        if (activeLights.size >= MAX_ACTIVE_LIGHTS) break;
+        if (!waiter.isConnected || !waiter.__specularWantLight) {
+          waitingLights.delete(waiter);
+          continue;
+        }
+        waitingLights.delete(waiter);
+        attachSpecularLight(waiter);
       }
-    });
-    intersection.observe(el);
+    };
+
+    const release = (requeue = false) => {
+      if (!alive) return;
+      alive = false;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      resizeObserver.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+      el.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("webglcontextlost", onLost);
+      try {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      } catch (_) {
+        /* ignore */
+      }
+      canvas.remove();
+      activeLights.delete(el);
+      delete el.__specularLight;
+      if (requeue && el.__specularWantLight) waitingLights.add(el);
+      flushWaiters();
+    };
+
+    const onLost = (event) => {
+      event.preventDefault();
+      release(true);
+    };
+
+    canvas.addEventListener("webglcontextlost", onLost);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerEnd, { passive: true });
     window.addEventListener("pointercancel", onPointerEnd, { passive: true });
     document.documentElement.addEventListener("pointerleave", onPointerLeave);
     el.addEventListener("pointerdown", onPointerDown);
+
+    const api = { release, wake, measure };
+    el.__specularLight = api;
+    activeLights.add(el);
+    waitingLights.delete(el);
     measure();
+    return api;
+  }
+
+  function mountSpecularButton(el) {
+    if (el.dataset.specularReady) return;
+    el.dataset.specularReady = "1";
+    styleSpecularButton(el);
+    el.__specularWantLight = false;
+
+    const setWanted = (wanted) => {
+      el.__specularWantLight = wanted;
+      if (wanted) {
+        if (!el.__specularLight) attachSpecularLight(el);
+        else el.__specularLight.wake();
+      } else if (el.__specularLight && !isPinnedCta(el)) {
+        el.__specularLight.release(false);
+      } else if (!wanted) {
+        waitingLights.delete(el);
+      }
+    };
+
+    const intersection = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        setWanted(visible);
+      },
+      { rootMargin: "120px 0px" }
+    );
+    intersection.observe(el);
+
+    // Pinned nav CTAs are usually already on-screen; acquire promptly.
+    if (isPinnedCta(el)) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight) setWanted(true);
+    }
   }
 
   const mountAll = (root = document) => {

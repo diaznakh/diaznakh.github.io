@@ -25,7 +25,7 @@
   const menuBtn = shell.querySelector(".card-nav__menu");
   const content = shell.querySelector(".card-nav__content");
   const cardsWrap = shell.querySelector(".card-nav__cards");
-  const cta = shell.querySelector(".card-nav__cta:not(.card-nav__cta--wide)");
+  const cta = shell.querySelector(".card-nav__cta");
   if (!root || !panel || !bar || !menuBtn || !content || !cardsWrap) return;
 
   document.body.classList.add("has-card-nav");
@@ -64,23 +64,8 @@
   };
   Object.entries(vars).forEach(([key, value]) => root.style.setProperty(key, value));
 
-  let wideCta = shell.querySelector(".card-nav__cta--wide");
-  if (!wideCta && cta) {
-    wideCta = cta.cloneNode(true);
-    wideCta.classList.add("card-nav__cta--wide");
-    wideCta.hidden = true;
-    wideCta.tabIndex = -1;
-    // Fresh mount target for Specular Button (clone keeps data attrs, drops ready flag)
-    delete wideCta.dataset.specularReady;
-    wideCta.querySelector(".specular-button__light")?.remove();
-    const label = wideCta.querySelector(".specular-button__label");
-    if (label) {
-      while (label.firstChild) wideCta.append(label.firstChild);
-      label.remove();
-    }
-    content.append(wideCta);
-    queueMicrotask(() => window.SpecularButton?.mount?.(wideCta));
-  }
+  // GitHub CTA stays on the bar only — never clone into the expanded menu.
+  shell.querySelectorAll(".card-nav__cta--wide").forEach((node) => node.remove());
 
   const cardEls = Array.from(cardsWrap.querySelectorAll(".card-nav__card"));
   let open = false;
@@ -95,17 +80,13 @@
     content.querySelectorAll(".card-nav__link").forEach((link) => {
       link.tabIndex = open ? 0 : -1;
     });
-    if (wideCta) {
-      wideCta.tabIndex = narrow && open ? 0 : -1;
-      wideCta.setAttribute("aria-hidden", String(!(narrow && open)));
-    }
-    if (cta) cta.tabIndex = narrow ? -1 : 0;
+    if (cta) cta.tabIndex = 0;
   };
 
   const render = () => {
     state.bar = parseFloat(getComputedStyle(panel).getPropertyValue("--cn-bar")) || 60;
     panel.style.height = `${state.bar + Math.max(0, state.p) * state.height}px`;
-    const targets = narrow && wideCta ? [...cardEls, wideCta] : cardEls;
+    const targets = cardEls;
     const count = targets.filter((el) => el && !el.hidden).length;
     const lag = count > 1 ? Math.min(settings.stagger, 0.7 / (count - 1)) : 0;
     const span = 1 - lag * (count - 1);
@@ -189,7 +170,6 @@
   content.querySelectorAll(".card-nav__link").forEach((link) => {
     link.addEventListener("click", () => setOpen(false));
   });
-  wideCta?.addEventListener("click", () => setOpen(false));
 
   const measure = () => {
     narrow = root.offsetWidth < NARROW;
