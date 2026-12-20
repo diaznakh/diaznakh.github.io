@@ -241,7 +241,11 @@ assert.match(receiptJs, /Albert Einstein/, "quote set must include well-known at
 assert.match(receiptJs, /requestAnimationFrame\(tick\)/, "print motion must use continuous rAF frames");
 assert.match(receiptJs, /PRINT_STEPS/, "print motion must advance in thermal-style steps");
 assert.match(receiptJs, /STEP_PAUSE_MS/, "print motion must pause briefly between steps");
-assert.ok(!/TEAR_MS|tearOff|receipt:tear|data-receipt-reprint/i.test(receiptJs), "receipt must not tear or reprint");
+assert.match(receiptJs, /TEAR_THRESHOLD/, "receipt must require a pull distance before tearing");
+assert.match(receiptJs, /pointerdown/, "printed receipt must be grabbable with pointer events");
+assert.match(receiptJs, /settleAttached/, "early release must settle the receipt back attached");
+assert.match(receiptJs, /startFall/, "release after tear must let the receipt fall");
+assert.ok(!/TEAR_MS|autoTear|receipt:tear|data-receipt-reprint/i.test(receiptJs), "receipt must not auto-tear or reprint");
 assert.ok(!homepage.includes("Print again"), "Print again button must be removed");
 assert.ok(!/reactbits|React Bits Pro/i.test(receiptJs), "receipt printer must be an original implementation");
 assert.match(read(path.join(root, "receipt-printer.css")), /--rp-paper-w:\s*225px/, "receipt paper width stays at 225px");

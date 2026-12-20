@@ -1,5 +1,5 @@
 /* Original thermal receipt printer — portfolio contact panel.
-   Bottom printer, paper feeds upward in smooth stepped advances, then stays. */
+   Stepped upward print, then optional user grab/tear from the slot. */
 (() => {
   const stage = document.querySelector("[data-receipt-printer]");
   if (!stage) return;
@@ -12,7 +12,6 @@
   const authorEl = stage.querySelector("[data-receipt-quote-author]");
   if (!printer || !feed || !paper) return;
 
-  // Short, well-known quotes with standard attributions (science, engineering, life).
   const QUOTES = [
     { text: "Imagination is more important than knowledge.", author: "Albert Einstein" },
     { text: "The best way to predict the future is to invent it.", author: "Alan Kay" },
@@ -38,15 +37,22 @@
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const INTRO_MS = 620;
-  // Thermal-style feed: smooth advance chunks with brief dwells between them.
   const PRINT_STEPS = 12;
   const STEP_ADVANCE_MS = 155;
   const STEP_PAUSE_MS = 78;
+  // User must pull this far (px) before a release counts as a tear.
+  const TEAR_THRESHOLD = 64;
+  const CLAIM_DRAG_PX = 10;
+  const SETTLE_MS = 320;
+  const GRAVITY = 2600;
 
   let state = "idle";
   let introTimer = 0;
   let printFrame = 0;
+  let motionFrame = 0;
   let paperHeight = 420;
+  let drag = null;
+  let pose = { x: 0, y: 0, rot: 0 };
 
   const pickQuote = () => QUOTES[Math.floor(Math.random() * QUOTES.length)];
 
@@ -59,12 +65,24 @@
 
   const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
+  const setPose = (x = 0, y = 0, rot = 0) => {
+    pose = { x, y, rot };
+    stage.style.setProperty("--rp-drag-x", `${x}px`);
+    stage.style.setProperty("--rp-drag-y", `${y}px`);
+    stage.style.setProperty("--rp-drag-rot", `${rot}deg`);
+  };
+
+  const setTear = (value) => {
+    const tear = Math.max(0, Math.min(1, value));
+    stage.style.setProperty("--rp-tear", String(tear));
+  };
+
   const setFeed = (value) => {
     const progress = Math.max(0, Math.min(1, value));
     stage.style.setProperty("--rp-feed", String(progress));
     if (state === "printing" || state === "ready") {
       feed.style.height = `${progress * paperHeight}px`;
-    } else if (state === "printed") {
+    } else if (state === "printed" || state === "dragging" || state === "falling") {
       feed.style.height = `${paperHeight}px`;
     } else {
       feed.style.height = "0px";
@@ -88,7 +106,11 @@
     stage.classList.toggle("is-booted", next !== "idle");
     stage.classList.toggle("is-printing", next === "printing");
     stage.classList.toggle("is-printed", next === "printed");
-    feed.setAttribute("aria-hidden", next === "idle" || next === "ready" ? "true" : "false");
+    stage.classList.toggle("is-dragging", next === "dragging");
+    stage.classList.toggle("is-falling", next === "falling");
+    stage.classList.toggle("is-gone", next === "gone");
+    const hideFeed = next === "idle" || next === "ready" || next === "gone";
+    feed.setAttribute("aria-hidden", hideFeed ? "true" : "false");
   };
 
   const announce = (message) => {
@@ -102,23 +124,35 @@
       cancelAnimationFrame(printFrame);
       printFrame = 0;
     }
+    if (motionFrame) {
+      cancelAnimationFrame(motionFrame);
+      motionFrame = 0;
+    }
   };
 
   const resetVisual = () => {
+    paper.style.opacity = "";
+    paper.style.filter = "";
     feed.style.height = "0px";
+    feed.style.overflow = "";
     stage.style.setProperty("--rp-feed", "0");
+    stage.style.setProperty("--rp-curl", "0.45");
+    setPose(0, 0, 0);
+    setTear(0);
   };
 
   const markPrinted = () => {
     setState("printed");
     feed.style.height = `${paperHeight}px`;
+    feed.style.overflow = "visible";
     stage.style.setProperty("--rp-feed", "1");
+    setPose(0, 0, 0);
+    setTear(0);
+    paper.style.opacity = "";
     paper.setAttribute("aria-hidden", "false");
-    announce("Receipt printed.");
+    announce("Receipt printed. Grab and pull to tear it from the printer.");
   };
 
-  // Step targets with slight length variation (still summing to 1) so pauses
-  // feel like a real head advancing line-by-line, without visual shake.
   const buildStepTargets = () => {
     const weights = [];
     let sum = 0;
@@ -161,14 +195,11 @@
           phase = "pause";
           phaseStarted = now;
         }
-      } else {
-        // Brief mechanical dwell — paper holds still between advances.
-        if (now - phaseStarted >= STEP_PAUSE_MS) {
-          from = targets[stepIndex];
-          stepIndex += 1;
-          phase = "advance";
-          phaseStarted = now;
-        }
+      } else if (now - phaseStarted >= STEP_PAUSE_MS) {
+        from = targets[stepIndex];
+        stepIndex += 1;
+        phase = "advance";
+        phaseStarted = now;
       }
 
       printFrame = requestAnimationFrame(tick);
@@ -180,6 +211,7 @@
   const startPrint = () => {
     if (state !== "idle") return;
     clearTimers();
+    drag = null;
     resetVisual();
     applyQuote();
     measurePaper();
@@ -201,10 +233,214 @@
     }, INTRO_MS);
   };
 
+  const settleAttached = () => {
+    if (reduceMotion.matches) {
+      setPose(0, 0, 0);
+      setTear(0);
+      setState("printed");
+      return;
+    }
+
+    const start = { ...pose };
+    const startTear = Number(stage.style.getPropertyValue("--rp-tear")) || 0;
+    const started = performance.now();
+    setState("printed");
+
+    const tick = (now) => {
+      const t = Math.min(1, (now - started) / SETTLE_MS);
+      const e = easeOutCubic(t);
+      setPose(start.x * (1 - e), start.y * (1 - e), start.rot * (1 - e));
+      setTear(startTear * (1 - e));
+      if (t < 1) {
+        motionFrame = requestAnimationFrame(tick);
+      } else {
+        motionFrame = 0;
+        setPose(0, 0, 0);
+        setTear(0);
+      }
+    };
+    motionFrame = requestAnimationFrame(tick);
+  };
+
+  const finishGone = () => {
+    motionFrame = 0;
+    drag = null;
+    setState("gone");
+    feed.style.height = "0px";
+    feed.style.overflow = "";
+    paper.setAttribute("aria-hidden", "true");
+    paper.style.opacity = "";
+    paper.style.filter = "";
+    setPose(0, 0, 0);
+    setTear(0);
+    stage.style.setProperty("--rp-feed", "0");
+    announce("Receipt torn off.");
+  };
+
+  const startFall = (vx = 0, vy = 0) => {
+    clearTimers();
+    drag = null;
+    setState("falling");
+    feed.style.overflow = "visible";
+    setTear(1);
+    announce("Receipt torn from the printer.");
+
+    if (reduceMotion.matches) {
+      paper.style.opacity = "0";
+      finishGone();
+      return;
+    }
+
+    let x = pose.x;
+    let y = pose.y;
+    let rot = pose.rot;
+    let velX = vx;
+    let velY = Math.max(280, vy);
+    let velR = rot * 0.35 + (Math.random() * 40 - 20);
+    let last = performance.now();
+    const killY = Math.max(window.innerHeight, paperHeight) + paperHeight;
+
+    const tick = (now) => {
+      if (state !== "falling") return;
+      const dt = Math.min(0.048, (now - last) / 1000);
+      last = now;
+      velY += GRAVITY * dt;
+      x += velX * dt;
+      y += velY * dt;
+      rot += velR * dt;
+      setPose(x, y, rot);
+      const fade = Math.max(0, 1 - Math.max(0, y - paperHeight * 0.35) / (killY * 0.7));
+      paper.style.opacity = String(fade);
+
+      if (y < killY && fade > 0.02) {
+        motionFrame = requestAnimationFrame(tick);
+      } else {
+        finishGone();
+      }
+    };
+
+    motionFrame = requestAnimationFrame(tick);
+  };
+
+  const applyDragPose = (dx, up) => {
+    // Lift away from the bottom slot; tear amount tracks upward pull.
+    const lift = -Math.min(paperHeight * 0.55, Math.max(0, up) * 1.05);
+    const twist = Math.max(-18, Math.min(18, dx * 0.08));
+    const tear = Math.max(0, Math.min(1, up / TEAR_THRESHOLD));
+    setPose(dx * 0.35 + twist * 0.4, lift, twist);
+    setTear(tear);
+    stage.style.setProperty("--rp-curl", String(0.45 + tear * 0.5));
+  };
+
+  const onPointerDown = (event) => {
+    if (state !== "printed" || event.button > 0) return;
+    if (motionFrame) {
+      cancelAnimationFrame(motionFrame);
+      motionFrame = 0;
+    }
+    drag = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      claimed: false,
+      samples: [{ t: event.timeStamp, y: event.clientY, x: event.clientX }]
+    };
+  };
+
+  const sampleReleaseVelocity = () => {
+    if (!drag || drag.samples.length < 2) return { vx: 0, vy: 0 };
+    const last = drag.samples[drag.samples.length - 1];
+    const prev = drag.samples[0];
+    const dt = Math.max(16, last.t - prev.t) / 1000;
+    return {
+      vx: (last.x - prev.x) / dt,
+      // Screen Y grows downward; falling needs positive vy.
+      vy: (last.y - prev.y) / dt
+    };
+  };
+
+  const onPointerMove = (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (state !== "printed" && state !== "dragging") return;
+
+    const dx = event.clientX - drag.startX;
+    const up = drag.startY - event.clientY;
+    const dist = Math.hypot(dx, Math.max(0, up));
+
+    drag.samples.push({ t: event.timeStamp, y: event.clientY, x: event.clientX });
+    if (drag.samples.length > 6) drag.samples.shift();
+
+    // Don't steal the gesture until the visitor clearly pulls the paper.
+    if (!drag.claimed) {
+      if (dist < CLAIM_DRAG_PX || up < CLAIM_DRAG_PX * 0.6) return;
+      drag.claimed = true;
+      setState("dragging");
+      try {
+        paper.setPointerCapture(event.pointerId);
+      } catch {
+        /* ignore */
+      }
+    }
+
+    event.preventDefault();
+    applyDragPose(dx, up);
+  };
+
+  const endDrag = (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+
+    // pointercancel often reports 0,0 — use the last real sample instead.
+    let clientX = event.clientX;
+    let clientY = event.clientY;
+    const canceled = event.type === "pointercancel";
+    if (canceled && drag.samples.length) {
+      const last = drag.samples[drag.samples.length - 1];
+      clientX = last.x;
+      clientY = last.y;
+    }
+
+    const dx = clientX - drag.startX;
+    const up = drag.startY - clientY;
+    const { vx, vy } = sampleReleaseVelocity();
+    const claimed = drag.claimed;
+    drag = null;
+
+    try {
+      if (paper.hasPointerCapture?.(event.pointerId)) {
+        paper.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      /* ignore */
+    }
+
+    if (!claimed || state !== "dragging") {
+      setState("printed");
+      setPose(0, 0, 0);
+      setTear(0);
+      return;
+    }
+
+    if (up >= TEAR_THRESHOLD) {
+      // Torn free at the bottom slot — fall away on release.
+      startFall(vx * 0.35, Math.max(320, Math.abs(vy) * 0.45 + 240));
+      return;
+    }
+
+    // Not far enough (or a canceled half-gesture): settle back into the slot.
+    settleAttached();
+  };
+
+  paper.addEventListener("pointerdown", onPointerDown);
+  paper.addEventListener("pointermove", onPointerMove, { passive: false });
+  paper.addEventListener("pointerup", endDrag);
+  paper.addEventListener("pointercancel", endDrag);
+
   window.addEventListener("resize", () => {
-    if (state === "printed" || state === "printing") {
+    if (state === "printed" || state === "printing" || state === "dragging") {
       measurePaper();
-      if (state === "printed") feed.style.height = `${paperHeight}px`;
+      if (state === "printed" || state === "dragging") {
+        feed.style.height = `${paperHeight}px`;
+      }
     }
   });
 

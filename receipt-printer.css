@@ -40,6 +40,10 @@
   --rp-slot: #151518;
   --rp-curl: 0.45;
   --rp-feed: 0;
+  --rp-drag-x: 0px;
+  --rp-drag-y: 0px;
+  --rp-drag-rot: 0deg;
+  --rp-tear: 0;
   --rp-paper-h: 650px;
   position: relative;
   display: flex;
@@ -62,9 +66,16 @@
   will-change: height;
 }
 
-.receipt-stage.is-printed .receipt-feed {
+.receipt-stage.is-printed .receipt-feed,
+.receipt-stage.is-dragging .receipt-feed,
+.receipt-stage.is-falling .receipt-feed {
   overflow: visible;
   height: var(--rp-paper-h);
+}
+
+.receipt-stage.is-gone .receipt-feed {
+  height: 0;
+  overflow: hidden;
 }
 
 .receipt-paper {
@@ -74,11 +85,14 @@
   font: 12.5px/1.42 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: .01em;
   transform-origin: 50% 100%;
-  transform: rotateX(calc(var(--rp-curl) * (-14deg + var(--rp-feed) * 10deg)));
+  transform:
+    translate3d(var(--rp-drag-x), var(--rp-drag-y), 0)
+    rotate(var(--rp-drag-rot))
+    rotateX(calc(var(--rp-curl) * (-14deg + var(--rp-feed) * 10deg)));
   box-shadow:
     0 -12px 34px -20px rgba(0, 0, 0, .5),
     inset 0 -1px 0 rgba(255, 255, 255, .45);
-  /* Decorative serrated top edge (paper style — not an interactive tear). */
+  /* Serrated top edge; bottom stays flush until a grab starts tearing from the slot. */
   clip-path: polygon(
     0 10px, 2.5% 0, 5% 10px, 7.5% 0, 10% 10px, 12.5% 0, 15% 10px, 17.5% 0,
     20% 10px, 22.5% 0, 25% 10px, 27.5% 0, 30% 10px, 32.5% 0, 35% 10px, 37.5% 0,
@@ -90,6 +104,46 @@
   user-select: none;
   -webkit-user-select: none;
   pointer-events: none;
+  will-change: transform;
+}
+
+.receipt-stage.is-printed .receipt-paper {
+  pointer-events: auto;
+  cursor: grab;
+  /* Block pan on the paper only so a vertical grab is not canceled as scroll. */
+  touch-action: none;
+}
+
+.receipt-stage.is-dragging .receipt-feed,
+.receipt-stage.is-falling .receipt-feed {
+  z-index: 8;
+}
+
+.receipt-stage.is-dragging .receipt-paper,
+.receipt-stage.is-falling .receipt-paper {
+  pointer-events: auto;
+  cursor: grabbing;
+  touch-action: none;
+  /* Bottom edge becomes a torn slot edge while peeling away. */
+  clip-path: polygon(
+    0 10px, 2.5% 0, 5% 10px, 7.5% 0, 10% 10px, 12.5% 0, 15% 10px, 17.5% 0,
+    20% 10px, 22.5% 0, 25% 10px, 27.5% 0, 30% 10px, 32.5% 0, 35% 10px, 37.5% 0,
+    40% 10px, 42.5% 0, 45% 10px, 47.5% 0, 50% 10px, 52.5% 0, 55% 10px, 57.5% 0,
+    60% 10px, 62.5% 0, 65% 10px, 67.5% 0, 70% 10px, 72.5% 0, 75% 10px, 77.5% 0,
+    80% 10px, 82.5% 0, 85% 10px, 87.5% 0, 90% 10px, 92.5% 0, 95% 10px, 97.5% 0,
+    100% 10px,
+    100% calc(100% - 10px), 97.5% 100%, 95% calc(100% - 10px), 92.5% 100%,
+    90% calc(100% - 10px), 87.5% 100%, 85% calc(100% - 10px), 82.5% 100%,
+    80% calc(100% - 10px), 77.5% 100%, 75% calc(100% - 10px), 72.5% 100%,
+    70% calc(100% - 10px), 67.5% 100%, 65% calc(100% - 10px), 62.5% 100%,
+    60% calc(100% - 10px), 57.5% 100%, 55% calc(100% - 10px), 52.5% 100%,
+    50% calc(100% - 10px), 47.5% 100%, 45% calc(100% - 10px), 42.5% 100%,
+    40% calc(100% - 10px), 37.5% 100%, 35% calc(100% - 10px), 32.5% 100%,
+    30% calc(100% - 10px), 27.5% 100%, 25% calc(100% - 10px), 22.5% 100%,
+    20% calc(100% - 10px), 17.5% 100%, 15% calc(100% - 10px), 12.5% 100%,
+    10% calc(100% - 10px), 7.5% 100%, 5% calc(100% - 10px), 2.5% 100%,
+    0 calc(100% - 10px)
+  );
 }
 
 .receipt-paper__inner {
@@ -375,9 +429,5 @@
   .receipt-stage .receipt-printer {
     transform: none;
     opacity: 1;
-  }
-
-  .receipt-stage .receipt-paper {
-    transform: none;
   }
 }
