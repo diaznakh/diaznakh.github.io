@@ -152,16 +152,17 @@
     const floor = g.tabH + g.h - 5 * g.scale - g.docH / 2;
     const mid = (count - 1) / 2;
     if (phase === "open") {
-      const lift = g.tabH - g.h * 0.02;
-      const gap = 12 * g.scale;
-      const fit = Math.min(0.94, (g.w * 2.3 - gap * (count - 1)) / (count * g.docW));
+      const lift = g.tabH - g.h * 0.12;
+      const gap = 10 * g.scale;
+      // Keep the fan inside the card so leftmost/rightmost papers do not clip the viewport
+      const fit = Math.min(0.82, (g.w * 1.85 - gap * (count - 1)) / (count * g.docW));
       const step = g.docW * fit + gap;
       const tidy = layout === "row";
       return {
         x: g.w / 2 + (rank - mid) * step,
-        y: lift + (tidy ? 0 : SPREAD_DROP[rank] * g.h * 0.7),
-        z: 0,
-        r: tidy ? 0 : SPREAD_TURN[rank] * 0.55,
+        y: lift + (tidy ? 0 : SPREAD_DROP[rank] * g.h * 0.55),
+        z: 24,
+        r: tidy ? 0 : SPREAD_TURN[rank] * 0.45,
         ry: 0,
         s: fit
       };
@@ -195,11 +196,15 @@
     const title = item.title || "";
     const description = item.description || "";
     const cta = item.cta || "";
-    return `<div class="folder-doc">${
-      title ? `<span class="folder-doc-title"></span>` : `<span class="folder-doc-heading"></span>`
-    }${description ? `<span class="folder-doc-text"></span>` : ""}${
-      cta ? `<span class="folder-doc-cta"></span>` : ""
-    }<span class="folder-doc-line" style="width:92%"></span><span class="folder-doc-line" style="width:84%"></span><span class="folder-doc-line" style="width:88%"></span><span class="folder-doc-block"></span><span class="folder-doc-line" style="width:80%"></span><span class="folder-doc-line" style="width:62%"></span></div>`;
+    const finished = Boolean(title || cta);
+    if (finished) {
+      return `<div class="folder-doc folder-doc--finished">${
+        title ? `<span class="folder-doc-title"></span>` : ""
+      }${description ? `<span class="folder-doc-text"></span>` : ""}${
+        cta ? `<span class="folder-doc-cta"></span>` : ""
+      }</div>`;
+    }
+    return `<div class="folder-doc"><span class="folder-doc-heading"></span><span class="folder-doc-line" style="width:92%"></span><span class="folder-doc-line" style="width:84%"></span><span class="folder-doc-line" style="width:88%"></span><span class="folder-doc-block"></span><span class="folder-doc-line" style="width:80%"></span><span class="folder-doc-line" style="width:62%"></span></div>`;
   };
 
   function mountFolder(root) {
@@ -416,8 +421,11 @@
         );
         node.style.transform = matrixCss(matrix);
         node.style.opacity = String(item.alpha.value);
-        node.style.zIndex = String(10 + index + (focus === index ? 40 : 0) + Math.round(item.hover.value * 5));
+        // When open, papers sit above the front flap so CTA labels stay readable
+        const baseZ = open ? 50 : 10;
+        node.style.zIndex = String(baseZ + index + (focus === index ? 40 : 0) + Math.round(item.hover.value * 5));
         node.style.setProperty("--folder-lift", String(item.hover.value));
+        node.dataset.open = open ? "1" : "0";
       });
     };
 
@@ -537,7 +545,12 @@
         return;
       }
       if (item.href) {
-        window.location.href = item.href;
+        const external = item.external === true || /^https?:\/\//i.test(item.href) || /^mailto:/i.test(item.href);
+        if (external) {
+          window.open(item.href, "_blank", "noopener,noreferrer");
+        } else {
+          window.location.href = item.href;
+        }
         return;
       }
       if (zoomOnClick) {

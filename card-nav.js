@@ -70,7 +70,16 @@
     wideCta.classList.add("card-nav__cta--wide");
     wideCta.hidden = true;
     wideCta.tabIndex = -1;
+    // Fresh mount target for Specular Button (clone keeps data attrs, drops ready flag)
+    delete wideCta.dataset.specularReady;
+    wideCta.querySelector(".specular-button__light")?.remove();
+    const label = wideCta.querySelector(".specular-button__label");
+    if (label) {
+      while (label.firstChild) wideCta.append(label.firstChild);
+      label.remove();
+    }
     content.append(wideCta);
+    queueMicrotask(() => window.SpecularButton?.mount?.(wideCta));
   }
 
   const cardEls = Array.from(cardsWrap.querySelectorAll(".card-nav__card"));
