@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self'; script-src 'none'; connect-src 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; upgrade-insecure-requests">
   <title>Work | Zaid Khan</title>
   <meta name="description" content="Selected systems, emulation, networking, and algorithm projects by Zaid Khan, plus a dated archive of smaller public repositories.">
   <meta name="theme-color" content="#f1f0e9">
@@ -27,94 +27,90 @@
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
   <link rel="stylesheet" href="../styles.css?v=20261020-mark">
+  <link rel="stylesheet" href="../card-nav.css?v=3">
+  <link rel="stylesheet" href="../folder.css?v=2">
+  <script src="../card-nav.js?v=3" defer></script>
+  <script src="../folder.js?v=2" defer></script>
 </head>
 <body class="work-index">
   <a class="skip-link" href="#work-list">Skip to projects</a>
-  <header class="article-header">
-    <a class="wordmark" href="../" aria-label="ZK. Home"><svg class="wordmark-mark" viewBox="0 0 52 32" width="46" height="28" aria-hidden="true" focusable="false"><circle class="wordmark-dot" cx="4" cy="4" r="2.05"/><circle class="wordmark-dot" cx="10" cy="4" r="2.05"/><circle class="wordmark-dot" cx="16" cy="4" r="2.05"/><circle class="wordmark-dot" cx="22" cy="4" r="2.05"/><circle class="wordmark-dot" cx="20" cy="10" r="2.05"/><circle class="wordmark-dot" cx="14" cy="16" r="2.05"/><circle class="wordmark-dot" cx="8" cy="22" r="2.05"/><circle class="wordmark-dot" cx="4" cy="28" r="2.05"/><circle class="wordmark-dot" cx="10" cy="28" r="2.05"/><circle class="wordmark-dot" cx="16" cy="28" r="2.05"/><circle class="wordmark-dot" cx="22" cy="28" r="2.05"/><circle class="wordmark-dot" cx="30" cy="4" r="2.05"/><circle class="wordmark-dot" cx="30" cy="10" r="2.05"/><circle class="wordmark-dot" cx="30" cy="16" r="2.05"/><circle class="wordmark-dot" cx="30" cy="22" r="2.05"/><circle class="wordmark-dot" cx="30" cy="28" r="2.05"/><circle class="wordmark-dot" cx="36" cy="10" r="2.05"/><circle class="wordmark-dot" cx="42" cy="4" r="2.05"/><circle class="wordmark-dot" cx="36" cy="22" r="2.05"/><circle class="wordmark-dot" cx="42" cy="28" r="2.05"/><circle class="wordmark-dot accent" cx="48" cy="28" r="2.05"/></svg></a>
-    <nav aria-label="Primary navigation"><a href="./" aria-current="page">Work</a><a href="../writing/">Writing</a><a href="../about/">About</a></nav>
-  </header>
+  <div class="card-nav-shell" data-card-nav data-surface="light" data-at-top>
+  <div class="card-nav">
+    <nav class="card-nav__panel" aria-label="Primary navigation">
+      <div class="card-nav__bar">
+        <button type="button" class="card-nav__menu" aria-expanded="false" aria-controls="site-card-nav-content">
+          <span class="card-nav__burger" aria-hidden="true"><span class="card-nav__line card-nav__line--top"></span><span class="card-nav__line card-nav__line--bottom"></span></span>
+          <span class="card-nav__menu-label"><span class="card-nav__word card-nav__word--open">Menu</span><span class="card-nav__word card-nav__word--close" aria-hidden="true">Close</span></span>
+        </button>
+        <a class="card-nav__logo wordmark" href="../" aria-label="ZK. Home"><svg class="wordmark-mark" viewBox="0 0 52 32" width="46" height="28" aria-hidden="true" focusable="false"><circle class="wordmark-dot" cx="4" cy="4" r="2.05"/><circle class="wordmark-dot" cx="10" cy="4" r="2.05"/><circle class="wordmark-dot" cx="16" cy="4" r="2.05"/><circle class="wordmark-dot" cx="22" cy="4" r="2.05"/><circle class="wordmark-dot" cx="20" cy="10" r="2.05"/><circle class="wordmark-dot" cx="14" cy="16" r="2.05"/><circle class="wordmark-dot" cx="8" cy="22" r="2.05"/><circle class="wordmark-dot" cx="4" cy="28" r="2.05"/><circle class="wordmark-dot" cx="10" cy="28" r="2.05"/><circle class="wordmark-dot" cx="16" cy="28" r="2.05"/><circle class="wordmark-dot" cx="22" cy="28" r="2.05"/><circle class="wordmark-dot" cx="30" cy="4" r="2.05"/><circle class="wordmark-dot" cx="30" cy="10" r="2.05"/><circle class="wordmark-dot" cx="30" cy="16" r="2.05"/><circle class="wordmark-dot" cx="30" cy="22" r="2.05"/><circle class="wordmark-dot" cx="30" cy="28" r="2.05"/><circle class="wordmark-dot" cx="36" cy="10" r="2.05"/><circle class="wordmark-dot" cx="42" cy="4" r="2.05"/><circle class="wordmark-dot" cx="36" cy="22" r="2.05"/><circle class="wordmark-dot" cx="42" cy="28" r="2.05"/><circle class="wordmark-dot accent" cx="48" cy="28" r="2.05"/></svg></a>
+        <a class="card-nav__cta" href="https://github.com/diaznakh" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+      <div class="card-nav__content" id="site-card-nav-content" aria-hidden="true">
+        <div class="card-nav__cards"><div class="card-nav__card" data-tinted aria-current="page" style="background:var(--acid);color:var(--ink)"><div class="card-nav__card-head"><span class="card-nav__label">Work</span><p class="card-nav__description">Selected systems, emulation, networking, and algorithms.</p></div><ul class="card-nav__links"><li><a class="card-nav__link" href="../work/" aria-label="All work and project archive" tabindex="-1"><span class="card-nav__arrow" aria-hidden="true"><svg class="card-nav__arrow-icon card-nav__arrow-icon--out" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg><svg class="card-nav__arrow-icon card-nav__arrow-icon--in" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg></span>All work</a></li><li><a class="card-nav__link" href="../projects/redis-server/" tabindex="-1"><span class="card-nav__arrow" aria-hidden="true"><svg class="card-nav__arrow-icon card-nav__arrow-icon--out" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg><svg class="card-nav__arrow-icon card-nav__arrow-icon--in" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg></span>Mini Redis</a></li><li><a class="card-nav__link" href="../projects/6502-emulator/" tabindex="-1"><span class="card-nav__arrow" aria-hidden="true"><svg class="card-nav__arrow-icon card-nav__arrow-icon--out" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg><svg class="card-nav__arrow-icon card-nav__arrow-icon--in" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg></span>6502 Emulator</a></li></ul></div><div class="card-nav__card" data-tinted style="background:#d9ff80;color:var(--ink)"><div class="card-nav__card-head"><span class="card-nav__label">Writing</span><p class="card-nav__description">Technical field notes from building systems.</p></div><ul class="card-nav__links"><li><a class="card-nav__link" href="../writing/" tabindex="-1"><span class="card-nav__arrow" aria-hidden="true"><svg class="card-nav__arrow-icon card-nav__arrow-icon--out" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg><svg class="card-nav__arrow-icon card-nav__arrow-icon--in" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg></span>All writing</a></li><li><a class="card-nav__link" href="../rss.xml" aria-label="Subscribe via RSS" tabindex="-1"><span class="card-nav__arrow" aria-hidden="true"><svg class="card-nav__arrow-icon card-nav__arrow-icon--out" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg><svg class="card-nav__arrow-icon card-nav__arrow-icon--in" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg></span>RSS feed</a></li></ul></div><div class="card-nav__card" data-tinted style="background:var(--paper);color:var(--ink)"><div class="card-nav__card-head"><span class="card-nav__label">About</span><p class="card-nav__description">Timeline, focus, and how to reach me.</p></div><ul class="card-nav__links"><li><a class="card-nav__link" href="../about/" tabindex="-1"><span class="card-nav__arrow" aria-hidden="true"><svg class="card-nav__arrow-icon card-nav__arrow-icon--out" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg><svg class="card-nav__arrow-icon card-nav__arrow-icon--in" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg></span>About</a></li><li><a class="card-nav__link" href="../#contact" tabindex="-1"><span class="card-nav__arrow" aria-hidden="true"><svg class="card-nav__arrow-icon card-nav__arrow-icon--out" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg><svg class="card-nav__arrow-icon card-nav__arrow-icon--in" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg></span>Contact</a></li><li><a class="card-nav__link" href="../assets/zaid-khan-resume.pdf" aria-label="Download résumé" tabindex="-1"><span class="card-nav__arrow" aria-hidden="true"><svg class="card-nav__arrow-icon card-nav__arrow-icon--out" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg><svg class="card-nav__arrow-icon card-nav__arrow-icon--in" viewBox="0 0 24 24" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg></span>Résumé</a></li></ul></div></div>
+      </div>
+      <span class="card-nav__rim" aria-hidden="true"></span>
+    </nav>
+  </div>
+</div>
   <main class="work-shell">
     <p class="eyebrow">Selected work / 2024–26</p>
     <h1>Projects built to understand the <em>system.</em></h1>
     <p class="lede">Five case studies, each starting from the problem I was trying to see clearly. Dates follow the résumé and public GitHub history.</p>
-    <div class="project-list" id="work-list">
-      <a class="project-card amber" href="../projects/redis-server/">
-        <span class="project-number">01</span>
-        <div class="project-copy">
-          <div class="project-title-block">
-            <p class="project-meta-line"><span>2025–2026</span><span>Maintained</span></p>
-            <h2>Mini Redis Server</h2>
-          </div>
-          <div class="project-summary">
-            <p>I built a small Redis-compatible server to explore TCP, RESP parsing, concurrent requests and persistence.</p>
-            <p class="project-proof">6 supported commands · 4 separated layers · Disk persistence</p>
-            <span class="project-open">Explore case study ↗</span>
-          </div>
-        </div>
-        <span class="project-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="project-card lime" href="../projects/6502-emulator/">
-        <span class="project-number">02</span>
-        <div class="project-copy">
-          <div class="project-title-block">
-            <p class="project-meta-line"><span>2024–2025</span><span>Complete core</span></p>
-            <h2>6502 Microprocessor Emulator</h2>
-          </div>
-          <div class="project-summary">
-            <p>I completed the execution path of an unfinished C++ CPU core and verified instruction behaviour.</p>
-            <p class="project-proof">13 CPU tests · Cycle-aware execution · IRQ, NMI and BCD</p>
-            <span class="project-open">Explore case study ↗</span>
-          </div>
-        </div>
-        <span class="project-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="project-card blue" href="../projects/maze-solver/">
-        <span class="project-number">03</span>
-        <div class="project-copy">
-          <div class="project-title-block">
-            <p class="project-meta-line"><span>2026</span><span>Actively refining</span></p>
-            <h2>A* vs Dijkstra Maze Visualizer</h2>
-          </div>
-          <div class="project-summary">
-            <p>I ran both pathfinders on the same generated maze and compared their search work and timing.</p>
-            <p class="project-proof">152-cell grid · Explored nodes and path length · Redis storage</p>
-            <span class="project-open">Explore case study ↗</span>
-          </div>
-        </div>
-        <span class="project-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="project-card coral" href="../projects/ai-support-agent/">
-        <span class="project-number">04</span>
-        <div class="project-copy">
-          <div class="project-title-block">
-            <p class="project-meta-line"><span>2026</span><span>Complete</span></p>
-            <h2>AI Customer Support Agent</h2>
-          </div>
-          <div class="project-summary">
-            <p>I built an offline retrieval and routing pipeline, then evaluated when it should hand requests to a human.</p>
-            <p class="project-proof">95.95% escalation recall on 150 held-out cases · Deterministic safety guardrails</p>
-            <span class="project-open">Explore case study ↗</span>
-          </div>
-        </div>
-        <span class="project-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="project-card lime" href="../projects/researchcomb/">
-        <span class="project-number">05</span>
-        <div class="project-copy">
-          <div class="project-title-block">
-            <p class="project-meta-line"><span>2026</span><span>Open source · v0.5.23</span></p>
-            <h2>ResearchComb</h2>
-          </div>
-          <div class="project-summary">
-            <p>ResearchComb is an open-source skill pack for AI coding assistants—OpenAI Codex and Google Antigravity. It takes a research topic from literature search through drafting, critique, and citation checks, keeping a shared evidence record so claims stay tied to sources.</p>
-            <p class="project-proof">v0.5.23 · 12 research workflows + update command · MIT licensed</p>
-            <span class="project-open">Explore case study ↗</span>
-          </div>
-        </div>
-        <span class="project-arrow" aria-hidden="true">↗</span>
-      </a>
-    </div>
+    <div class="project-folders" id="work-list"><article class="project-folder-card" data-reveal>
+  <div class="folder-root" data-folder data-label="Redis" data-color="#c9ff4a" data-paper="#f1f0e9" data-size="0.92" data-items="[{&quot;title&quot;:&quot;Mini Redis Server&quot;,&quot;description&quot;:&quot;I built a small Redis-compatible server to explore TCP, RESP parsing, concurrent requests and persistence.&quot;},{&quot;title&quot;:&quot;Maintained&quot;,&quot;description&quot;:&quot;6 supported commands · 4 separated layers · Disk persistence&quot;},{&quot;title&quot;:&quot;Case study&quot;,&quot;description&quot;:&quot;Open the full write-up.&quot;,&quot;cta&quot;:&quot;Explore case study ↗&quot;,&quot;href&quot;:&quot;../projects/redis-server/&quot;}]" data-href="../projects/redis-server/"></div>
+  <div class="project-folder-meta">
+    <span class="project-number">01</span>
+    <p class="project-meta-line"><span>2025–2026</span><span>Maintained</span></p>
+    <h2>Mini Redis Server</h2>
+    <p>I built a small Redis-compatible server to explore TCP, RESP parsing, concurrent requests and persistence.</p>
+    <p class="project-proof">6 supported commands · 4 separated layers · Disk persistence</p>
+    <a class="project-open" href="../projects/redis-server/">Explore case study ↗</a>
+  </div>
+</article>
+<article class="project-folder-card" data-reveal>
+  <div class="folder-root" data-folder data-label="6502" data-color="#d9ff80" data-paper="#f1f0e9" data-size="0.92" data-items="[{&quot;title&quot;:&quot;6502 Microprocessor Emulator&quot;,&quot;description&quot;:&quot;I completed the execution path of an unfinished C++ CPU core and verified instruction behaviour.&quot;},{&quot;title&quot;:&quot;Complete core&quot;,&quot;description&quot;:&quot;13 CPU tests · Cycle-aware execution · IRQ, NMI and BCD&quot;},{&quot;title&quot;:&quot;Case study&quot;,&quot;description&quot;:&quot;Open the full write-up.&quot;,&quot;cta&quot;:&quot;Explore case study ↗&quot;,&quot;href&quot;:&quot;../projects/6502-emulator/&quot;}]" data-href="../projects/6502-emulator/"></div>
+  <div class="project-folder-meta">
+    <span class="project-number">02</span>
+    <p class="project-meta-line"><span>2024–2025</span><span>Complete core</span></p>
+    <h2>6502 Microprocessor Emulator</h2>
+    <p>I completed the execution path of an unfinished C++ CPU core and verified instruction behaviour.</p>
+    <p class="project-proof">13 CPU tests · Cycle-aware execution · IRQ, NMI and BCD</p>
+    <a class="project-open" href="../projects/6502-emulator/">Explore case study ↗</a>
+  </div>
+</article>
+<article class="project-folder-card" data-reveal>
+  <div class="folder-root" data-folder data-label="Maze" data-color="#a8aaa2" data-paper="#f1f0e9" data-size="0.92" data-items="[{&quot;title&quot;:&quot;A* vs Dijkstra Maze Visualizer&quot;,&quot;description&quot;:&quot;I ran both pathfinders on the same generated maze and compared their search work and timing.&quot;},{&quot;title&quot;:&quot;Actively refining&quot;,&quot;description&quot;:&quot;152-cell grid · Explored nodes and path length · Redis storage&quot;},{&quot;title&quot;:&quot;Case study&quot;,&quot;description&quot;:&quot;Open the full write-up.&quot;,&quot;cta&quot;:&quot;Explore case study ↗&quot;,&quot;href&quot;:&quot;../projects/maze-solver/&quot;}]" data-href="../projects/maze-solver/"></div>
+  <div class="project-folder-meta">
+    <span class="project-number">03</span>
+    <p class="project-meta-line"><span>2026</span><span>Actively refining</span></p>
+    <h2>A* vs Dijkstra Maze Visualizer</h2>
+    <p>I ran both pathfinders on the same generated maze and compared their search work and timing.</p>
+    <p class="project-proof">152-cell grid · Explored nodes and path length · Redis storage</p>
+    <a class="project-open" href="../projects/maze-solver/">Explore case study ↗</a>
+  </div>
+</article>
+<article class="project-folder-card" data-reveal>
+  <div class="folder-root" data-folder data-label="Support" data-color="#f1f0e9" data-paper="#f1f0e9" data-size="0.92" data-items="[{&quot;title&quot;:&quot;AI Customer Support Agent&quot;,&quot;description&quot;:&quot;I built an offline retrieval and routing pipeline, then evaluated when it should hand requests to a human.&quot;},{&quot;title&quot;:&quot;Complete&quot;,&quot;description&quot;:&quot;95.95% escalation recall on 150 held-out cases · Deterministic safety guardrails&quot;},{&quot;title&quot;:&quot;Case study&quot;,&quot;description&quot;:&quot;Open the full write-up.&quot;,&quot;cta&quot;:&quot;Explore case study ↗&quot;,&quot;href&quot;:&quot;../projects/ai-support-agent/&quot;}]" data-href="../projects/ai-support-agent/"></div>
+  <div class="project-folder-meta">
+    <span class="project-number">04</span>
+    <p class="project-meta-line"><span>2026</span><span>Complete</span></p>
+    <h2>AI Customer Support Agent</h2>
+    <p>I built an offline retrieval and routing pipeline, then evaluated when it should hand requests to a human.</p>
+    <p class="project-proof">95.95% escalation recall on 150 held-out cases · Deterministic safety guardrails</p>
+    <a class="project-open" href="../projects/ai-support-agent/">Explore case study ↗</a>
+  </div>
+</article>
+<article class="project-folder-card" data-reveal>
+  <div class="folder-root" data-folder data-label="ResearchComb" data-color="#c9ff4a" data-paper="#f1f0e9" data-size="0.92" data-items="[{&quot;title&quot;:&quot;ResearchComb&quot;,&quot;description&quot;:&quot;ResearchComb is an open-source skill pack for AI coding assistants—OpenAI Codex and Google Antigravity. It takes a research topic from literature search through drafting, critique, and citation checks, keeping a shared evidence record so claims stay tied to sources.&quot;},{&quot;title&quot;:&quot;Open source · v0.5.23&quot;,&quot;description&quot;:&quot;v0.5.23 · 12 research workflows + update command · MIT licensed&quot;},{&quot;title&quot;:&quot;Case study&quot;,&quot;description&quot;:&quot;Open the full write-up.&quot;,&quot;cta&quot;:&quot;Explore case study ↗&quot;,&quot;href&quot;:&quot;../projects/researchcomb/&quot;}]" data-href="../projects/researchcomb/"></div>
+  <div class="project-folder-meta">
+    <span class="project-number">05</span>
+    <p class="project-meta-line"><span>2026</span><span>Open source · v0.5.23</span></p>
+    <h2>ResearchComb</h2>
+    <p>ResearchComb is an open-source skill pack for AI coding assistants—OpenAI Codex and Google Antigravity. It takes a research topic from literature search through drafting, critique, and citation checks, keeping a shared evidence record so claims stay tied to sources.</p>
+    <p class="project-proof">v0.5.23 · 12 research workflows + update command · MIT licensed</p>
+    <a class="project-open" href="../projects/researchcomb/">Explore case study ↗</a>
+  </div>
+</article></div>
     <section class="work-archive" aria-labelledby="archive-title">
       <p class="eyebrow">Archive / Public repos</p>
       <h2 id="archive-title">Smaller public work, by creation date.</h2>
