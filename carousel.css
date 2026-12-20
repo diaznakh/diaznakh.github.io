@@ -36,8 +36,8 @@
 }
 
 .carousel-container.has-frame .carousel-stage {
-  padding: 10px;
-  border-radius: calc(var(--carousel-radius) + 10px);
+  padding: 12px;
+  border-radius: calc(var(--carousel-radius) + 12px);
   background: var(--carousel-frame);
   box-shadow: var(--carousel-frame-shadow);
   overflow: hidden;

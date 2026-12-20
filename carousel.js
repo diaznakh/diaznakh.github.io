@@ -60,12 +60,13 @@
       "--carousel-press": "brightness(0.92)"
     },
     site: {
-      "--carousel-frame": "rgba(17, 19, 16, 0.92)",
-      "--carousel-frame-edge": "rgba(241, 240, 233, 0.18)",
+      // Frame stays lighter than the card face so the 10px inset reads on every side.
+      "--carousel-frame": "rgba(36, 38, 33, 0.96)",
+      "--carousel-frame-edge": "rgba(241, 240, 233, 0.2)",
       "--carousel-frame-highlight": "rgba(201, 255, 74, 0.1)",
       "--carousel-frame-shadow": "0 22px 44px -20px rgba(0, 0, 0, 0.75), 0 6px 16px -8px rgba(0, 0, 0, 0.45)",
-      "--carousel-tile": "linear-gradient(145deg, rgba(201, 255, 74, 0.1), #111310 58%)",
-      "--carousel-tile-edge": "rgba(241, 240, 233, 0.18)",
+      "--carousel-tile": "linear-gradient(145deg, rgba(201, 255, 74, 0.1), #0c0d0c 60%)",
+      "--carousel-tile-edge": "rgba(241, 240, 233, 0.22)",
       "--carousel-tile-highlight": "rgba(201, 255, 74, 0.08)",
       "--carousel-tile-shadow": "0 4px 12px -4px rgba(0, 0, 0, 0.65)",
       "--carousel-ink": "#f1f0e9",
@@ -785,24 +786,31 @@
       wake();
     };
 
+    const stageContentSize = () => {
+      const cs = getComputedStyle(stage);
+      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      return {
+        width: Math.max(1, Math.round(stage.clientWidth - padX)),
+        height: Math.max(1, Math.round(stage.clientHeight - padY))
+      };
+    };
+
     const syncFillHeight = () => {
       if (!fillActive()) {
         filledViewportHeight = 0;
         return;
       }
-      const slot = root.parentElement;
-      const slotH = slot?.clientHeight || 0;
       const controlsH = controlsNeeded && insideControls ? (controls.offsetHeight || 32) + 12 : 0;
-      const framePad = frame ? 20 : 0;
-      const available = Math.round(slotH - framePad - controlsH);
+      const available = Math.round(stageContentSize().height - controlsH);
       const natural = Math.round(Math.max(40, width) / activeAspect());
       filledViewportHeight = available > natural + 24 ? Math.max(180, available) : 0;
     };
 
-    const resizeObserver = new ResizeObserver((entries) => {
-      const box = entries[entries.length - 1]?.contentRect;
-      if (!box) return;
-      width = Math.max(1, Math.round(box.width));
+    const resizeObserver = new ResizeObserver(() => {
+      // Size cards from the stage content box only (exclude frame padding). Observing the
+      // fill slot for height must never widen the card past the frame inset.
+      width = stageContentSize().width;
       applyFillChrome();
       syncFillHeight();
       applyLayoutStyles();
