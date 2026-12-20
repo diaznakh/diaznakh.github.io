@@ -1,6 +1,6 @@
 # Zaid Khan
 
-> Static engineering portfolio of Zaid Khan, a B.Tech 2027 student at the National Institute of Technology Srinagar. He writes about and builds C++, systems programming, emulation, networking, and algorithms, and is open to entry-level SDE / systems roles and software engineering internships (final-year 2027-batch campus placements as of December 2026).
+> Static engineering portfolio of Zaid Khan, a B.Tech 2027 student at the National Institute of Technology Srinagar. He writes about and builds C++, systems programming, emulation, networking, and algorithms, and is open to entry-level SDE / systems / DevOps / platform engineer roles and software engineering internships (final-year 2027-batch campus placements as of December 2026).
 
 The site is static HTML, CSS, and vanilla JavaScript, hosted on GitHub Pages. Project pages are problem-first case studies. Writing, RSS, and the sitemap are generated from `data/blog-posts.json`.
 
