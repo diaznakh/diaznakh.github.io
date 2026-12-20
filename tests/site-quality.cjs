@@ -125,10 +125,20 @@ assert.match(cardNavJs, /cta--wide[\s\S]*remove\(\)/, "card-nav should strip any
 const specularJs = read(path.join(root, "specular-button.js"));
 assert.match(specularJs, /MAX_ACTIVE_LIGHTS/, "specular buttons must cap concurrent WebGL contexts");
 assert.match(specularJs, /card-nav__cta/, "specular pool must prioritize the nav GitHub CTA");
+assert.match(
+  specularJs,
+  /MAX_ACTIVE_LIGHTS\s*=\s*(1[6-9]|[2-9]\d|[1-9]\d{2,})/,
+  "specular light pool must be large enough for a full projects row + recruiter CTAs"
+);
+assert.match(specularJs, /visibilityScore/, "specular pool should prefer the most visible waiting buttons");
+assert.ok(
+  !/0 0 0 1\.5px var\(--sb-rim\)|0 0 26px 2px var\(--sb-glow\)|--sb-rim:|--sb-glow:/.test(
+    read(path.join(root, "specular-button.css"))
+  ),
+  "specular buttons must not use the PR #39 static neon CSS halo"
+);
 
 const specularCss = read(path.join(root, "specular-button.css"));
-assert.match(specularCss, /--sb-rim/, "specular buttons need a CSS acid rim when WebGL slots are full");
-assert.match(specularCss, /--sb-glow/, "specular buttons need a CSS edge glow fallback");
 assert.match(
   specularCss,
   /\.project-case-actions a\.specular-button:not\(:first-child\)[\s\S]*?--sb-text-color:\s*#0c0d0c/,
@@ -141,13 +151,13 @@ assert.match(
 );
 assert.match(
   specularCss,
-  /\.project-folder-meta \.specular-button\.project-open[\s\S]*?--sb-glow/,
-  "Explore case study buttons must keep an acid edge glow"
+  /\.recruiter-actions a\.specular-button[\s\S]*?padding:\s*10px 18px/,
+  "recruiter snapshot buttons must keep equal left/right padding"
 );
 assert.match(
   specularCss,
-  /\.recruiter-actions a\.specular-button[\s\S]*?padding:\s*10px 18px/,
-  "recruiter snapshot buttons must keep equal left/right padding"
+  /box-shadow:\s*0 10px 24px -14px rgba\(12,\s*13,\s*12,\s*0\.35\)/,
+  "specular buttons keep soft depth shadow only; edge light is WebGL"
 );
 
 const folderCss = read(path.join(root, "folder.css"));
