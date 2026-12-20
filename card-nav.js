@@ -87,16 +87,10 @@
       link.tabIndex = open ? 0 : -1;
     });
     if (wideCta) {
-      if (narrow) {
-        wideCta.hidden = false;
-        wideCta.tabIndex = open ? 0 : -1;
-        if (cta) cta.hidden = true;
-      } else {
-        wideCta.hidden = true;
-        wideCta.tabIndex = -1;
-        if (cta) cta.hidden = false;
-      }
+      wideCta.tabIndex = narrow && open ? 0 : -1;
+      wideCta.setAttribute("aria-hidden", String(!(narrow && open)));
     }
+    if (cta) cta.tabIndex = narrow ? -1 : 0;
   };
 
   const render = () => {
