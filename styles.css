@@ -426,7 +426,7 @@ footer p { margin:0; } footer>a:last-child { justify-self:end; }
 .project-case-number { margin:4rem 0 1rem; color:#5c5d56; font:.66rem ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:.13em; }
 .project-shell>h1 { max-width:1050px; margin:0; font-size:clamp(4rem,9vw,9rem); line-height:.86; letter-spacing:-.075em; }
 .project-case-lede { max-width:800px; margin:3rem 0 2rem; color:#494b43; font-size:clamp(1.2rem,2vw,1.65rem); line-height:1.55; }
-.project-case-actions { display:flex; flex-wrap:wrap; gap:1rem; }
+.project-case-actions { display:flex; flex-wrap:wrap; gap:1rem; overflow:visible; }
 .project-case-actions a { padding:13px 17px; border:1px solid #a8aaa1; font:.66rem ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:.1em; transition:background 180ms ease,border-color 180ms ease; }
 .project-case-actions a:first-child { border-color:var(--acid); background:var(--acid); }
 .case-architecture { margin:110px 0 90px; padding:48px; background:#111310; color:var(--paper); }

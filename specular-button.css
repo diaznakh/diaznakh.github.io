@@ -7,6 +7,9 @@
   --sb-tint-opacity: 0.18;
   --sb-blur: 0px;
   --sb-text-color: #0c0d0c;
+  /* CSS acid rim: always visible. WebGL specular light enhances it when a context is free. */
+  --sb-rim: color-mix(in srgb, var(--acid, #c9ff4a) 72%, transparent);
+  --sb-glow: color-mix(in srgb, var(--acid, #c9ff4a) 58%, transparent);
 
   position: relative;
   isolation: isolate;
@@ -17,6 +20,7 @@
   margin: 0;
   border: 0;
   border-radius: var(--sb-radius);
+  overflow: visible;
   font: inherit;
   font-weight: 600;
   line-height: 1;
@@ -25,13 +29,17 @@
   text-decoration: none;
   color: var(--sb-text-color);
   background: color-mix(in srgb, var(--sb-tint) calc(var(--sb-tint-opacity) * 100%), transparent);
-  box-shadow: 0 10px 24px -14px rgba(12, 13, 12, 0.35);
+  box-shadow:
+    0 0 0 1.5px var(--sb-rim),
+    0 0 22px -2px var(--sb-glow),
+    0 0 8px 0 color-mix(in srgb, var(--acid, #c9ff4a) 28%, transparent),
+    0 10px 24px -14px rgba(12, 13, 12, 0.35);
   -webkit-backdrop-filter: blur(var(--sb-blur));
   backdrop-filter: blur(var(--sb-blur));
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
 }
 
 .specular-button:hover,
@@ -108,6 +116,7 @@ a.card-nav__cta.specular-button:active {
   display: block;
   width: calc(100% + 48px);
   height: calc(100% + 48px);
+  overflow: visible;
   pointer-events: none;
 }
 
@@ -147,12 +156,23 @@ a.specular-button.text-button:focus-visible {
 .work .specular-button.project-open,
 .work-index .specular-button.project-open {
   border-bottom: 0;
-  padding-bottom: 12px;
+  /* Keep label fully inside the button; card left edges still share paragraph alignment. */
+  justify-content: center;
+  padding: 10px 18px;
   color: #0c0d0c;
   --sb-tint: #c9ff4a;
-  --sb-tint-opacity: 0.28;
+  --sb-tint-opacity: 1;
   --sb-text-color: #0c0d0c;
   --sb-radius: 10px;
+  background: #c9ff4a;
+  /* Darker acid rim + wide halo so the edge reads on --paper. */
+  --sb-rim: color-mix(in srgb, #0c0d0c 22%, #c9ff4a);
+  --sb-glow: color-mix(in srgb, #c9ff4a 85%, transparent);
+  box-shadow:
+    0 0 0 2px var(--sb-rim),
+    0 0 26px 2px var(--sb-glow),
+    0 0 10px 0 color-mix(in srgb, #c9ff4a 45%, transparent),
+    0 10px 24px -14px rgba(12, 13, 12, 0.35);
 }
 
 .project-folder-meta .specular-button:hover,
@@ -164,12 +184,16 @@ a.specular-button.text-button:focus-visible {
 
 .recruiter-actions a.specular-button {
   border: 0;
+  justify-content: center;
+  padding: 10px 18px;
   color: #0c0d0c;
   letter-spacing: 0.1em;
   --sb-tint: #0c0d0c;
   --sb-tint-opacity: 0.08;
   --sb-text-color: #0c0d0c;
   --sb-radius: 8px;
+  --sb-rim: color-mix(in srgb, var(--acid, #c9ff4a) 78%, transparent);
+  --sb-glow: color-mix(in srgb, var(--acid, #c9ff4a) 62%, transparent);
 }
 
 .recruiter-actions a.specular-button:hover,
@@ -195,6 +219,8 @@ a.specular-button.text-button:focus-visible {
 .project-case-actions a.specular-button {
   border: 0;
   --sb-radius: 8px;
+  justify-content: center;
+  padding: 10px 18px;
 }
 
 .project-case-actions a.specular-button:first-child,
@@ -204,15 +230,39 @@ a.specular-button.text-button:focus-visible {
   --sb-tint: #c9ff4a;
   --sb-tint-opacity: 1;
   --sb-text-color: #0c0d0c;
+  background: #c9ff4a;
+  --sb-rim: color-mix(in srgb, #0c0d0c 22%, #c9ff4a);
+  --sb-glow: color-mix(in srgb, #c9ff4a 85%, transparent);
+  box-shadow:
+    0 0 0 2px var(--sb-rim),
+    0 0 26px 2px var(--sb-glow),
+    0 0 10px 0 color-mix(in srgb, #c9ff4a 45%, transparent),
+    0 10px 24px -14px rgba(12, 13, 12, 0.35);
 }
 
+/* Secondary CTAs sit on --paper pages: ink label + soft ink tint (never paper-on-paper). */
 .project-case-actions a.specular-button:not(:first-child),
 .project-case-actions a.specular-button:not(:first-child):hover,
 .project-case-actions a.specular-button:not(:first-child):focus-visible {
-  color: #f1f0e9;
-  --sb-tint: #f1f0e9;
-  --sb-tint-opacity: 0.08;
-  --sb-text-color: #f1f0e9;
+  color: #0c0d0c !important;
+  --sb-tint: #0c0d0c;
+  --sb-tint-opacity: 0.1;
+  --sb-text-color: #0c0d0c;
+  background: color-mix(in srgb, #0c0d0c 10%, #f1f0e9);
+}
+
+/* 404 / paper surfaces: ghost text-button must stay ink, not paper-on-paper. */
+.writing-index a.specular-button.text-button,
+.writing-index a.specular-button.text-button:hover,
+.writing-index a.specular-button.text-button:focus-visible,
+.error-actions a.specular-button.text-button,
+.error-actions a.specular-button.text-button:hover,
+.error-actions a.specular-button.text-button:focus-visible {
+  color: #0c0d0c !important;
+  --sb-tint: #0c0d0c;
+  --sb-tint-opacity: 0.1;
+  --sb-text-color: #0c0d0c;
+  background: color-mix(in srgb, #0c0d0c 10%, #f1f0e9);
 }
 
 .contact-prompt a.specular-button,

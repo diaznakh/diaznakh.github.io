@@ -191,7 +191,7 @@ void main() {
     lineColor: el.dataset.sbLine || "#c9ff4a",
     baseColor: el.dataset.sbBase || "#55564f",
     intensity: Math.max(0, num(el.dataset.sbIntensity, 1)),
-    idleIntensity: clamp(num(el.dataset.sbIdle, 0.35), 0, 1),
+    idleIntensity: clamp(num(el.dataset.sbIdle, 0.55), 0, 1),
     shineSize: Math.max(0, num(el.dataset.sbShine, 10)),
     shineFade: Math.max(0, num(el.dataset.sbFade, 34)),
     thickness: Math.max(0, num(el.dataset.sbThickness, 1.2)),
