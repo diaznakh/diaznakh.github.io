@@ -106,6 +106,19 @@ for (const project of ["6502-emulator", "ai-support-agent", "maze-solver", "redi
   assert.match(source, /mailto:diaznakh@gmail.com\?subject=Software%20engineering%20opportunity/, `${project} should include a prefilled contact mailto`);
 }
 
+const introJs = read(path.join(root, "wordmark-intro.js"));
+const introCss = read(path.join(root, "wordmark-intro.css"));
+assert.match(introJs, /prefers-reduced-motion:\s*reduce/, "wordmark intro must respect reduced motion");
+assert.match(introCss, /pointer-events:\s*none/, "wordmark intro overlay must not capture pointer events");
+assert.match(introCss, /prefers-reduced-motion:\s*reduce/, "wordmark intro CSS must respect reduced motion");
+assert.equal([...introJs.matchAll(/\[\s*48,\s*28,\s*true\s*\]/g)].length, 1, "wordmark intro must include the accent logo dot");
+for (const file of htmlFiles) {
+  const source = read(file);
+  if (!source.includes("card-nav.js")) continue;
+  assert.match(source, /wordmark-intro\.css/, `${file} is missing the wordmark intro stylesheet`);
+  assert.match(source, /wordmark-intro\.js/, `${file} is missing the wordmark intro script`);
+}
+
 const budgets = {
   ".js": 45 * 1024,
   ".css": 80 * 1024, // room for the 404 pixel data-URI backdrop
