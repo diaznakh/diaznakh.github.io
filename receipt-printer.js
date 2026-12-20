@@ -38,8 +38,8 @@
   ];
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const PRINT_MS = 1600;
-  const INTRO_MS = 640;
+  const PRINT_MS = 2200;
+  const INTRO_MS = 620;
   const TEAR_DRAG = 56;
   const TEAR_FLICK = 900;
   const MAX_LIFT = 24;
@@ -49,9 +49,10 @@
   let printTimer = 0;
   let introTimer = 0;
   let tearTimer = 0;
+  let printFrame = 0;
   let drag = null;
   let tornOnce = false;
-  let paperHeight = 360;
+  let paperHeight = 420;
 
   const pickQuote = () => QUOTES[Math.floor(Math.random() * QUOTES.length)];
 
@@ -63,7 +64,16 @@
   };
 
   const setFeed = (value) => {
-    stage.style.setProperty("--rp-feed", String(value));
+    const progress = Math.max(0, Math.min(1, value));
+    stage.style.setProperty("--rp-feed", String(progress));
+    // Drive height in px for a continuous, jump-free feed.
+    if (state === "printing" || state === "ready") {
+      feed.style.height = `${progress * paperHeight}px`;
+    } else if (state === "printed" || state === "tearing") {
+      feed.style.height = `${paperHeight}px`;
+    } else {
+      feed.style.height = "0px";
+    }
   };
 
   const setDrag = (x = 0, y = 0, rot = 0) => {
@@ -73,8 +83,14 @@
   };
 
   const measurePaper = () => {
-    paperHeight = Math.max(180, Math.ceil(paper.scrollHeight) || 360);
+    const previousHeight = feed.style.height;
+    const previousOverflow = feed.style.overflow;
+    feed.style.height = "auto";
+    feed.style.overflow = "visible";
+    paperHeight = Math.max(220, Math.ceil(paper.scrollHeight) || 420);
     stage.style.setProperty("--rp-paper-h", `${paperHeight}px`);
+    feed.style.height = previousHeight;
+    feed.style.overflow = previousOverflow;
   };
 
   const setState = (next) => {
@@ -98,21 +114,44 @@
     window.clearTimeout(printTimer);
     window.clearTimeout(introTimer);
     window.clearTimeout(tearTimer);
+    if (printFrame) {
+      cancelAnimationFrame(printFrame);
+      printFrame = 0;
+    }
   };
 
   const resetVisual = () => {
     paper.style.transform = "";
     paper.style.opacity = "";
-    feed.style.transitionDuration = "";
     setDrag(0, 0, 0);
-    setFeed(0);
+    feed.style.height = "0px";
+    stage.style.setProperty("--rp-feed", "0");
   };
 
   const markPrinted = () => {
-    setFeed(1);
     setState("printed");
+    feed.style.height = `${paperHeight}px`;
+    stage.style.setProperty("--rp-feed", "1");
     paper.setAttribute("aria-hidden", "false");
-    announce("Receipt ready. Drag the paper up to tear it off.");
+    announce("Receipt ready. Drag the paper up to tear it off, or click the printer after tearing to print again.");
+  };
+
+  const animatePrint = () => {
+    const started = performance.now();
+    const tick = (now) => {
+      if (state !== "printing") return;
+      const t = Math.min(1, (now - started) / PRINT_MS);
+      // Steady thermal feed with a soft ease-out at the end.
+      const eased = 1 - Math.pow(1 - t, 1.35);
+      setFeed(eased);
+      if (t < 1) {
+        printFrame = requestAnimationFrame(tick);
+      } else {
+        printFrame = 0;
+        markPrinted();
+      }
+    };
+    printFrame = requestAnimationFrame(tick);
   };
 
   const startPrint = () => {
@@ -133,19 +172,16 @@
     introTimer = window.setTimeout(() => {
       setState("printing");
       announce("Printing receipt.");
-      feed.style.transitionDuration = `${PRINT_MS}ms`;
-      void feed.offsetWidth;
-      setFeed(1);
-      printTimer = window.setTimeout(() => {
-        feed.style.transitionDuration = "";
-        markPrinted();
-      }, PRINT_MS + 30);
-    }, tornOnce ? 160 : INTRO_MS);
+      feed.style.height = "0px";
+      void feed.offsetHeight;
+      animatePrint();
+    }, tornOnce ? 140 : INTRO_MS);
   };
 
   const finishTear = () => {
     setState("torn");
-    setFeed(0);
+    feed.style.height = "0px";
+    stage.style.setProperty("--rp-feed", "0");
     paper.setAttribute("aria-hidden", "true");
     announce("Receipt torn off. Print again with the button or by clicking the printer.");
     try {
@@ -162,6 +198,7 @@
     tornOnce = true;
     setState("tearing");
     setDrag(0, 0, 0);
+    feed.style.height = `${paperHeight}px`;
 
     if (reduceMotion.matches) {
       paper.style.opacity = "0";
@@ -254,7 +291,10 @@
   });
 
   window.addEventListener("resize", () => {
-    if (state === "printed" || state === "printing") measurePaper();
+    if (state === "printed" || state === "printing") {
+      measurePaper();
+      if (state === "printed") feed.style.height = `${paperHeight}px`;
+    }
   });
 
   applyQuote();

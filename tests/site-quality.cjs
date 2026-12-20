@@ -163,7 +163,9 @@ assert.match(receiptJs, /IntersectionObserver/, "receipt printer should start wh
 assert.match(receiptJs, /QUOTES/, "receipt printer must rotate quotes");
 assert.match(receiptJs, /Albert Einstein/, "quote set must include well-known attributions");
 assert.ok(!/reactbits|React Bits Pro/i.test(receiptJs), "receipt printer must be an original implementation");
-assert.match(read(path.join(root, "receipt-printer.css")), /--rp-paper-w:\s*140px/, "receipt paper should be half-width");
+assert.match(read(path.join(root, "receipt-printer.css")), /--rp-paper-w:\s*180px/, "receipt paper should be modestly larger than the half-width cut");
+assert.ok(!homepage.includes("Drag the receipt up to tear it off"), "hint text above the printer must be removed");
+assert.ok(!/receipt-panel[\s\S]{0,200}border:\s*1px/.test(read(path.join(root, "receipt-printer.css"))), "receipt panel must not use a boxed outline");
 
 const carouselJs = read(path.join(root, "carousel.js"));
 const carouselCss = read(path.join(root, "carousel.css"));

@@ -1,4 +1,4 @@
-/* Original thermal receipt printer — sits beside contact, feeds upward. */
+/* Original thermal receipt printer — beside contact, no enclosing box. */
 
 .contact--with-receipt {
   overflow: visible;
@@ -6,7 +6,7 @@
 
 .contact-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(160px, 200px);
+  grid-template-columns: minmax(0, 1.25fr) minmax(200px, 240px);
   gap: 3.5rem 4vw;
   align-items: end;
 }
@@ -24,56 +24,45 @@
 .receipt-panel {
   position: relative;
   justify-self: end;
-  width: min(100%, 200px);
-  padding: 14px 10px 12px;
-  border: 1px solid var(--line);
-  background: #111310;
-}
-
-.receipt-hint {
-  margin: 0 0 10px;
-  color: #8a8c84;
-  font: .58rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
-  letter-spacing: .04em;
-  text-align: center;
+  width: min(100%, 240px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .receipt-stage {
-  --rp-paper-w: 140px;
-  --rp-printer-w: 168px;
+  --rp-paper-w: 180px;
+  --rp-printer-w: 208px;
   --rp-printer: #26262b;
   --rp-paper: #fcfbf8;
   --rp-ink: #25252a;
   --rp-slot: #151518;
-  --rp-curl: 0.5;
+  --rp-curl: 0.45;
   --rp-feed: 0;
   --rp-drag-y: 0px;
   --rp-drag-x: 0px;
   --rp-drag-rot: 0deg;
-  --rp-paper-h: 360px;
+  --rp-paper-h: 420px;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
   width: 100%;
-  min-height: 120px;
+  min-height: 140px;
 }
 
 .receipt-feed {
   position: relative;
   z-index: 1;
   width: min(var(--rp-paper-w), 100%);
-  height: calc(var(--rp-feed) * var(--rp-paper-h));
+  height: 0;
   margin: 0 auto -6px;
   overflow: hidden;
-  transition: none;
   pointer-events: none;
   perspective: 900px;
-}
-
-.receipt-stage.is-printing .receipt-feed {
-  transition: height linear;
+  will-change: height;
 }
 
 .receipt-stage.is-printed .receipt-feed,
@@ -91,13 +80,13 @@
   width: 100%;
   color: var(--rp-ink);
   background: var(--rp-paper);
-  font: 9px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 10px/1.42 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: .01em;
   transform-origin: 50% 100%;
   transform:
     translate3d(var(--rp-drag-x), var(--rp-drag-y), 0)
     rotate(var(--rp-drag-rot))
-    rotateX(calc(var(--rp-curl) * (-16deg + var(--rp-feed) * 12deg)));
+    rotateX(calc(var(--rp-curl) * (-14deg + var(--rp-feed) * 10deg)));
   box-shadow:
     0 -10px 28px -18px rgba(0, 0, 0, .5),
     inset 0 -1px 0 rgba(255, 255, 255, .45);
@@ -131,7 +120,7 @@
 }
 
 .receipt-paper__inner {
-  padding: 14px 10px 12px;
+  padding: 16px 12px 14px;
 }
 
 .receipt-paper__header {
@@ -141,7 +130,7 @@
 
 .receipt-paper__header strong {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: .07em;
   text-transform: uppercase;
 }
@@ -150,7 +139,7 @@
 .receipt-paper__meta {
   display: block;
   color: rgba(37, 37, 42, .72);
-  font-size: 7.5px;
+  font-size: 8px;
   line-height: 1.35;
 }
 
@@ -169,7 +158,7 @@
 
 .receipt-quote p {
   margin: 0 0 8px;
-  font-size: 8.5px;
+  font-size: 9.5px;
   line-height: 1.45;
   font-style: italic;
 }
@@ -177,7 +166,7 @@
 .receipt-quote cite {
   display: block;
   font-style: normal;
-  font-size: 7.5px;
+  font-size: 8px;
   letter-spacing: .04em;
   color: rgba(37, 37, 42, .68);
 }
@@ -191,7 +180,7 @@
   align-items: flex-end;
   justify-content: center;
   gap: 1px;
-  height: 28px;
+  height: 32px;
   margin: 10px 0 6px;
   padding: 0 4px;
 }
@@ -214,7 +203,7 @@
 .receipt-code {
   display: block;
   text-align: center;
-  font-size: 7px;
+  font-size: 7.5px;
   letter-spacing: .14em;
   color: rgba(37, 37, 42, .7);
 }
@@ -222,7 +211,7 @@
 .receipt-thanks {
   margin: 8px 0 0;
   text-align: center;
-  font-size: 8px;
+  font-size: 8.5px;
   letter-spacing: .1em;
   font-weight: 700;
 }
@@ -231,9 +220,9 @@
   position: relative;
   z-index: 3;
   width: min(var(--rp-printer-w), 100%);
-  transform: translate3d(0, 36px, 0);
+  transform: translate3d(0, 28px, 0);
   opacity: 0;
-  transition: transform 740ms cubic-bezier(.17, .84, .28, 1), opacity 420ms ease;
+  transition: transform 680ms cubic-bezier(.17, .84, .28, 1), opacity 380ms ease;
   cursor: pointer;
 }
 
@@ -245,13 +234,13 @@
 .receipt-printer__body {
   position: relative;
   z-index: 2;
-  height: 56px;
-  border-radius: 8px 8px 10px 10px;
+  height: 62px;
+  border-radius: 9px 9px 11px 11px;
   background:
     linear-gradient(0deg, rgba(255, 255, 255, .08), transparent 42%),
     linear-gradient(180deg, #1c1c20 0%, var(--rp-printer) 48%, #34343a 100%);
   box-shadow:
-    0 18px 36px -22px rgba(0, 0, 0, .8),
+    0 16px 32px -20px rgba(0, 0, 0, .8),
     inset 0 1px 0 rgba(255, 255, 255, .1),
     inset 0 -2px 0 rgba(0, 0, 0, .35);
 }
@@ -260,11 +249,11 @@
 .receipt-printer__slot {
   position: absolute;
   left: 50%;
-  top: 7px;
+  top: 8px;
   z-index: 3;
-  width: calc(var(--rp-paper-w) + 8px);
+  width: calc(var(--rp-paper-w) + 10px);
   max-width: calc(100% - 16px);
-  height: 12px;
+  height: 13px;
   transform: translateX(-50%);
   border-radius: 4px;
   background: linear-gradient(0deg, #080809, var(--rp-slot) 55%, #2c2c32);
@@ -275,7 +264,7 @@
 
 .receipt-printer__chrome {
   position: absolute;
-  inset: auto 10px 10px;
+  inset: auto 12px 11px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -285,14 +274,14 @@
 
 .receipt-printer__badge {
   color: rgba(252, 251, 248, .4);
-  font: .5rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: .52rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
   letter-spacing: .14em;
   text-transform: uppercase;
 }
 
 .receipt-printer__light {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #3a3a40;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
@@ -310,9 +299,9 @@
 
 .receipt-printer__lip {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 6px;
+  left: 12px;
+  right: 12px;
+  bottom: 7px;
   height: 4px;
   border-radius: 999px;
   background: linear-gradient(180deg, #17171b, #3d3d44);
@@ -379,7 +368,7 @@
 
   .receipt-panel {
     justify-self: center;
-    width: min(100%, 200px);
+    width: min(100%, 240px);
   }
 
   .contact--with-receipt .contact-copy h2 {
@@ -398,7 +387,7 @@
   }
 
   .receipt-paper {
-    font-size: 8.5px;
+    font-size: 9.5px;
   }
 }
 
