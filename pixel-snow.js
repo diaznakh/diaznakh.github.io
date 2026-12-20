@@ -777,11 +777,31 @@ void main() {
       wake();
     };
 
+    const teardown = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      resizeObserver.disconnect();
+      intersection.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+      container.removeEventListener("pointerleave", onPointerLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
+      canvas.remove();
+      delete container.dataset.pixelSnowMounted;
+    };
+
     const onLost = (event) => {
       event.preventDefault();
       lost = true;
       cancelAnimationFrame(raf);
       raf = 0;
+    };
+
+    const onRestored = () => {
+      teardown();
+      mount(container);
     };
 
     const resizeObserver = new ResizeObserver(resize);
@@ -799,6 +819,7 @@ void main() {
     container.addEventListener("pointerleave", onPointerLeave);
     document.addEventListener("visibilitychange", onVisibility);
     canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", onRestored);
     resize();
   };
 

@@ -355,11 +355,26 @@ void main() {
       stencil: false,
       powerPreference: "low-power"
     });
-    if (!gl) return;
+    if (!gl) {
+      host.remove();
+      delete card.dataset.ditherMounted;
+      delete card.dataset.ditherQueued;
+      return;
+    }
 
     const wave = link(gl, WAVE_FRAGMENT);
     const dither = link(gl, DITHER_FRAGMENT);
-    if (!wave || !dither) return;
+    if (!wave || !dither) {
+      try {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      } catch (_) {
+        /* ignore */
+      }
+      host.remove();
+      delete card.dataset.ditherMounted;
+      delete card.dataset.ditherQueued;
+      return;
+    }
 
     const buffer = gl.createBuffer();
     const vao = gl.createVertexArray();
@@ -415,6 +430,7 @@ void main() {
     let last = 0;
     let visible = false;
     let lost = false;
+    let alive = true;
 
     const allocate = () => {
       view.cell = Math.max(1, Math.round(settings.pixelSize * view.ratio));
@@ -620,11 +636,35 @@ void main() {
       wake();
     };
 
-    const onLost = (event) => {
-      event.preventDefault();
+    const release = (requeue = false) => {
+      if (!alive) return;
+      alive = false;
       lost = true;
       cancelAnimationFrame(raf);
       raf = 0;
+      resizeObserver.disconnect();
+      intersection.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
+      canvas.removeEventListener("webglcontextlost", onLost);
+      try {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      } catch (_) {
+        /* ignore */
+      }
+      host.remove();
+      delete card.dataset.ditherMounted;
+      delete card.dataset.ditherQueued;
+      if (requeue && card.isConnected) bootCard(card);
+    };
+
+    const onLost = (event) => {
+      event.preventDefault();
+      release(true);
     };
 
     const resizeObserver = new ResizeObserver(resize);
