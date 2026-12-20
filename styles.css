@@ -266,7 +266,7 @@ em { color:var(--acid); font-family:Georgia,"Times New Roman",serif; font-weight
 .about-portrait::after { content:""; position:absolute; inset:7px; background:linear-gradient(to top,rgba(8,9,8,.42),transparent 42%); pointer-events:none; }
 .about-portrait img { display:block; width:100%; height:100%; object-fit:cover; object-position:center 43%; filter:saturate(.82) contrast(1.03); }
 .about-portrait figcaption { position:absolute; z-index:2; left:17px; right:17px; bottom:16px; display:flex; justify-content:space-between; color:#e4e4dc; font:.58rem ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:.12em; }
-.capability-grid { display:grid; grid-template-columns:repeat(3,1fr); margin-top:100px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.capability-grid { display:grid; grid-template-columns:repeat(4,1fr); margin-top:100px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
 .capability-grid article { min-height:280px; padding:32px; border-right:1px solid var(--line); }
 .capability-grid article:last-child { border-right:0; }
 .capability-grid article { transition:background-color 240ms ease; }
@@ -525,11 +525,16 @@ footer p { margin:0; } footer>a:last-child { justify-self:end; }
   .single-grid-heading,.single-grid-footer { align-items:flex-start; flex-direction:column; } .single-grid-stats { justify-content:flex-start; }
   .writing-grid { grid-template-columns:1fr; } .blog-carousel,.linkedin-panel { max-height:760px; } .linkedin-posts { max-height:540px; } .featured-post { min-height:460px; }
   .recruiter-cta { grid-template-columns:1fr; } .recruiter-actions { justify-content:flex-start; }
-  .project-copy ul,.project-outcomes { grid-column:1; } .project-flow { overflow-x:auto; } .project-flow li { min-width:130px; } .recruiter-strip { grid-template-columns:1fr 1fr; } .recruiter-strip span:nth-child(2) { border-right:0; } .now-card-grid { grid-template-columns:1fr; } .now-card-grid>div+div { border-left:0; border-top:1px solid var(--line); } .about-grid { grid-template-columns:1fr 1fr; gap:2rem; } .about-copy { grid-column:1 / -1; } .capability-grid { grid-template-columns:1fr; }
+  .project-copy ul,.project-outcomes { grid-column:1; } .project-flow { overflow-x:auto; } .project-flow li { min-width:130px; } .recruiter-strip { grid-template-columns:1fr 1fr; } .recruiter-strip span:nth-child(2) { border-right:0; } .now-card-grid { grid-template-columns:1fr; } .now-card-grid>div+div { border-left:0; border-top:1px solid var(--line); }   .about-grid { grid-template-columns:1fr 1fr; gap:2rem; } .about-copy { grid-column:1 / -1; } .capability-grid { grid-template-columns:1fr; }
   .case-architecture { padding:34px; } .case-architecture ol { grid-template-columns:1fr; } .case-architecture li { min-height:auto; border-right:0; border-bottom:1px solid #343731; } .case-architecture li:last-child { border-bottom:0; } .case-architecture li:not(:last-child)::after { content:"↓"; right:20px; top:auto; bottom:-10px; } .case-architecture li strong { margin-top:1.4rem; }
   .case-story-grid,.case-results { grid-template-columns:1fr; } .case-decisions { grid-template-columns:1fr; } .case-decisions article { min-height:auto; border-right:0; border-bottom:1px solid #cac9c1; } .case-decisions article:last-child { border-bottom:0; } .case-decisions h3 { margin-top:2.5rem; }
   .capability-grid article { min-height:auto; border-right:0; border-bottom:1px solid var(--line); } .capability-grid article:last-child { border-bottom:0; }
   .capability-grid h3 { margin-top:3rem; } .stack-strip { grid-template-columns:1fr; gap:1rem; }
+}
+@media (max-width:1100px) and (min-width:821px) {
+  .capability-grid { grid-template-columns:repeat(2,1fr); }
+  .capability-grid article:nth-child(2n) { border-right:0; }
+  .capability-grid article:nth-child(-n+2) { border-bottom:1px solid var(--line); }
 }
 @media (max-width:560px) {
   .site-header { height:74px; padding:0 5vw; } .availability { font-size:.64rem; } .hero { min-height:auto; padding:120px 5vw 70px; }

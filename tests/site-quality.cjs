@@ -91,7 +91,7 @@ assert.ok(sitemap.includes("https://diaznakh.github.io/about/"), "Sitemap is mis
 assert.ok(fs.existsSync(path.join(root, "llms.txt")), "llms.txt is missing from the site root");
 
 const toolkit = read(path.join(root, "index.html")).match(/<section class="stack-strip"[^>]*>[\s\S]*?<p>([^<]*)<\/p>/);
-assert.equal(toolkit?.[1], "C · C++ · Python · Redis · MySQL · Linux · Git · STL", "Homepage toolkit must stay unchanged");
+assert.equal(toolkit?.[1], "C · C++ · Python · Redis · MySQL · Linux · Bash · Git · NGINX · Ansible · Prometheus · Grafana · Make · pytest · STL", "Homepage toolkit must match the current résumé tools list");
 
 const htmlCorpus = htmlFiles.map(read).join("\n");
 for (const banned of ["KAS-OS", "Sound-Change", "Task-Management-REST-API", "KYAN-Website"]) {
