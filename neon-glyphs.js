@@ -479,7 +479,7 @@
     colors: DEFAULT_COLORS.slice(),
     characters: DEFAULT_CHARACTERS,
     fontFamily: DEFAULT_FONT,
-    cellSize: 32,
+    cellSize: 48,
     depth: 12,
     tilt: 25,
     turn: 0,
