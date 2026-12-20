@@ -35,8 +35,25 @@
 }
 
 .specular-button:hover,
-.specular-button:focus-visible {
+.specular-button:focus-visible,
+.specular-button:active {
   color: var(--sb-text-color);
+}
+
+.specular-button .specular-button__label {
+  color: inherit;
+}
+
+/* Nav GitHub CTA: acid fill + ink label, never blanked by global nav:hover */
+a.card-nav__cta.specular-button,
+a.card-nav__cta.specular-button:hover,
+a.card-nav__cta.specular-button:focus-visible,
+a.card-nav__cta.specular-button:active {
+  color: #0c0d0c !important;
+  --sb-tint: #c9ff4a;
+  --sb-tint-opacity: 1;
+  --sb-text-color: #0c0d0c;
+  background: #c9ff4a;
 }
 
 .specular-button:active {

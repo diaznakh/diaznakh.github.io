@@ -233,24 +233,27 @@
   filter: var(--cn-cta-hover);
 }
 
-/* Specular CTA keeps ink label on acid glass */
-.card-nav__cta.specular-button {
+/* Specular CTA keeps ink label on acid glass — including hover / expanded-menu states */
+.card-nav__cta.specular-button,
+.card-nav__cta.specular-button:hover,
+.card-nav__cta.specular-button:focus-visible,
+.card-nav__cta.specular-button:active {
   --sb-radius: calc(var(--cn-radius, 18px) - var(--cn-inset, 8px));
   --sb-tint: #c9ff4a;
   --sb-tint-opacity: 1;
   --sb-text-color: #0c0d0c;
-  background: color-mix(in srgb, var(--sb-tint) calc(var(--sb-tint-opacity) * 100%), transparent);
+  background: #c9ff4a;
   box-shadow: var(--cn-cta-shadow);
+  color: #0c0d0c !important;
   letter-spacing: 0.02em;
   text-transform: none;
   font-size: 14px;
   font-weight: 600;
+  filter: none;
 }
 
-.card-nav__cta.specular-button:hover,
-.card-nav__cta.specular-button:focus-visible {
-  color: var(--sb-text-color) !important;
-  filter: none;
+.card-nav__cta.specular-button .specular-button__label {
+  color: #0c0d0c !important;
 }
 
 .card-nav[data-narrow] .card-nav__bar {
@@ -265,6 +268,12 @@
 }
 
 .card-nav[data-narrow] .card-nav__menu {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.card-nav[data-narrow] .card-nav__cta {
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
@@ -445,18 +454,13 @@
   transform: translate(0, 0);
 }
 
+/* GitHub CTA stays on the bar at every width; no expanded-menu duplicate. */
 .card-nav__cta--wide {
-  display: none;
-  width: 100%;
-  height: 44px;
+  display: none !important;
 }
 
-.card-nav[data-narrow] .card-nav__cta--wide {
-  display: flex;
-}
-
-.card-nav[data-narrow] .card-nav__cta:not(.card-nav__cta--wide) {
-  display: none;
+.card-nav[data-narrow] .card-nav__cta {
+  display: inline-flex;
 }
 
 body.has-card-nav {

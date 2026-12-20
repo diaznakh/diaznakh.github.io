@@ -971,10 +971,14 @@
     lost = true;
     cancelAnimationFrame(raf);
     raf = 0;
+    canvas.style.visibility = "hidden";
   };
 
   const onRestored = () => {
-    // Context restore is rare on a static page; leave inert after loss.
+    // Resources are invalid after restore; hide the carcass so .hero ink shows.
+    // Specular Button pooling should prevent loss in normal browsing.
+    lost = true;
+    canvas.style.visibility = "hidden";
   };
 
   const resizeObserver = new ResizeObserver(resize);

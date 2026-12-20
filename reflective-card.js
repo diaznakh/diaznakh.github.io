@@ -299,6 +299,14 @@ void main() {
   };
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Delay WebGL until the card is near the viewport so Specular Button pooling
+  // does not evict this context during the hero/top of the homepage.
+  let booted = false;
+  const boot = () => {
+  if (booted) return;
+  booted = true;
+
   const renderer = createRenderer(canvas);
   if (!renderer) {
     canvas.remove();
@@ -455,6 +463,14 @@ void main() {
     lost = true;
     cancelAnimationFrame(raf);
     raf = 0;
+    // Reveal the CSS metal fallback as one continuous plate (no dead seam).
+    canvas.style.visibility = "hidden";
+  });
+
+  canvas.addEventListener("webglcontextrestored", () => {
+    // Full rebuild is not wired; keep the CSS plate rather than a blank canvas.
+    lost = true;
+    canvas.style.visibility = "hidden";
   });
 
   const resizeObserver = new ResizeObserver(() => {
@@ -489,4 +505,16 @@ void main() {
   }
   write();
   wake();
+  };
+
+  const near = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      near.disconnect();
+      if ("requestIdleCallback" in window) requestIdleCallback(boot, { timeout: 900 });
+      else setTimeout(boot, 50);
+    },
+    { rootMargin: "280px 0px" }
+  );
+  near.observe(root);
 })();
