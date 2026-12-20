@@ -16,14 +16,16 @@
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
  *
  * Lean vanilla port for this static site (no GSAP). Mounts on [data-stroke-heading]
- * or individual [data-stroke-text] roots. Defaults match React Bits: trigger mount,
- * fill wipe from left, draw 1.6s, fill delay 0.2s, stagger 0.05s, stroke width 1.4.
- * Site colors replace the default purple stroke.
+ * or individual [data-stroke-text] roots. Defaults match React Bits sequence at 1.5×
+ * playback: fill wipe from left, draw ~1.067s, fill delay ~0.133s, stagger ~0.033s,
+ * stroke width 1.4. Site colors replace the default purple stroke.
  */
 (() => {
-  const DRAW_DURATION = 1.6;
-  const FILL_DELAY = 0.2;
-  const STAGGER = 0.05;
+  // 50% faster than the React Bits defaults (1.6 / 0.2 / 0.05): each duration × 2/3.
+  const DRAW_DURATION = 1.6 * (2 / 3);
+  const FILL_DELAY = 0.2 * (2 / 3);
+  const STAGGER = 0.05 * (2 / 3);
+  const FILL_MIN = 0.4 * (2 / 3);
   const STROKE_WIDTH = 1.4;
   const DEFAULT_EASE = "power2.out";
 
@@ -228,8 +230,8 @@
   const freezeAt = (() => {
     try {
       const value = new URLSearchParams(window.location.search).get("strokeAt");
-      if (value === "draw") return 0.85;
-      if (value === "fill") return 2.35;
+      if (value === "draw") return 0.85 * (2 / 3);
+      if (value === "fill") return 2.35 * (2 / 3);
       if (value === "done") return 5;
       if (value != null && value !== "" && Number.isFinite(Number(value))) return Number(value);
     } catch {
@@ -282,7 +284,7 @@
 
     const drawEase = easeMap[DEFAULT_EASE] || easeMap["power2.out"];
     const fillEase = easeMap["power2.inOut"];
-    const fillDuration = Math.max(0.4, DRAW_DURATION * 0.5);
+    const fillDuration = Math.max(FILL_MIN, DRAW_DURATION * 0.5);
     const fillAt = DRAW_DURATION + FILL_DELAY;
     const schedule = buildSchedule(lines, fillAt);
     const total = Math.max(
