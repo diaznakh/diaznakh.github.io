@@ -29,7 +29,7 @@ function postHref(post, prefix = "") {
 
 function postLinkOpen(post, prefix, label) {
   const extra = isExternal(post) ? ' target="_blank" rel="noreferrer"' : "";
-  return `<a href="${escape(postHref(post, prefix))}"${extra} aria-label="${label}">`;
+  return `<a class="article-carousel-link" href="${escape(postHref(post, prefix))}"${extra} aria-label="${label}">`;
 }
 
 function postCta(post) {
@@ -40,6 +40,8 @@ function postDuration(post, long) {
   if (isExternal(post)) return "LinkedIn";
   return long ? post.minutes + " min read" : post.minutes + " min";
 }
+
+const ARTICLE_ICON = `<span class="carousel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false"><path d="M7 4.5h10A1.5 1.5 0 0 1 18.5 6v13.2l-3.2-1.8-3.3 1.8-3.3-1.8-3.2 1.8V6A1.5 1.5 0 0 1 7 4.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.5h6M9 11.5h6M9 14.5h3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>`;
 
 function validatePosts(posts) {
   if (!Array.isArray(posts)) throw new Error("Blog metadata must be an array");
@@ -71,28 +73,40 @@ function replaceRegion(source, name, content) {
   return source.slice(0, first + start.length) + "\n" + content + "\n" + source.slice(last);
 }
 
+function carouselShell(ariaLabel, inner, { fillHeight = false } = {}) {
+  const fillAttr = fillHeight ? ' data-fill-height="true"' : "";
+  return `        <div class="writing-carousel-slot${fillHeight ? " writing-carousel-slot--fill" : ""}">
+          <div data-rb-carousel data-base-width="100%" data-aspect-ratio="1.15" data-peek="0" data-gap="16" data-radius="12" data-frame="true" data-effect="tilt" data-indicator="dots" data-arrows="false" data-autoplay="false" data-loop="false" data-draggable="true" data-theme="site"${fillAttr} aria-label="${escape(ariaLabel)}">
+${inner}
+          </div>
+        </div>`;
+}
+
+function renderCarouselItems(posts, prefix, headingTag) {
+  return posts.map((post) => {
+    const duration = postDuration(post, true);
+    const label = isExternal(post)
+      ? "Read " + escape(post.title) + " on LinkedIn"
+      : "Read " + escape(post.title);
+    return `            <article data-carousel-item>
+              ${ARTICLE_ICON}
+              <div class="article-carousel-meta"><span>${escape(post.category)}</span><time datetime="${post.date}">${displayDate(post.date)}</time><span>${escape(duration)}</span></div>
+              <div class="article-carousel-text">
+                <${headingTag} class="carousel-title">${escape(post.title)}</${headingTag}>
+                <p class="carousel-description">${escape(post.summary)}</p>
+              </div>
+              ${postLinkOpen(post, prefix, label)}${postCta(post)} <span aria-hidden="true">↗</span></a>
+            </article>`;
+  }).join("\n");
+}
+
 function renderWriting(posts) {
   const localPosts = posts.filter((post) => !isExternal(post));
-  const cards = localPosts.map((post, index) => `          <article class="featured-post${index ? " secondary-post" : ""}" data-reveal data-reveal-delay="${Math.min(index * 65, 130)}" data-spotlight>
-            <div class="post-meta"><span>${escape(post.category)}</span><time datetime="${post.date}">${displayDate(post.date)}</time><span>${postDuration(post, true)}</span></div>
-            <h3>${escape(post.title)}</h3>
-            <p>${escape(post.summary)}</p>
-            ${postLinkOpen(post, "", "Read " + escape(post.title))}${postCta(post)} <span aria-hidden="true">↗</span></a>
-          </article>`).join("\n");
-  const newest = posts[0];
-  const featuredDuration = newest && !isExternal(newest) ? `<span>${postDuration(newest, true)}</span>` : "";
-  const featured = newest ? `      <article class="featured-post">
-        <div class="post-meta"><span>${escape(newest.category)}</span><time datetime="${newest.date}">${displayDate(newest.date)}</time>${featuredDuration}</div>
-        <h2>${escape(newest.title)}</h2>
-        <p>${escape(newest.summary)}</p>
-        ${postLinkOpen(newest, "../", (isExternal(newest) ? "Read " + escape(newest.title) + " on LinkedIn" : "Read " + escape(newest.title)))}${postCta(newest)} <span aria-hidden="true">↗</span></a>
-      </article>` : "";
-  // Archive omits the featured latest post so it is not listed twice.
-  const archive = posts.slice(1).map((post) => `      <article>
-        <time datetime="${post.date}">${displayDate(post.date)}<br>${postDuration(post, false)}</time>
-        <div><h2>${escape(post.title)}</h2><p>${escape(post.summary)}</p></div>
-        ${postLinkOpen(post, "../", (isExternal(post) ? "Read " + escape(post.title) + " on LinkedIn" : "Read " + escape(post.title)))}${postCta(post)} ↗</a>
-      </article>`).join("\n");
+  // Homepage fills the LinkedIn tracker column height; writing-page carousels keep aspect ratio.
+  const cards = carouselShell("Technical blog posts", renderCarouselItems(posts, "", "h3"), { fillHeight: true });
+  const featured = carouselShell("Latest articles", renderCarouselItems(posts, "../", "h2"));
+  // Archive lists every article so the LinkedIn post and older notes stay reachable here too.
+  const archive = carouselShell("All articles", renderCarouselItems(posts, "../", "h2"));
   const items = posts.map((post) => `    <item>
       <title>${escape(post.title)}</title>
       <link>${escape(postHref(post, origin))}</link>
@@ -124,10 +138,7 @@ function build(check = false) {
     if (!isExternal(post) && !fs.existsSync(path.join(root, post.path))) throw new Error("Missing article: " + post.path);
   }
   const rendered = renderWriting(posts);
-  const localCount = posts.filter((post) => !isExternal(post)).length;
   let home = replaceRegion(read("index.html"), "blog-cards", rendered.cards);
-  home = home.replace(/(<span[^>]*data-blog-count>)[^<]*(<\/span>)/,
-    (_, start, end) => start + (localCount ? "01" : "00") + " / " + String(localCount).padStart(2, "0") + end);
   const outputs = {
     "index.html": home,
     "writing/index.html": replaceRegion(

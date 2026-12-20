@@ -28,12 +28,13 @@
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="alternate" type="application/rss+xml" title="Zaid Khan — Technical Field Notes" href="rss.xml">
-  <link rel="stylesheet" href="styles.css?v=20261220-navfix">
+  <link rel="stylesheet" href="styles.css?v=20261220-carousel2">
   <link rel="stylesheet" href="card-nav.css?v=5">
   <link rel="stylesheet" href="folder.css?v=6">
   <link rel="stylesheet" href="specular-button.css?v=2">
   <link rel="stylesheet" href="reflective-card.css?v=2">
   <link rel="stylesheet" href="stroke-text.css?v=1">
+  <link rel="stylesheet" href="carousel.css?v=5">
   <script src="boot.js?v=20261020-tbt" defer></script>
   <script src="neon-glyphs.js?v=9" defer></script>
   <script src="pixel-snow.js?v=2" defer></script>
@@ -43,6 +44,7 @@
   <script src="folder.js?v=6" defer></script>
   <script src="specular-button.js?v=2" defer></script>
   <script src="stroke-text.js?v=4" defer></script>
+  <script src="carousel.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -146,37 +148,57 @@
     <section class="section writing" id="writing">
       <div class="section-heading" data-reveal><p class="eyebrow">Writing / Field notes</p><div class="writing-title-row"><h2>What I learn while <em>building.</em></h2><div class="writing-links"><a href="writing/">All writing ↗</a><a class="rss-link" href="rss.xml" aria-label="Subscribe to technical field notes via RSS" title="Subscribe via RSS" data-specular-button data-sb-size="sm" data-sb-tint="#c9ff4a" data-sb-tint-opacity="0.12" data-sb-text="#c9ff4a" data-sb-line="#c9ff4a" data-sb-base="#55564f" data-sb-radius="8"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2"></circle><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path></svg><span>RSS</span></a></div></div></div>
       <div class="writing-grid">
-        <div class="blog-carousel" data-blog-carousel>
-          <div class="blog-carousel-nav" aria-label="Blog navigation"><span class="blog-carousel-count" data-blog-count>01 / 04</span><div class="blog-carousel-controls"><button type="button" data-blog-prev aria-label="Show previous blog">← Previous</button><button type="button" data-blog-next aria-label="Show next blog">Next →</button></div></div>
-          <div class="blog-list" tabindex="0" aria-label="Technical blog posts">
 <!-- generated:blog-cards:start -->
-          <article class="featured-post" data-reveal data-reveal-delay="0" data-spotlight>
-            <div class="post-meta"><span>Systems</span><time datetime="2026-10-20">20 Oct 2026</time><span>9 min read</span></div>
-            <h3>Building ResearchComb to Keep Claims Tied to Sources</h3>
-            <p>Why I built ResearchComb, how its workflows keep claims tied to sources inside Codex and Antigravity, and how to install the current v0.5.23 bundle.</p>
-            <a href="blog/building-researchcomb.html" aria-label="Read Building ResearchComb to Keep Claims Tied to Sources">Read article <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="featured-post secondary-post" data-reveal data-reveal-delay="65" data-spotlight>
-            <div class="post-meta"><span>Systems</span><time datetime="2026-08-28">28 Aug 2026</time><span>8 min read</span></div>
-            <h3>What The Imitation Game Taught Me About System Design</h3>
-            <p>How a repeated phrase turns an impossible search into a constrained problem—and what that teaches us about invariants, protocols, observability, debugging, and security.</p>
-            <a href="blog/imitation-game-system-design.html" aria-label="Read What The Imitation Game Taught Me About System Design">Read article <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="featured-post secondary-post" data-reveal data-reveal-delay="130" data-spotlight>
-            <div class="post-meta"><span>Systems</span><time datetime="2026-08-24">24 Aug 2026</time><span>7 min read</span></div>
-            <h3>Connecting My Maze Visualizer to Redis</h3>
-            <p>How two separate C++ projects became one useful system through serialization, POSIX sockets, RESP, validation, and persistent storage.</p>
-            <a href="blog/maze-redis-integration.html" aria-label="Read Connecting My Maze Visualizer to Redis">Read article <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="featured-post secondary-post" data-reveal data-reveal-delay="130" data-spotlight>
-            <div class="post-meta"><span>Algorithms</span><time datetime="2026-08-23">23 Aug 2026</time><span>5 min read</span></div>
-            <h3>Why Dijkstra Beat A* in My Tiny Maze</h3>
-            <p>A practical look at why the theoretically smarter algorithm can lose on a small grid—and what profiling taught me about heuristics, overhead, and hardware reality.</p>
-            <a href="blog/astar-vs-dijkstra.html" aria-label="Read Why Dijkstra Beat A* in My Tiny Maze">Read article <span aria-hidden="true">↗</span></a>
-          </article>
-<!-- generated:blog-cards:end -->
+        <div class="writing-carousel-slot writing-carousel-slot--fill">
+          <div data-rb-carousel data-base-width="100%" data-aspect-ratio="1.15" data-peek="0" data-gap="16" data-radius="12" data-frame="true" data-effect="tilt" data-indicator="dots" data-arrows="false" data-autoplay="false" data-loop="false" data-draggable="true" data-theme="site" data-fill-height="true" aria-label="Technical blog posts">
+            <article data-carousel-item>
+              <span class="carousel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false"><path d="M7 4.5h10A1.5 1.5 0 0 1 18.5 6v13.2l-3.2-1.8-3.3 1.8-3.3-1.8-3.2 1.8V6A1.5 1.5 0 0 1 7 4.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.5h6M9 11.5h6M9 14.5h3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+              <div class="article-carousel-meta"><span>Systems</span><time datetime="2026-10-20">20 Oct 2026</time><span>9 min read</span></div>
+              <div class="article-carousel-text">
+                <h3 class="carousel-title">Building ResearchComb to Keep Claims Tied to Sources</h3>
+                <p class="carousel-description">Why I built ResearchComb, how its workflows keep claims tied to sources inside Codex and Antigravity, and how to install the current v0.5.23 bundle.</p>
+              </div>
+              <a class="article-carousel-link" href="blog/building-researchcomb.html" aria-label="Read Building ResearchComb to Keep Claims Tied to Sources">Read article <span aria-hidden="true">↗</span></a>
+            </article>
+            <article data-carousel-item>
+              <span class="carousel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false"><path d="M7 4.5h10A1.5 1.5 0 0 1 18.5 6v13.2l-3.2-1.8-3.3 1.8-3.3-1.8-3.2 1.8V6A1.5 1.5 0 0 1 7 4.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.5h6M9 11.5h6M9 14.5h3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+              <div class="article-carousel-meta"><span>LinkedIn</span><time datetime="2026-10-08">8 Oct 2026</time><span>LinkedIn</span></div>
+              <div class="article-carousel-text">
+                <h3 class="carousel-title">ResearchComb Open-Source Research Toolkit for Codex and Antigravity</h3>
+                <p class="carousel-description">I’m sharing ResearchComb — an open-source research toolkit designed for Codex and Antigravity, directly inside your AI chat. There’s no ResearchComb server, separate app, or API key to configure.</p>
+              </div>
+              <a class="article-carousel-link" href="https://www.linkedin.com/posts/diaznakh_github-diaznakhresearchcomb-activity-7513998248806715392-v-l6" target="_blank" rel="noreferrer" aria-label="Read ResearchComb Open-Source Research Toolkit for Codex and Antigravity on LinkedIn">Read on LinkedIn <span aria-hidden="true">↗</span></a>
+            </article>
+            <article data-carousel-item>
+              <span class="carousel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false"><path d="M7 4.5h10A1.5 1.5 0 0 1 18.5 6v13.2l-3.2-1.8-3.3 1.8-3.3-1.8-3.2 1.8V6A1.5 1.5 0 0 1 7 4.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.5h6M9 11.5h6M9 14.5h3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+              <div class="article-carousel-meta"><span>Systems</span><time datetime="2026-08-28">28 Aug 2026</time><span>8 min read</span></div>
+              <div class="article-carousel-text">
+                <h3 class="carousel-title">What The Imitation Game Taught Me About System Design</h3>
+                <p class="carousel-description">How a repeated phrase turns an impossible search into a constrained problem—and what that teaches us about invariants, protocols, observability, debugging, and security.</p>
+              </div>
+              <a class="article-carousel-link" href="blog/imitation-game-system-design.html" aria-label="Read What The Imitation Game Taught Me About System Design">Read article <span aria-hidden="true">↗</span></a>
+            </article>
+            <article data-carousel-item>
+              <span class="carousel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false"><path d="M7 4.5h10A1.5 1.5 0 0 1 18.5 6v13.2l-3.2-1.8-3.3 1.8-3.3-1.8-3.2 1.8V6A1.5 1.5 0 0 1 7 4.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.5h6M9 11.5h6M9 14.5h3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+              <div class="article-carousel-meta"><span>Systems</span><time datetime="2026-08-24">24 Aug 2026</time><span>7 min read</span></div>
+              <div class="article-carousel-text">
+                <h3 class="carousel-title">Connecting My Maze Visualizer to Redis</h3>
+                <p class="carousel-description">How two separate C++ projects became one useful system through serialization, POSIX sockets, RESP, validation, and persistent storage.</p>
+              </div>
+              <a class="article-carousel-link" href="blog/maze-redis-integration.html" aria-label="Read Connecting My Maze Visualizer to Redis">Read article <span aria-hidden="true">↗</span></a>
+            </article>
+            <article data-carousel-item>
+              <span class="carousel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false"><path d="M7 4.5h10A1.5 1.5 0 0 1 18.5 6v13.2l-3.2-1.8-3.3 1.8-3.3-1.8-3.2 1.8V6A1.5 1.5 0 0 1 7 4.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.5h6M9 11.5h6M9 14.5h3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+              <div class="article-carousel-meta"><span>Algorithms</span><time datetime="2026-08-23">23 Aug 2026</time><span>5 min read</span></div>
+              <div class="article-carousel-text">
+                <h3 class="carousel-title">Why Dijkstra Beat A* in My Tiny Maze</h3>
+                <p class="carousel-description">A practical look at why the theoretically smarter algorithm can lose on a small grid—and what profiling taught me about heuristics, overhead, and hardware reality.</p>
+              </div>
+              <a class="article-carousel-link" href="blog/astar-vs-dijkstra.html" aria-label="Read Why Dijkstra Beat A* in My Tiny Maze">Read article <span aria-hidden="true">↗</span></a>
+            </article>
           </div>
         </div>
+<!-- generated:blog-cards:end -->
         <aside class="linkedin-panel" aria-labelledby="linkedin-title" data-reveal data-reveal-delay="90">
           <div class="linkedin-heading"><span class="linkedin-mark" aria-hidden="true">in</span><div><p class="eyebrow">LinkedIn tracker</p><h3 id="linkedin-title">Posts &amp; progress</h3></div></div>
           <div id="linkedin-posts" class="linkedin-posts" aria-live="polite" tabindex="0" aria-label="LinkedIn posts"><a class="linkedin-post" href="https://lnkd.in/p/gv_eJaHJ" target="_blank" rel="noreferrer"><div><span>01 · Project launch</span><time datetime="2026-10-08">8 Oct 2026</time></div><h4>ResearchComb Open-Source Research Toolkit for Codex and Antigravity</h4><p>Open Source · AI Research · Codex</p><b aria-hidden="true">↗</b></a><a class="linkedin-post" href="https://lnkd.in/p/g9wxQ2xJ" target="_blank" rel="noreferrer"><div><span>02 · Project completion</span><time datetime="2026-09-17">17 Sep 2026</time></div><h4>Building and Evaluating an AI Customer Support Agent</h4><p>AI · Customer Support · Evaluation</p><b aria-hidden="true">↗</b></a><a class="linkedin-post" href="https://lnkd.in/p/dbJwSXYB" target="_blank" rel="noreferrer"><div><span>03 · Project update</span><time datetime="2026-09-04">4 Sep 2026</time></div><h4>Learning the 6502 by Building an Emulator</h4><p>C++ · 6502 · Systems Programming</p><b aria-hidden="true">↗</b></a><a class="linkedin-post" href="https://lnkd.in/p/dBnzDM-t" target="_blank" rel="noreferrer"><div><span>04 · Learning</span><time datetime="2026-08-28">28 Aug 2026</time></div><h4>What The Imitation Game Taught Me About System Design</h4><p>System Design · Pattern Recognition · The Imitation Game</p><b aria-hidden="true">↗</b></a><a class="linkedin-post" href="https://lnkd.in/p/dr_NfG_N" target="_blank" rel="noreferrer"><div><span>05 · Learning</span><time datetime="2026-08-27">27 Aug 2026</time></div><h4>Completing Amazon’s SDE Online Assessment</h4><p>Amazon · Software Engineering · Online Assessment</p><b aria-hidden="true">↗</b></a></div>
