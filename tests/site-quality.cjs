@@ -206,6 +206,22 @@ const writingPage = read(path.join(root, "writing/index.html"));
 assert.match(writingPage, /data-rb-carousel/, "writing page must use the Carousel");
 assert.equal((writingPage.match(/data-rb-carousel/g) || []).length, 2, "writing featured and archive must both use the Carousel");
 
+const ditherJs = read(path.join(root, "dither.js"));
+const ditherCss = read(path.join(root, "dither.css"));
+assert.match(ditherJs, /Commons Clause/, "Dither port must keep the React Bits license notice");
+assert.match(ditherJs, /prefers-reduced-motion/, "Dither must respect reduced motion");
+assert.match(ditherJs, /pointerType\s*===\s*"mouse"/, "Dither pointer interaction must require mouse pointerType");
+assert.match(ditherJs, /pointer-events:none|pointer-events:\s*none|pointerEvents/, "Dither must document non-interfering pointer handling");
+assert.match(ditherCss, /pointer-events:\s*none/, "Dither canvas/host must not capture pointers");
+assert.ok(!ditherJs.includes("#A78BFA") && !ditherJs.includes("#a78bfa"), "Dither must not use React Bits default purple");
+assert.ok(!ditherCss.includes("#A78BFA") && !ditherCss.includes("purple"), "Dither CSS must stay on the site palette");
+assert.match(ditherJs, /#0c0d0c/, "Dither palette must include site ink");
+assert.match(ditherJs, /article-carousel-card/, "Dither must target article carousel cards");
+assert.match(homepage, /dither\.js/, "homepage must load the Dither script");
+assert.match(homepage, /dither\.css/, "homepage must load the Dither styles");
+assert.match(writingPage, /dither\.js/, "writing page must load the Dither script");
+assert.match(writingPage, /dither\.css/, "writing page must load the Dither styles");
+
 const reflectiveJs = read(path.join(root, "reflective-card.js"));
 assert.match(reflectiveJs, /rootMargin:\s*"280px 0px"/, "reflective card should lazy-boot near the viewport");
 assert.match(reflectiveJs, /2023BCHE008|uTheme/, "reflective card script should remain present");

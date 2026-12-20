@@ -14,6 +14,7 @@ Static engineering portfolio deployed through GitHub Pages.
 - `data/linkedin-posts.json` — manually maintained LinkedIn tracker
 - `data/blog-posts.json` — shared writing metadata (local articles and external LinkedIn posts); run `node scripts/build-writing.cjs` after editing to refresh the React Bits article carousels (homepage writing, writing featured, writing archive), RSS, and sitemap
 - `carousel.js` / `carousel.css` — vanilla port of the React Bits Carousel used in article sections
+- `dither.js` / `dither.css` — vanilla port of the React Bits Dither background inside article carousel cards
 - `data/resume.json` — résumé path and review date used by freshness checks
 
 ## Scripts
