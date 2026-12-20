@@ -29,8 +29,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="alternate" type="application/rss+xml" title="Zaid Khan — Technical Field Notes" href="rss.xml">
   <link rel="stylesheet" href="styles.css?v=20261220-contact-cards-only2">
+  <link rel="stylesheet" href="reflective-card.css?v=1">
   <script src="boot.js?v=20261020-tbt" defer></script>
   <script src="flux-lines.js?v=3" defer></script>
+  <script src="reflective-card.js?v=1" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Zaid Khan","url":"https://diaznakh.github.io/","image":"https://diaznakh.github.io/assets/zaid-khan-portrait-2903-v2.webp","jobTitle":"Software Engineer","alumniOf":{"@type":"CollegeOrUniversity","name":"National Institute of Technology Srinagar"},"sameAs":["https://github.com/diaznakh","https://www.linkedin.com/in/zaid-khan-0873591ba/"],"knowsAbout":["C++","Systems programming","Backend development","Computer architecture","Algorithms"]}</script>
 </head>
 <body>
@@ -141,7 +143,46 @@
       <div class="about-grid" data-reveal>
         <div class="about-copy"><p>I’m an engineering student at NIT Srinagar moving deliberately into software. My best learning happens below the surface: tracing an instruction, opening a socket, profiling an algorithm, or finding the exact abstraction that makes a backend easier to reason about.</p><p>Outside code, I’ve led teams and organized India’s first Cursor Hackathon at NIT Srinagar (600+ attendees), served as GDSC Operations Lead, and helped run IIMUN Kashmir conferences—experience that sharpened how I communicate, coordinate, and ship under pressure.</p><p><a href="about/">Timeline and current focus ↗</a></p></div>
         <div class="education-card"><span>Education</span><strong>National Institute of Technology Srinagar</strong><p>B.Tech, NIT Srinagar, class of 2027 · Chemical Engineering</p><small>Engineering fundamentals + self-directed computer science</small></div>
-        <figure class="about-portrait"><img src="assets/zaid-khan-portrait-2903-v2.webp" alt="Portrait of Zaid Khan" width="941" height="1672" loading="lazy" decoding="async"><figcaption><span>Portrait / 2026</span><span>Zaid Khan</span></figcaption></figure>
+        <figure class="about-portrait about-portrait--card">
+          <div class="reflective-card" data-reflective-card>
+            <div class="reflective-card__body">
+              <canvas class="reflective-card__canvas" aria-hidden="true"></canvas>
+              <div class="reflective-card__content">
+                <div class="reflective-card__header">
+                  <span class="reflective-card__badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M12 2.5l1.6 3.4 3.7.5-2.7 2.7.7 3.7L12 11.6 8.7 12.8l.7-3.7-2.7-2.7 3.7-.5L12 2.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                      <path d="M9.2 12.2l1.8 1.8 3.8-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Verified
+                  </span>
+                  <span class="reflective-card__status"><span class="reflective-card__dot" aria-hidden="true"></span>Active</span>
+                </div>
+                <div class="reflective-card__photo">
+                  <img src="assets/zaid-khan-portrait-2903-v2.webp" alt="Portrait of Zaid Khan" width="941" height="1672" loading="lazy" decoding="async">
+                </div>
+                <div class="reflective-card__identity">
+                  <h3 class="reflective-card__name">Zaid Khan</h3>
+                  <p class="reflective-card__role">Software Engineer · NIT Srinagar</p>
+                </div>
+                <div class="reflective-card__footer">
+                  <div class="reflective-card__id">
+                    <span class="reflective-card__label">ID number</span>
+                    <span class="reflective-card__value">2023BCHE008</span>
+                  </div>
+                  <span class="reflective-card__tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                      <path d="M7 3.5H5.5A2 2 0 0 0 3.5 5.5V7M17 3.5h1.5A2 2 0 0 1 20.5 5.5V7M7 20.5H5.5A2 2 0 0 1 3.5 18.5V17M17 20.5h1.5a2 2 0 0 0 2-2V17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      <path d="M8.5 11.5c0-1.5 1.2-2.5 2.7-2.5 1.2 0 2.1.6 2.5 1.5.3-.5.9-.9 1.7-.9 1.3 0 2.1 1 2.1 2.3 0 2.4-2.3 3.6-4.2 4.7-1.9-1.1-4.3-2.3-4.3-4.7 0-.2 0-.3.05-.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      <path d="M12 16.8v1.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <span class="reflective-card__rim" aria-hidden="true"></span>
+            </div>
+          </div>
+        </figure>
       </div>
       <div class="capability-grid">
         <article data-reveal data-reveal-delay="0"><span>01</span><h3>Languages</h3><p>C, C++, and Python—with C++ as the foundation for my systems and algorithmic projects.</p></article>
