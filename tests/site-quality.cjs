@@ -122,6 +122,28 @@ const cardNavJs = read(path.join(root, "card-nav.js"));
 assert.ok(!cardNavJs.includes("card-nav__cta--wide") || cardNavJs.includes("never clone"), "card-nav must not mount an expanded-menu GitHub CTA");
 assert.match(cardNavJs, /cta--wide[\s\S]*remove\(\)/, "card-nav should strip any leftover wide GitHub CTA nodes");
 
+const cardNavCss = read(path.join(root, "card-nav.css"));
+assert.match(
+  cardNavCss,
+  /\.card-nav\[data-narrow\]\s+\.card-nav__menu\s*\{[^}]*grid-column:\s*1/s,
+  "narrow card-nav must place Menu in grid column 1 (left)"
+);
+assert.match(
+  cardNavCss,
+  /\.card-nav\[data-narrow\]\s+\.card-nav__logo\s*\{[^}]*grid-column:\s*2/s,
+  "narrow card-nav must place ZK logo in grid column 2 (center)"
+);
+assert.match(
+  cardNavCss,
+  /\.card-nav\[data-narrow\]\s+\.card-nav__cta\s*\{[^}]*grid-column:\s*3/s,
+  "narrow card-nav must place GitHub CTA in grid column 3 (right)"
+);
+assert.match(
+  cardNavCss,
+  /\.card-nav\[data-narrow\]\s+\.card-nav__bar\s*\{[^}]*grid-template-columns:\s*1fr\s+auto\s+1fr/s,
+  "narrow card-nav bar must use 1fr auto 1fr so the logo stays centered"
+);
+
 const specularJs = read(path.join(root, "specular-button.js"));
 assert.match(specularJs, /MAX_ACTIVE_LIGHTS/, "specular buttons must cap concurrent logical lights");
 assert.match(specularJs, /card-nav__cta/, "specular pool must prioritize the nav GitHub CTA");
