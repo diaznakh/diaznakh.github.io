@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="reflective-card.css?v=2">
   <link rel="stylesheet" href="stroke-text.css?v=1">
   <link rel="stylesheet" href="carousel.css?v=6">
-  <link rel="stylesheet" href="receipt-printer.css?v=5">
+  <link rel="stylesheet" href="receipt-printer.css?v=6">
   <script src="boot.js?v=20261020-tbt" defer></script>
   <script src="neon-glyphs.js?v=9" defer></script>
   <script src="pixel-snow.js?v=2" defer></script>
@@ -46,7 +46,7 @@
   <script src="specular-button.js?v=2" defer></script>
   <script src="stroke-text.js?v=4" defer></script>
   <script src="carousel.js?v=7" defer></script>
-  <script src="receipt-printer.js?v=5" defer></script>
+  <script src="receipt-printer.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -401,8 +401,8 @@
               </article>
             </div>
 
-            <div class="receipt-printer" role="button" tabindex="0" aria-label="Thermal printer. Activate to print a résumé receipt when idle.">
-              <div class="receipt-printer__body" aria-hidden="true">
+            <div class="receipt-printer" aria-hidden="true">
+              <div class="receipt-printer__body">
                 <div class="receipt-printer__slot"></div>
                 <div class="receipt-printer__chrome">
                   <span class="receipt-printer__badge">ZK · Thermal</span>
@@ -410,10 +410,6 @@
                 </div>
                 <div class="receipt-printer__lip"></div>
               </div>
-            </div>
-
-            <div class="receipt-actions">
-              <button type="button" class="receipt-reprint" data-receipt-reprint hidden>Print again</button>
             </div>
           </div>
           <p class="receipt-live" data-receipt-live aria-live="polite"></p>
