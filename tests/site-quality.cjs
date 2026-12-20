@@ -153,8 +153,10 @@ assert.match(receiptHtml, /class="receipt-contact"/, "receipt must include a con
 assert.match(receiptHtml, /diaznakh@gmail\.com/, "receipt contact must include email");
 assert.match(receiptHtml, /github\.com\/diaznakh/, "receipt contact must include GitHub");
 assert.match(receiptHtml, /zaid-khan-0873591ba/, "receipt contact must include LinkedIn handle");
-assert.match(receiptHtml, /diaznakh\.github\.io/, "receipt contact must include website");
+assert.ok(!receiptHtml.includes(">WEB<") && !/receipt-contact[\s\S]*diaznakh\.github\.io/.test(receiptHtml), "receipt contact must omit the website row");
 assert.ok(!/tel:|\+\d{8,}/.test(receiptHtml), "receipt must omit phone numbers");
+assert.match(homepage, /rel="canonical" href="https:\/\/diaznakh\.github\.io\/"/, "homepage canonical URL must remain");
+assert.match(homepage, /property="og:url" content="https:\/\/diaznakh\.github\.io\/"/, "homepage Open Graph URL must remain");
 assert.ok(!receiptHtml.includes("2023BCHE008"), "receipt must omit enrolment number");
 assert.ok(!receiptHtml.includes("AI-Powered Customer Support Agent"), "receipt must not list full projects");
 assert.ok(!receiptHtml.includes("Operations Lead"), "receipt must not list full leadership");
