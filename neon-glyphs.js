@@ -559,9 +559,14 @@
   };
   let raf = 0;
   let last = 0;
+  let lastDrawAt = 0;
   let visible = true;
   let alive = true;
   let lost = false;
+  // Cap redraws at 30fps to cut ongoing GPU work; animation still uses wall-clock dt.
+  const TARGET_FPS = 30;
+  const FRAME_MS = 1000 / TARGET_FPS;
+  canvas.__neonGlyphs = { targetFps: TARGET_FPS, drawCount: 0 };
 
   // No hover media-query gate — OS quirks can falsely report no hover on desktop.
   // Touch/pen never pass isMouseEvent, so hover/burst stay inert on phones/tablets.
@@ -863,9 +868,17 @@
       if (!broken && pending().length) raf = requestAnimationFrame(frame);
       return;
     }
+    // Skip redraws that arrive sooner than the 30fps budget; keep scheduling so
+    // the next allowed slot still runs. Pointer state is updated on the event.
+    if (lastDrawAt && now - lastDrawAt < FRAME_MS - 0.5) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     const s = settings;
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
+    lastDrawAt = now;
+    canvas.__neonGlyphs.drawCount += 1;
     const moving = !s.paused && !reduce;
     if (moving) {
       state.clock += dt;
@@ -914,7 +927,10 @@
       Math.hypot(lean.vx, lean.vy) > 0.01 ||
       Math.hypot(leanX - lean.x, leanY - lean.y) > 0.01;
     if (animating || settling) raf = requestAnimationFrame(frame);
-    else last = 0;
+    else {
+      last = 0;
+      lastDrawAt = 0; // next wake may draw immediately
+    }
   };
 
   const wake = () => {
