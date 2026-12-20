@@ -63,6 +63,8 @@
 .carousel-viewport {
   position: relative;
   align-self: stretch;
+  flex: 0 0 auto;
+  overflow: hidden;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -238,10 +240,13 @@
 }
 
 .carousel-controls {
+  position: relative;
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
+  flex: 0 0 auto;
   max-width: 100%;
 }
 
@@ -394,6 +399,8 @@
   width: 100%;
   height: 100%;
   justify-content: flex-start;
+  /* Match the 12px frame inset so dots sit clearly under the card, not on its rim. */
+  gap: 12px;
 }
 
 .writing-grid .writing-carousel-slot--fill {

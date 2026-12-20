@@ -71,7 +71,8 @@
       "--carousel-tile-shadow": "0 4px 12px -4px rgba(0, 0, 0, 0.65)",
       "--carousel-ink": "#f1f0e9",
       "--carousel-muted": "#aeb0a8",
-      "--carousel-faint": "rgba(241, 240, 233, 0.22)",
+      // Inactive dots must stay readable on the dark frame (0.22 washed out at wide desktop).
+      "--carousel-faint": "rgba(241, 240, 233, 0.45)",
       "--carousel-soft": "rgba(201, 255, 74, 0.55)",
       "--carousel-badge": "rgba(201, 255, 74, 0.14)",
       "--carousel-hover": "brightness(1.08)",
@@ -483,7 +484,10 @@
       viewport.style.marginInline = settings.bleed ? `${-settings.bleed}px` : "";
       viewport.style.perspective =
         mode === "cube" ? `${Math.round(settings.cardWidth * 2.6)}px` : mode === "tilt" ? "1000px" : "";
-      viewport.style.overflowX = settings.clipped ? "clip" : "visible";
+      // Clip absolute slides to the viewport so an oversized card cannot paint
+      // over in-frame dots (fill-height shrink path + flex fallback).
+      viewport.style.overflowX = settings.clipped ? "clip" : "hidden";
+      viewport.style.overflowY = "hidden";
       const mask = settings.clipped ? edgeMask(settings.inset) : "";
       viewport.style.maskImage = mask;
       viewport.style.webkitMaskImage = mask;
@@ -801,10 +805,12 @@
         filledViewportHeight = 0;
         return;
       }
+      // Reserve room for in-frame dots (and the stage gap). Always fit the
+      // LinkedIn-matched stage — wide desktops make the natural aspect taller
+      // than the row, so we must shrink as well as stretch.
       const controlsH = controlsNeeded && insideControls ? (controls.offsetHeight || 32) + 12 : 0;
       const available = Math.round(stageContentSize().height - controlsH);
-      const natural = Math.round(Math.max(40, width) / activeAspect());
-      filledViewportHeight = available > natural + 24 ? Math.max(180, available) : 0;
+      filledViewportHeight = Math.max(180, available);
     };
 
     const resizeObserver = new ResizeObserver(() => {

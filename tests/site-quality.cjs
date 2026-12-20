@@ -155,6 +155,11 @@ assert.match(homepage, /carousel\.css/, "homepage must load the Carousel styles"
 assert.match(homepage, /data-rb-carousel/, "homepage writing section must mount the Carousel");
 assert.match(homepage, /linkedin\.com\/posts\/diaznakh/, "homepage carousel must include the LinkedIn article");
 assert.match(homepage, /data-fill-height="true"/, "homepage carousel must fill the LinkedIn tracker height");
+assert.match(
+  carouselJs,
+  /filledViewportHeight = Math\.max\(180, available\)/,
+  "fill-height must shrink or stretch to the LinkedIn-matched stage (never keep an overflowing natural aspect)"
+);
 assert.ok(!styles.includes("#0a66c2"), "LinkedIn mark must not use LinkedIn brand blue");
 assert.match(styles, /\.linkedin-mark[^}]*background:var\(--acid\)/, "LinkedIn mark must use the acid accent");
 assert.match(styles, /scroll-padding-top:\s*88px/, "fixed Card Nav needs scroll padding so section headings stay clear");
