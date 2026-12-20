@@ -228,13 +228,40 @@
   text-transform: uppercase;
 }
 
+.folder-doc--finished {
+  justify-content: space-between;
+  gap: calc(8px * var(--folder-scale));
+}
+
+.folder-doc--finished .folder-doc-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  text-overflow: unset;
+  margin-bottom: 0;
+  font-size: calc(12.5px * var(--folder-scale));
+  line-height: 1.25;
+}
+
+.folder-doc--finished .folder-doc-text {
+  margin: 0;
+  -webkit-line-clamp: 3;
+}
+
+.folder-doc--finished .folder-doc-cta {
+  margin-top: auto;
+  padding-top: calc(8px * var(--folder-scale));
+  font-size: calc(10px * var(--folder-scale));
+}
+
 .project-folders {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 56px 32px;
-  justify-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 48px 28px;
+  justify-items: stretch;
   align-items: start;
-  padding: 36px 8px 48px;
+  padding: 36px 0 48px;
   border-top: 1px solid #cac9c1;
   overflow: visible;
 }
@@ -242,25 +269,39 @@
 .section.work,
 .work-shell {
   overflow: visible;
+  content-visibility: visible;
+  contain: none;
 }
 
 .project-folder-card {
   width: 100%;
-  max-width: 280px;
+  max-width: none;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 18px;
-  text-align: center;
+  text-align: left;
+  box-sizing: border-box;
+  padding: 0 2px;
 }
 
 .project-folder-card .folder-root {
   /* Extra stage room for spread pages when open */
-  margin: 24px 36px 48px;
+  align-self: center;
+  margin: 28px auto 44px;
 }
 
 .project-folder-meta {
   width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
 }
 
 .project-folder-meta .project-number {
@@ -271,13 +312,15 @@
 .project-folder-meta h2,
 .project-folder-meta h3 {
   margin: 0 0 0.7rem;
-  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
-  line-height: 1.05;
+  max-width: 100%;
+  font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+  line-height: 1.12;
   letter-spacing: -0.04em;
 }
 
 .project-folder-meta p {
   margin: 0 0 0.85rem;
+  max-width: 100%;
   color: #55564f;
   line-height: 1.55;
   font-size: 0.95rem;
@@ -290,17 +333,29 @@
 }
 
 .project-folder-meta .project-open {
-  display: inline-block;
+  display: inline-flex;
+  margin-top: 0.25rem;
   font: 0.65rem ui-monospace, SFMono-Regular, Menlo, monospace;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 5px;
-  color: #4b650e;
+  border-bottom: 0;
+  padding-bottom: 0;
+  color: var(--ink, #0c0d0c);
 }
 
 .project-folder-meta .project-status {
   margin-bottom: 0.7rem;
+}
+
+.project-folder-meta .project-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin: 0 0 0.7rem;
+  color: #666860;
+  font: 0.58rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
 }
 
 .project-folder-sr-link {
@@ -321,8 +376,12 @@
     gap: 40px;
   }
 
+  .project-folder-card {
+    padding: 0;
+  }
+
   .project-folder-card .folder-root {
-    margin: 12px 12px 36px;
+    margin: 16px auto 36px;
   }
 }
 
