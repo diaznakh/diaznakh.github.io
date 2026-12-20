@@ -205,9 +205,10 @@ void main() {
   });
 
   // Cap concurrent Specular WebGL contexts so Neon Glyphs / Reflective Card / Pixel Snow /
-  // Dither keep room. Raised past the old limit of 4 so a full projects row + recruiter
-  // CTAs can all keep their edge lights instead of silently waiting with no animation.
-  const MAX_ACTIVE_LIGHTS = 16;
+  // Dither keep room under the browser WebGL context budget (~16). Six covers a full
+  // projects or recruiter row plus the pinned nav CTA; IntersectionObserver releases
+  // off-screen lights so the traveling edge animation still follows the visible buttons.
+  const MAX_ACTIVE_LIGHTS = 6;
   const activeLights = new Set();
   const waitingLights = new Set();
 

@@ -127,10 +127,16 @@ assert.match(specularJs, /MAX_ACTIVE_LIGHTS/, "specular buttons must cap concurr
 assert.match(specularJs, /card-nav__cta/, "specular pool must prioritize the nav GitHub CTA");
 assert.match(
   specularJs,
-  /MAX_ACTIVE_LIGHTS\s*=\s*(1[6-9]|[2-9]\d|[1-9]\d{2,})/,
-  "specular light pool must be large enough for a full projects row + recruiter CTAs"
+  /MAX_ACTIVE_LIGHTS\s*=\s*([6-9]|[1-9]\d+)/,
+  "specular light pool must cover a full visible CTA row + nav without exhausting the browser WebGL budget"
 );
 assert.match(specularJs, /visibilityScore/, "specular pool should prefer the most visible waiting buttons");
+assert.match(
+  read(path.join(root, "dither.js")),
+  /MAX_ACTIVE_DITHERS\s*=\s*[1-4]/,
+  "dither must cap concurrent WebGL contexts"
+);
+assert.match(read(path.join(root, "dither.js")), /activeDithers/, "dither must track live contexts for eviction");
 assert.ok(
   !/0 0 0 1\.5px var\(--sb-rim\)|0 0 26px 2px var\(--sb-glow\)|--sb-rim:|--sb-glow:/.test(
     read(path.join(root, "specular-button.css"))

@@ -335,9 +335,20 @@ void main() {
     trail: clamp(SETTINGS.trail, 0, 1)
   };
 
+  // Keep only a couple of live Dither contexts. Carousel cards that leave the viewport
+  // release their WebGL so Neon Glyphs / Specular / Reflective Card are not evicted.
+  const MAX_ACTIVE_DITHERS = 2;
+  const activeDithers = new Map();
+
   const mount = (card) => {
     if (card.dataset.ditherMounted === "1") return;
     card.dataset.ditherMounted = "1";
+
+    while (activeDithers.size >= MAX_ACTIVE_DITHERS) {
+      const oldest = activeDithers.keys().next().value;
+      // Evict without requeue — several near cards would otherwise thrash the pool.
+      activeDithers.get(oldest)?.release(false);
+    }
 
     const host = document.createElement("div");
     host.className = "dither-host";
@@ -355,11 +366,26 @@ void main() {
       stencil: false,
       powerPreference: "low-power"
     });
-    if (!gl) return;
+    if (!gl) {
+      host.remove();
+      delete card.dataset.ditherMounted;
+      delete card.dataset.ditherQueued;
+      return;
+    }
 
     const wave = link(gl, WAVE_FRAGMENT);
     const dither = link(gl, DITHER_FRAGMENT);
-    if (!wave || !dither) return;
+    if (!wave || !dither) {
+      try {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      } catch (_) {
+        /* ignore */
+      }
+      host.remove();
+      delete card.dataset.ditherMounted;
+      delete card.dataset.ditherQueued;
+      return;
+    }
 
     const buffer = gl.createBuffer();
     const vao = gl.createVertexArray();
@@ -415,6 +441,7 @@ void main() {
     let last = 0;
     let visible = false;
     let lost = false;
+    let alive = true;
 
     const allocate = () => {
       view.cell = Math.max(1, Math.round(settings.pixelSize * view.ratio));
@@ -620,11 +647,36 @@ void main() {
       wake();
     };
 
-    const onLost = (event) => {
-      event.preventDefault();
+    const release = (requeue = false) => {
+      if (!alive) return;
+      alive = false;
       lost = true;
       cancelAnimationFrame(raf);
       raf = 0;
+      resizeObserver.disconnect();
+      intersection.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
+      canvas.removeEventListener("webglcontextlost", onLost);
+      try {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      } catch (_) {
+        /* ignore */
+      }
+      host.remove();
+      activeDithers.delete(card);
+      delete card.dataset.ditherMounted;
+      delete card.dataset.ditherQueued;
+      if (requeue && card.isConnected) bootCard(card);
+    };
+
+    const onLost = (event) => {
+      event.preventDefault();
+      release(true);
     };
 
     const resizeObserver = new ResizeObserver(resize);
@@ -648,6 +700,7 @@ void main() {
     document.documentElement.addEventListener("pointerleave", onPointerLeave);
     document.addEventListener("visibilitychange", onVisibility);
     canvas.addEventListener("webglcontextlost", onLost);
+    activeDithers.set(card, { release });
     resize();
     if (reduce) render();
   };
