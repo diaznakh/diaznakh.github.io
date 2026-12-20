@@ -388,14 +388,14 @@
 
     const paint = () => {
       const angle = state.front.value;
-      const originX = g.w / 2;
-      const originY = g.frontTop;
+      // Flap hinge at the folder bottom (React Bits): rest sits at frontTop covering
+      // the lower pages; open turnX drops the front downward toward the viewer.
       const frontMatrix = chain(
-        move(originX, originY, 0),
-        turnX(angle),
+        move(g.w / 2, g.tabH + g.h, 2 * g.scale),
         turnY(state.ry.value * 0.35),
         turnX(state.rx.value * 0.25),
-        move(-originX, -originY, 0),
+        turnX(angle),
+        move(-g.w / 2, -g.frontH, 0),
         stretch(state.squash.value, 2 - state.squash.value)
       );
       front.style.transform = matrixCss(frontMatrix);
