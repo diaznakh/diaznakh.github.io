@@ -256,27 +256,34 @@
   color: #0c0d0c !important;
 }
 
+/* Match desktop order on narrow: Menu | ZK (centered) | GitHub */
 .card-nav[data-narrow] .card-nav__bar {
-  grid-template-columns: auto 1fr auto;
-}
-
-.card-nav[data-narrow] .card-nav__logo {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: start;
-  padding-left: 14px;
+  grid-template-columns: 1fr auto 1fr;
 }
 
 .card-nav[data-narrow] .card-nav__menu {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1;
   justify-self: start;
+  min-width: 0;
+  padding-left: 12px;
+  padding-right: 10px;
+}
+
+.card-nav[data-narrow] .card-nav__logo {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  padding-left: 0;
 }
 
 .card-nav[data-narrow] .card-nav__cta {
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
+  min-width: 0;
+  padding-left: 12px;
+  padding-right: 12px;
 }
 
 .card-nav__content {
