@@ -40,7 +40,7 @@
   --rp-slot: #151518;
   --rp-curl: 0.45;
   --rp-feed: 0;
-  --rp-paper-h: 520px;
+  --rp-paper-h: 650px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -93,12 +93,13 @@
 }
 
 .receipt-paper__inner {
-  padding: 20px 15px 18px;
+  /* Extra vertical padding (~25% taller paper) without changing type size. */
+  padding: 28px 15px 28px;
 }
 
 .receipt-paper__header {
   text-align: center;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
 }
 
 .receipt-paper__header strong {
@@ -117,20 +118,20 @@
 }
 
 .receipt-rule {
-  margin: 10px 0;
+  margin: 15px 0;
   border: 0;
   border-top: 1px dashed rgba(37, 37, 42, .35);
 }
 
 .receipt-quote {
   margin: 0;
-  padding: 0;
+  padding: 3px 0;
   border: 0;
   text-align: center;
 }
 
 .receipt-quote p {
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   font-size: 12px;
   line-height: 1.45;
   font-style: italic;
@@ -153,8 +154,8 @@
   align-items: flex-end;
   justify-content: center;
   gap: 1px;
-  height: 40px;
-  margin: 12px 0 8px;
+  height: 48px;
+  margin: 16px 0 12px;
   padding: 0 5px;
 }
 
@@ -182,7 +183,7 @@
 }
 
 .receipt-thanks {
-  margin: 10px 0 0;
+  margin: 18px 0 0;
   text-align: center;
   font-size: 10.5px;
   letter-spacing: .1em;

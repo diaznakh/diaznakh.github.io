@@ -1,5 +1,5 @@
 /* Original thermal receipt printer — portfolio contact panel.
-   Bottom printer, paper feeds upward once and stays attached. */
+   Bottom printer, paper feeds upward in smooth stepped advances, then stays. */
 (() => {
   const stage = document.querySelector("[data-receipt-printer]");
   if (!stage) return;
@@ -37,8 +37,11 @@
   ];
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const PRINT_MS = 2200;
   const INTRO_MS = 620;
+  // Thermal-style feed: smooth advance chunks with brief dwells between them.
+  const PRINT_STEPS = 12;
+  const STEP_ADVANCE_MS = 155;
+  const STEP_PAUSE_MS = 78;
 
   let state = "idle";
   let introTimer = 0;
@@ -53,6 +56,8 @@
     quoteEl.textContent = `“${quote.text}”`;
     authorEl.textContent = quote.author;
   };
+
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
   const setFeed = (value) => {
     const progress = Math.max(0, Math.min(1, value));
@@ -71,7 +76,7 @@
     const previousOverflow = feed.style.overflow;
     feed.style.height = "auto";
     feed.style.overflow = "visible";
-    paperHeight = Math.max(275, Math.ceil(paper.scrollHeight) || 520);
+    paperHeight = Math.max(340, Math.ceil(paper.scrollHeight) || 650);
     stage.style.setProperty("--rp-paper-h", `${paperHeight}px`);
     feed.style.height = previousHeight;
     feed.style.overflow = previousOverflow;
@@ -112,20 +117,63 @@
     announce("Receipt printed.");
   };
 
+  // Step targets with slight length variation (still summing to 1) so pauses
+  // feel like a real head advancing line-by-line, without visual shake.
+  const buildStepTargets = () => {
+    const weights = [];
+    let sum = 0;
+    for (let i = 0; i < PRINT_STEPS; i += 1) {
+      const wobble = 0.82 + ((i * 17) % 7) * 0.045;
+      weights.push(wobble);
+      sum += wobble;
+    }
+    const targets = [];
+    let acc = 0;
+    for (let i = 0; i < PRINT_STEPS; i += 1) {
+      acc += weights[i] / sum;
+      targets.push(i === PRINT_STEPS - 1 ? 1 : acc);
+    }
+    return targets;
+  };
+
   const animatePrint = () => {
-    const started = performance.now();
+    const targets = buildStepTargets();
+    let stepIndex = 0;
+    let from = 0;
+    let phase = "advance";
+    let phaseStarted = performance.now();
+    setFeed(0);
+
     const tick = (now) => {
       if (state !== "printing") return;
-      const t = Math.min(1, (now - started) / PRINT_MS);
-      const eased = 1 - Math.pow(1 - t, 1.35);
-      setFeed(eased);
-      if (t < 1) {
-        printFrame = requestAnimationFrame(tick);
+
+      if (phase === "advance") {
+        const t = Math.min(1, (now - phaseStarted) / STEP_ADVANCE_MS);
+        const to = targets[stepIndex];
+        setFeed(from + (to - from) * easeOutCubic(t));
+        if (t >= 1) {
+          setFeed(to);
+          if (stepIndex >= PRINT_STEPS - 1) {
+            printFrame = 0;
+            markPrinted();
+            return;
+          }
+          phase = "pause";
+          phaseStarted = now;
+        }
       } else {
-        printFrame = 0;
-        markPrinted();
+        // Brief mechanical dwell — paper holds still between advances.
+        if (now - phaseStarted >= STEP_PAUSE_MS) {
+          from = targets[stepIndex];
+          stepIndex += 1;
+          phase = "advance";
+          phaseStarted = now;
+        }
       }
+
+      printFrame = requestAnimationFrame(tick);
     };
+
     printFrame = requestAnimationFrame(tick);
   };
 

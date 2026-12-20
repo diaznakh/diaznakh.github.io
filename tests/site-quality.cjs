@@ -163,10 +163,13 @@ assert.match(receiptJs, /IntersectionObserver/, "receipt printer should start wh
 assert.match(receiptJs, /QUOTES/, "receipt printer must rotate quotes");
 assert.match(receiptJs, /Albert Einstein/, "quote set must include well-known attributions");
 assert.match(receiptJs, /requestAnimationFrame\(tick\)/, "print motion must use continuous rAF frames");
+assert.match(receiptJs, /PRINT_STEPS/, "print motion must advance in thermal-style steps");
+assert.match(receiptJs, /STEP_PAUSE_MS/, "print motion must pause briefly between steps");
 assert.ok(!/TEAR_MS|tearOff|receipt:tear|data-receipt-reprint/i.test(receiptJs), "receipt must not tear or reprint");
 assert.ok(!homepage.includes("Print again"), "Print again button must be removed");
 assert.ok(!/reactbits|React Bits Pro/i.test(receiptJs), "receipt printer must be an original implementation");
-assert.match(read(path.join(root, "receipt-printer.css")), /--rp-paper-w:\s*225px/, "receipt paper should be ~25% larger than the prior 180px cut");
+assert.match(read(path.join(root, "receipt-printer.css")), /--rp-paper-w:\s*225px/, "receipt paper width stays at 225px");
+assert.match(read(path.join(root, "receipt-printer.css")), /\.receipt-paper__inner\s*\{[^}]*padding:\s*28px/, "taller receipt should use extra vertical padding");
 assert.ok(!homepage.includes("Drag the receipt up to tear it off"), "hint text above the printer must be removed");
 assert.ok(!/receipt-panel[\s\S]{0,200}border:\s*1px/.test(read(path.join(root, "receipt-printer.css"))), "receipt panel must not use a boxed outline");
 assert.ok(!/\.receipt-reprint/.test(read(path.join(root, "receipt-printer.css"))), "reprint styles must be removed");
