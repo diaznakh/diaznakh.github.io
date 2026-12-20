@@ -1,5 +1,5 @@
-/* Original thermal receipt printer — portfolio end section.
-   Inspired by tear-off receipt printer UX; implemented from scratch for this site. */
+/* Original thermal receipt printer — portfolio contact panel.
+   Bottom printer, paper feeds upward; short header + rotating quote. */
 (() => {
   const stage = document.querySelector("[data-receipt-printer]");
   if (!stage) return;
@@ -9,15 +9,41 @@
   const paper = stage.querySelector(".receipt-paper");
   const reprint = stage.querySelector("[data-receipt-reprint]");
   const live = stage.querySelector("[data-receipt-live]");
+  const quoteEl = stage.querySelector("[data-receipt-quote]");
+  const authorEl = stage.querySelector("[data-receipt-quote-author]");
   if (!printer || !feed || !paper || !reprint) return;
 
+  // Short, well-known quotes with standard attributions (science, engineering, life).
+  const QUOTES = [
+    { text: "Imagination is more important than knowledge.", author: "Albert Einstein" },
+    { text: "The best way to predict the future is to invent it.", author: "Alan Kay" },
+    { text: "Talk is cheap. Show me the code.", author: "Linus Torvalds" },
+    { text: "Premature optimization is the root of all evil.", author: "Donald Knuth" },
+    { text: "Any sufficiently advanced technology is indistinguishable from magic.", author: "Arthur C. Clarke" },
+    { text: "Stay hungry. Stay foolish.", author: "Stewart Brand" },
+    { text: "Simplicity is prerequisite for reliability.", author: "Edsger W. Dijkstra" },
+    { text: "Controlling complexity is the essence of computer programming.", author: "Brian Kernighan" },
+    { text: "Life is like riding a bicycle. To keep your balance, you must keep moving.", author: "Albert Einstein" },
+    { text: "The only true wisdom is in knowing you know nothing.", author: "Socrates" },
+    { text: "I have not failed. I've just found 10,000 ways that won't work.", author: "Thomas A. Edison" },
+    { text: "Programs must be written for people to read.", author: "Harold Abelson" },
+    { text: "The most important property of a program is whether it accomplishes the intention of its user.", author: "C.A.R. Hoare" },
+    { text: "First, solve the problem. Then, write the code.", author: "John Johnson" },
+    { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein" },
+    { text: "What we know is a drop, what we don't know is an ocean.", author: "Isaac Newton" },
+    { text: "The journey of a thousand miles begins with one step.", author: "Lao Tzu" },
+    { text: "We can only see a short distance ahead, but we can see plenty there that needs to be done.", author: "Alan Turing" },
+    { text: "Perfection is achieved not when there is nothing more to add, but when there is nothing left to take away.", author: "Antoine de Saint-Exupéry" },
+    { text: "The important thing is not to stop questioning.", author: "Albert Einstein" }
+  ];
+
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const PRINT_MS = 2600;
-  const INTRO_MS = 760;
-  const TEAR_DRAG = 72;
+  const PRINT_MS = 1600;
+  const INTRO_MS = 640;
+  const TEAR_DRAG = 56;
   const TEAR_FLICK = 900;
-  const MAX_LIFT = 30;
-  const MAX_TWIST = 11;
+  const MAX_LIFT = 24;
+  const MAX_TWIST = 10;
 
   let state = "idle";
   let printTimer = 0;
@@ -25,7 +51,16 @@
   let tearTimer = 0;
   let drag = null;
   let tornOnce = false;
-  let paperHeight = 720;
+  let paperHeight = 360;
+
+  const pickQuote = () => QUOTES[Math.floor(Math.random() * QUOTES.length)];
+
+  const applyQuote = () => {
+    if (!quoteEl || !authorEl) return;
+    const quote = pickQuote();
+    quoteEl.textContent = `“${quote.text}”`;
+    authorEl.textContent = quote.author;
+  };
 
   const setFeed = (value) => {
     stage.style.setProperty("--rp-feed", String(value));
@@ -38,7 +73,7 @@
   };
 
   const measurePaper = () => {
-    paperHeight = Math.max(320, Math.ceil(paper.scrollHeight) || 720);
+    paperHeight = Math.max(180, Math.ceil(paper.scrollHeight) || 360);
     stage.style.setProperty("--rp-paper-h", `${paperHeight}px`);
   };
 
@@ -77,13 +112,14 @@
     setFeed(1);
     setState("printed");
     paper.setAttribute("aria-hidden", "false");
-    announce("Receipt ready. Drag upward to tear it off.");
+    announce("Receipt ready. Drag the paper up to tear it off.");
   };
 
   const startPrint = () => {
     clearTimers();
     drag = null;
     resetVisual();
+    applyQuote();
     measurePaper();
     paper.setAttribute("aria-hidden", "false");
 
@@ -96,7 +132,7 @@
     setState("ready");
     introTimer = window.setTimeout(() => {
       setState("printing");
-      announce("Printing résumé receipt.");
+      announce("Printing receipt.");
       feed.style.transitionDuration = `${PRINT_MS}ms`;
       void feed.offsetWidth;
       setFeed(1);
@@ -104,7 +140,7 @@
         feed.style.transitionDuration = "";
         markPrinted();
       }, PRINT_MS + 30);
-    }, tornOnce ? 180 : INTRO_MS);
+    }, tornOnce ? 160 : INTRO_MS);
   };
 
   const finishTear = () => {
@@ -134,7 +170,7 @@
     }
 
     const tilt = Math.max(-16, Math.min(16, vx * 0.04 + (Math.random() * 12 - 6)));
-    const lift = Math.min(-140, -200 + Math.max(vy, -1600) * 0.07);
+    const lift = Math.min(-160, -220 + Math.max(vy, -1600) * 0.08);
     paper.style.transform = `translate3d(${tilt * 2.2}px, ${lift}%, 0) rotate(${tilt}deg)`;
     paper.style.opacity = "0";
     tearTimer = window.setTimeout(finishTear, 540);
@@ -221,6 +257,7 @@
     if (state === "printed" || state === "printing") measurePaper();
   });
 
+  applyQuote();
   measurePaper();
 
   if ("IntersectionObserver" in window) {

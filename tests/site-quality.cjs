@@ -140,11 +140,18 @@ assert.match(homepage, /stroke-text\.css/, "homepage must load the StrokeText st
 assert.match(homepage, /receipt-printer\.css/, "homepage must load receipt printer styles");
 assert.match(homepage, /receipt-printer\.js/, "homepage must load receipt printer script");
 assert.match(homepage, /id="receipt"/, "homepage must include the receipt section");
-assert.ok(homepage.indexOf('id="receipt"') > homepage.indexOf('id="contact"'), "receipt section must follow contact");
+assert.ok(homepage.indexOf('id="receipt"') > homepage.indexOf('id="contact"'), "receipt block must sit inside/after contact");
+assert.match(homepage, /contact--with-receipt/, "contact should host the receipt layout");
+assert.match(homepage, /class="receipt-panel"/, "receipt must be a distinct panel beside contact");
+assert.ok(!homepage.includes("A printed snapshot of the work."), "standalone receipt heading must be removed");
 assert.match(homepage, /THANK YOU FOR VISITING/, "receipt must close with the thank-you line");
 const receiptHtml = homepage.slice(homepage.indexOf('id="receipt"'));
-assert.ok(receiptHtml.includes("diaznakh@gmail.com"), "receipt contact must keep the public email");
+assert.match(receiptHtml, /Zaid Khan/, "receipt header must keep the name");
+assert.match(receiptHtml, /National Institute of Technology Srinagar/, "receipt header must keep the college");
+assert.match(receiptHtml, /data-receipt-quote/, "receipt must reserve a quote slot");
 assert.ok(!receiptHtml.includes("2023BCHE008"), "receipt must omit enrolment number");
+assert.ok(!receiptHtml.includes("AI-Powered Customer Support Agent"), "receipt must not list full projects");
+assert.ok(!receiptHtml.includes("Operations Lead"), "receipt must not list full leadership");
 assert.ok(!homepage.includes("#A78BFA") && !homepage.includes("#a78bfa"), "homepage must not use React Bits default purple");
 const strokeJs = read(path.join(root, "stroke-text.js"));
 assert.match(strokeJs, /prefers-reduced-motion/, "StrokeText must respect reduced motion");
@@ -153,7 +160,10 @@ assert.ok(!strokeJs.includes("#A78BFA") && !strokeJs.includes("#a78bfa"), "Strok
 const receiptJs = read(path.join(root, "receipt-printer.js"));
 assert.match(receiptJs, /prefers-reduced-motion/, "receipt printer must respect reduced motion");
 assert.match(receiptJs, /IntersectionObserver/, "receipt printer should start when scrolled into view");
+assert.match(receiptJs, /QUOTES/, "receipt printer must rotate quotes");
+assert.match(receiptJs, /Albert Einstein/, "quote set must include well-known attributions");
 assert.ok(!/reactbits|React Bits Pro/i.test(receiptJs), "receipt printer must be an original implementation");
+assert.match(read(path.join(root, "receipt-printer.css")), /--rp-paper-w:\s*140px/, "receipt paper should be half-width");
 
 const reflectiveJs = read(path.join(root, "reflective-card.js"));
 assert.match(reflectiveJs, /rootMargin:\s*"280px 0px"/, "reflective card should lazy-boot near the viewport");
