@@ -528,7 +528,7 @@
   };
   if (!parallel) finishAll();
 
-  const vao = gl.createVertexArray();
+  let vao = gl.createVertexArray();
   const probe = document.createElement("canvas");
   probe.width = 1;
   probe.height = 1;
@@ -966,6 +966,25 @@
     wake();
   };
 
+  const rebuildAfterRestore = () => {
+    broken = false;
+    for (const name of NAMES) delete programs[name];
+    for (const name of NAMES) delete jobs[name];
+    for (const name of NAMES) {
+      const job = startProgram(gl, PROGRAMS[name].source);
+      if (!job) broken = true;
+      else jobs[name] = job;
+    }
+    if (!finishAll()) return false;
+    vao = gl.createVertexArray();
+    state.atlas = null;
+    state.atlasKey = "";
+    state.targets = null;
+    state.paletteKey = "";
+    state.fresh = true;
+    return !broken;
+  };
+
   const onLost = (event) => {
     event.preventDefault();
     lost = true;
@@ -975,10 +994,16 @@
   };
 
   const onRestored = () => {
-    // Resources are invalid after restore; hide the carcass so .hero ink shows.
-    // Specular Button pooling should prevent loss in normal browsing.
-    lost = true;
-    canvas.style.visibility = "hidden";
+    if (!rebuildAfterRestore()) {
+      lost = true;
+      canvas.style.visibility = "hidden";
+      return;
+    }
+    lost = false;
+    canvas.style.visibility = "";
+    last = 0;
+    resize();
+    wake();
   };
 
   const resizeObserver = new ResizeObserver(resize);

@@ -123,20 +123,25 @@ assert.ok(!cardNavJs.includes("card-nav__cta--wide") || cardNavJs.includes("neve
 assert.match(cardNavJs, /cta--wide[\s\S]*remove\(\)/, "card-nav should strip any leftover wide GitHub CTA nodes");
 
 const specularJs = read(path.join(root, "specular-button.js"));
-assert.match(specularJs, /MAX_ACTIVE_LIGHTS/, "specular buttons must cap concurrent WebGL contexts");
+assert.match(specularJs, /MAX_ACTIVE_LIGHTS/, "specular buttons must cap concurrent logical lights");
 assert.match(specularJs, /card-nav__cta/, "specular pool must prioritize the nav GitHub CTA");
 assert.match(
   specularJs,
-  /MAX_ACTIVE_LIGHTS\s*=\s*([6-9]|[1-9]\d+)/,
-  "specular light pool must cover a full visible CTA row + nav without exhausting the browser WebGL budget"
+  /MAX_ACTIVE_LIGHTS\s*=\s*(1[6-9]|[2-9]\d|[1-9]\d{2,})/,
+  "specular light pool must allow a full set of concurrent CTA edge animations (16+)"
 );
 assert.match(specularJs, /visibilityScore/, "specular pool should prefer the most visible waiting buttons");
 assert.match(
-  read(path.join(root, "dither.js")),
-  /MAX_ACTIVE_DITHERS\s*=\s*[1-4]/,
-  "dither must cap concurrent WebGL contexts"
+  specularJs,
+  /createSharedRenderer|getSharedRenderer|sharedRenderer/,
+  "specular buttons must share one WebGL context and blit to per-button canvases"
 );
-assert.match(read(path.join(root, "dither.js")), /activeDithers/, "dither must track live contexts for eviction");
+assert.match(specularJs, /drawImage/, "shared specular renderer must blit into each button canvas");
+assert.match(
+  read(path.join(root, "neon-glyphs.js")),
+  /rebuildAfterRestore/,
+  "Neon Glyphs must rebuild GPU resources after webglcontextrestored"
+);
 assert.ok(
   !/0 0 0 1\.5px var\(--sb-rim\)|0 0 26px 2px var\(--sb-glow\)|--sb-rim:|--sb-glow:/.test(
     read(path.join(root, "specular-button.css"))

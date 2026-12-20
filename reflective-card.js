@@ -300,14 +300,13 @@ void main() {
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Delay WebGL until the card is near the viewport so Specular Button pooling
-  // does not evict this context during the hero/top of the homepage.
+  // Delay WebGL until the card is near the viewport (keeps first paint light).
   let booted = false;
   const boot = () => {
   if (booted) return;
   booted = true;
 
-  const renderer = createRenderer(canvas);
+  let renderer = createRenderer(canvas);
   if (!renderer) {
     canvas.remove();
     return;
@@ -468,9 +467,16 @@ void main() {
   });
 
   canvas.addEventListener("webglcontextrestored", () => {
-    // Full rebuild is not wired; keep the CSS plate rather than a blank canvas.
-    lost = true;
-    canvas.style.visibility = "hidden";
+    renderer = createRenderer(canvas);
+    if (!renderer) {
+      lost = true;
+      canvas.style.visibility = "hidden";
+      return;
+    }
+    lost = false;
+    canvas.style.visibility = "";
+    resizePending = true;
+    wake();
   });
 
   const resizeObserver = new ResizeObserver(() => {

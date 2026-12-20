@@ -204,11 +204,10 @@ void main() {
     disabled: el.matches(":disabled, [aria-disabled='true']")
   });
 
-  // Cap concurrent Specular WebGL contexts so Neon Glyphs / Reflective Card / Pixel Snow /
-  // Dither keep room under the browser WebGL context budget (~16). Six covers a full
-  // projects or recruiter row plus the pinned nav CTA; IntersectionObserver releases
-  // off-screen lights so the traveling edge animation still follows the visible buttons.
-  const MAX_ACTIVE_LIGHTS = 6;
+  // Logical concurrent Specular lights (React Bits edge animation). All buttons share
+  // ONE WebGL2 context and blit into per-button 2D canvases, so raising this to 16 does
+  // not burn the browser WebGL budget that Neon Glyphs / Dither / Reflective Card need.
+  const MAX_ACTIVE_LIGHTS = 16;
   const activeLights = new Set();
   const waitingLights = new Set();
 
@@ -250,51 +249,27 @@ void main() {
 
   const isPinnedCta = (el) => el.classList.contains("card-nav__cta");
 
-  function attachSpecularLight(el) {
-    if (el.__specularLight) return el.__specularLight;
-    if (activeLights.size >= MAX_ACTIVE_LIGHTS && !isPinnedCta(el)) {
-      waitingLights.add(el);
-      return null;
-    }
+  // Shared WebGL renderer — one context for every Specular button on the page.
+  let sharedRenderer = null;
 
-    // Prefer pinned nav CTAs: free a non-pinned light if the pool is full.
-    if (activeLights.size >= MAX_ACTIVE_LIGHTS && isPinnedCta(el)) {
-      for (const other of activeLights) {
-        if (!isPinnedCta(other)) {
-          other.__specularLight?.release(true);
-          break;
-        }
-      }
-      if (activeLights.size >= MAX_ACTIVE_LIGHTS) return null;
-    }
-
-    const canvas = document.createElement("canvas");
-    canvas.className = "specular-button__light";
-    canvas.setAttribute("aria-hidden", "true");
-    el.prepend(canvas);
-
-    const gl = canvas.getContext("webgl2", {
+  const createSharedRenderer = () => {
+    const glCanvas = document.createElement("canvas");
+    const gl = glCanvas.getContext("webgl2", {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
-      stencil: false
+      stencil: false,
+      preserveDrawingBuffer: true
     });
-    if (!gl) {
-      canvas.remove();
-      return null;
-    }
+    if (!gl) return null;
 
-    const program = link(gl);
-    if (!program) {
-      canvas.remove();
-      return null;
-    }
-
-    const uniforms = {};
+    let program = link(gl);
+    if (!program) return null;
+    let uniforms = {};
     for (const name of UNIFORMS) uniforms[name] = gl.getUniformLocation(program, name);
-    const buffer = gl.createBuffer();
-    const vao = gl.createVertexArray();
+    let buffer = gl.createBuffer();
+    let vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -303,15 +278,7 @@ void main() {
     gl.bindVertexArray(null);
 
     const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const colors = new Map();
-    const view = { width: 1, height: 1, ratio: 1 };
-    const pointer = { x: 0, y: 0, known: false, mouse: false };
-    const state = { spot: 0, level: 0, press: 0, ready: false };
-    let settings = readSettings(el);
-    let raf = 0;
-    let last = 0;
-    let alive = true;
 
     const toRgb = (value) => {
       if (colors.has(value)) return colors.get(value);
@@ -327,6 +294,121 @@ void main() {
       colors.set(value, rgb);
       return rgb;
     };
+
+    const rebuild = () => {
+      program = link(gl);
+      if (!program) return false;
+      uniforms = {};
+      for (const name of UNIFORMS) uniforms[name] = gl.getUniformLocation(program, name);
+      buffer = gl.createBuffer();
+      vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindVertexArray(null);
+      colors.clear();
+      return true;
+    };
+
+    const blit = (outCanvas, outCtx, view, spot, level, press, s) => {
+      if (gl.isContextLost() || !program) return;
+      const { width, height, ratio } = view;
+      const pixelW = Math.max(1, Math.round((width + PAD * 2) * ratio));
+      const pixelH = Math.max(1, Math.round((height + PAD * 2) * ratio));
+      if (glCanvas.width !== pixelW || glCanvas.height !== pixelH) {
+        glCanvas.width = pixelW;
+        glCanvas.height = pixelH;
+      }
+      if (outCanvas.width !== pixelW || outCanvas.height !== pixelH) {
+        outCanvas.width = pixelW;
+        outCanvas.height = pixelH;
+      }
+      const scaleX = pixelW / (width + PAD * 2);
+      const scaleY = pixelH / (height + PAD * 2);
+      gl.viewport(0, 0, pixelW, pixelH);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(program);
+      gl.uniform2f(uniforms.uCenter, (PAD + width / 2) * scaleX, (PAD + height / 2) * scaleY);
+      gl.uniform2f(uniforms.uHalf, (width / 2) * scaleX, (height / 2) * scaleY);
+      gl.uniform1f(uniforms.uRadius, Math.min(s.radius, width / 2, height / 2) * scaleX);
+      gl.uniform1f(uniforms.uPx, ratio);
+      const r = Math.min(s.radius, width / 2, height / 2);
+      const [rimX, rimY] = rimPoint(spot, width / 2, height / 2, r);
+      const pull = 1 - Math.min(0.35 * (height / 2), Math.hypot(rimX, rimY)) / Math.max(Math.hypot(rimX, rimY), 0.0001);
+      gl.uniform1f(uniforms.uSpot, spot);
+      gl.uniform2f(uniforms.uEntry, rimX * pull * scaleX, rimY * pull * scaleY);
+      gl.uniform3fv(uniforms.uLineColor, toRgb(s.lineColor));
+      gl.uniform3fv(uniforms.uBaseColor, toRgb(s.baseColor));
+      gl.uniform1f(uniforms.uIntensity, s.intensity * (level + press * 0.8));
+      gl.uniform2f(uniforms.uWindow, s.shineSize / 360 + press * 0.06, s.shineFade / 360 + 0.0001);
+      gl.uniform1f(uniforms.uThickness, s.thickness);
+      gl.uniform1f(uniforms.uGlow, s.glow);
+      gl.bindVertexArray(vao);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindVertexArray(null);
+      outCtx.clearRect(0, 0, pixelW, pixelH);
+      outCtx.drawImage(glCanvas, 0, 0);
+    };
+
+    glCanvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+    });
+    glCanvas.addEventListener("webglcontextrestored", () => {
+      if (rebuild()) {
+        for (const el of activeLights) el.__specularLight?.wake();
+      }
+    });
+
+    return { blit, rebuild, gl };
+  };
+
+  const getSharedRenderer = () => {
+    if (sharedRenderer && !sharedRenderer.gl.isContextLost()) return sharedRenderer;
+    sharedRenderer = createSharedRenderer();
+    return sharedRenderer;
+  };
+
+  function attachSpecularLight(el) {
+    if (el.__specularLight) return el.__specularLight;
+    if (activeLights.size >= MAX_ACTIVE_LIGHTS && !isPinnedCta(el)) {
+      waitingLights.add(el);
+      return null;
+    }
+
+    if (activeLights.size >= MAX_ACTIVE_LIGHTS && isPinnedCta(el)) {
+      for (const other of activeLights) {
+        if (!isPinnedCta(other)) {
+          other.__specularLight?.release(true);
+          break;
+        }
+      }
+      if (activeLights.size >= MAX_ACTIVE_LIGHTS) return null;
+    }
+
+    const shared = getSharedRenderer();
+    if (!shared) return null;
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "specular-button__light";
+    canvas.setAttribute("aria-hidden", "true");
+    el.prepend(canvas);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      canvas.remove();
+      return null;
+    }
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const view = { width: 1, height: 1, ratio: 1 };
+    const pointer = { x: 0, y: 0, known: false, mouse: false };
+    const state = { spot: 0, level: 0, press: 0, ready: false };
+    let settings = readSettings(el);
+    let raf = 0;
+    let last = 0;
+    let alive = true;
 
     const cornerRadius = (s) => Math.min(s.radius, view.width / 2, view.height / 2);
 
@@ -356,32 +438,10 @@ void main() {
     };
 
     const draw = (s) => {
-      if (!alive || gl.isContextLost()) return;
-      const { width, height } = view;
-      const scaleX = canvas.width / (width + PAD * 2);
-      const scaleY = canvas.height / (height + PAD * 2);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(program);
-      gl.uniform2f(uniforms.uCenter, (PAD + width / 2) * scaleX, (PAD + height / 2) * scaleY);
-      gl.uniform2f(uniforms.uHalf, (width / 2) * scaleX, (height / 2) * scaleY);
-      gl.uniform1f(uniforms.uRadius, Math.min(s.radius, width / 2, height / 2) * scaleX);
-      gl.uniform1f(uniforms.uPx, view.ratio);
-      const r = Math.min(s.radius, width / 2, height / 2);
-      const [rimX, rimY] = rimPoint(state.spot, width / 2, height / 2, r);
-      const pull = 1 - Math.min(0.35 * (height / 2), Math.hypot(rimX, rimY)) / Math.max(Math.hypot(rimX, rimY), 0.0001);
-      gl.uniform1f(uniforms.uSpot, state.spot);
-      gl.uniform2f(uniforms.uEntry, rimX * pull * scaleX, rimY * pull * scaleY);
-      gl.uniform3fv(uniforms.uLineColor, toRgb(s.lineColor));
-      gl.uniform3fv(uniforms.uBaseColor, toRgb(s.baseColor));
-      gl.uniform1f(uniforms.uIntensity, s.intensity * (state.level + state.press * 0.8));
-      gl.uniform2f(uniforms.uWindow, s.shineSize / 360 + state.press * 0.06, s.shineFade / 360 + 0.0001);
-      gl.uniform1f(uniforms.uThickness, s.thickness);
-      gl.uniform1f(uniforms.uGlow, s.glow);
-      gl.bindVertexArray(vao);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.bindVertexArray(null);
+      if (!alive) return;
+      const renderer = getSharedRenderer();
+      if (!renderer) return;
+      renderer.blit(canvas, ctx, view, state.spot, state.level, state.press, s);
     };
 
     const frame = (now) => {
@@ -425,8 +485,6 @@ void main() {
       view.width = Math.max(1, box ? box.inlineSize : el.offsetWidth);
       view.height = Math.max(1, box ? box.blockSize : el.offsetHeight);
       view.ratio = Math.min(window.devicePixelRatio || 1, 3);
-      canvas.width = Math.max(1, Math.round((view.width + PAD * 2) * view.ratio));
-      canvas.height = Math.max(1, Math.round((view.height + PAD * 2) * view.ratio));
       if (state.ready) draw(settings);
       wake();
     };
@@ -496,12 +554,6 @@ void main() {
       window.removeEventListener("pointercancel", onPointerEnd);
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
       el.removeEventListener("pointerdown", onPointerDown);
-      canvas.removeEventListener("webglcontextlost", onLost);
-      try {
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
-      } catch (_) {
-        /* ignore */
-      }
       canvas.remove();
       activeLights.delete(el);
       delete el.__specularLight;
@@ -509,12 +561,6 @@ void main() {
       flushWaiters();
     };
 
-    const onLost = (event) => {
-      event.preventDefault();
-      release(true);
-    };
-
-    canvas.addEventListener("webglcontextlost", onLost);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerEnd, { passive: true });
     window.addEventListener("pointercancel", onPointerEnd, { passive: true });
@@ -539,7 +585,6 @@ void main() {
       el.__specularWantLight = wanted;
       if (wanted) {
         if (!el.__specularLight) {
-          // If the pool is full, free the least-visible non-pinned light for this one.
           if (activeLights.size >= MAX_ACTIVE_LIGHTS && !isPinnedCta(el)) {
             let weakest = null;
             let weakestScore = Infinity;
@@ -573,7 +618,6 @@ void main() {
     );
     intersection.observe(el);
 
-    // Pinned nav CTAs are usually already on-screen; acquire promptly.
     if (isPinnedCta(el)) {
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight) setWanted(true);
