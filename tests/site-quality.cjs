@@ -136,8 +136,18 @@ assert.match(
 );
 assert.match(
   specularCss,
-  /\.project-folder-meta \.specular-button\.project-open[\s\S]*?padding:\s*10px 18px 10px 0/,
-  "folder project CTAs must flush label text with paragraphs"
+  /\.project-folder-meta \.specular-button\.project-open[\s\S]*?padding:\s*10px 18px(?!\s*10px\s*0)/,
+  "folder project CTAs must keep equal left/right padding so labels stay inside the button"
+);
+assert.match(
+  specularCss,
+  /\.project-folder-meta \.specular-button\.project-open[\s\S]*?--sb-glow/,
+  "Explore case study buttons must keep an acid edge glow"
+);
+assert.match(
+  specularCss,
+  /\.recruiter-actions a\.specular-button[\s\S]*?padding:\s*10px 18px/,
+  "recruiter snapshot buttons must keep equal left/right padding"
 );
 
 const folderCss = read(path.join(root, "folder.css"));
