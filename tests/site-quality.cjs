@@ -106,17 +106,14 @@ for (const project of ["6502-emulator", "ai-support-agent", "maze-solver", "redi
   assert.match(source, /mailto:diaznakh@gmail.com\?subject=Software%20engineering%20opportunity/, `${project} should include a prefilled contact mailto`);
 }
 
-const introJs = read(path.join(root, "wordmark-intro.js"));
-const introCss = read(path.join(root, "wordmark-intro.css"));
-assert.match(introJs, /prefers-reduced-motion:\s*reduce/, "wordmark intro must respect reduced motion");
-assert.match(introCss, /pointer-events:\s*none/, "wordmark intro overlay must not capture pointer events");
-assert.match(introCss, /prefers-reduced-motion:\s*reduce/, "wordmark intro CSS must respect reduced motion");
-assert.equal([...introJs.matchAll(/\[\s*48,\s*28,\s*true\s*\]/g)].length, 1, "wordmark intro must include the accent logo dot");
+assert.ok(!fs.existsSync(path.join(root, "wordmark-intro.js")), "wordmark-intro.js must be removed");
+assert.ok(!fs.existsSync(path.join(root, "wordmark-intro.css")), "wordmark-intro.css must be removed");
 for (const file of htmlFiles) {
   const source = read(file);
+  assert.ok(!source.includes("wordmark-intro"), `${file} must not load the across-page ZK intro`);
   if (!source.includes("card-nav.js")) continue;
-  assert.match(source, /wordmark-intro\.css/, `${file} is missing the wordmark intro stylesheet`);
-  assert.match(source, /wordmark-intro\.js/, `${file} is missing the wordmark intro script`);
+  assert.match(source, /card-nav__logo\s+wordmark/, `${file} must keep the Card Nav ZK wordmark logo`);
+  assert.match(source, /class="wordmark-mark"/, `${file} must keep the dotted ZK wordmark SVG`);
 }
 
 const budgets = {
