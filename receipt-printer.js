@@ -292,6 +292,12 @@
     paper.style.transformOrigin = "";
     paper.style.zIndex = "";
     paper.style.pointerEvents = "";
+    paper.style.opacity = "";
+    paper.style.filter = "";
+    paper.style.background = "";
+    paper.style.color = "";
+    paper.style.boxShadow = "";
+    paper.style.clipPath = "";
   };
 
   const startFall = (vx = 0, vy = 0) => {
@@ -303,6 +309,13 @@
     // Feed perspective makes position:fixed local — reparent to body.
     // Measure the untransformed layout box first, then re-apply the drag pose
     // so release does not jump from AABB vs transform mismatch.
+    // Capture painted colors before leaving .receipt-stage (CSS vars live there).
+    const painted = getComputedStyle(paper);
+    const paperBg = painted.backgroundColor;
+    const paperInk = painted.color;
+    const paperShadow = painted.boxShadow;
+    const paperClip = painted.clipPath;
+
     setPose(0, 0, 0);
     stage.style.setProperty("--rp-curl", "0");
     paper.style.transform = "none";
@@ -315,15 +328,21 @@
     paper.style.margin = "0";
     paper.style.transformOrigin = "50% 100%";
     paper.style.transform = `translate3d(${release.x}px, ${release.y}px, 0) rotate(${release.rot}deg)`;
-    paper.style.zIndex = "40";
+    paper.style.zIndex = "9999";
     paper.style.pointerEvents = "none";
+    // Stay fully opaque and white while falling — no fade, no lost stage vars.
+    paper.style.opacity = "1";
+    paper.style.filter = "none";
+    paper.style.background = paperBg || "#fcfbf8";
+    paper.style.color = paperInk || "#25252a";
+    paper.style.boxShadow = paperShadow || "none";
+    if (paperClip && paperClip !== "none") paper.style.clipPath = paperClip;
     setState("falling");
     feed.style.height = "0px";
     feed.style.overflow = "hidden";
     announce("Receipt torn from the printer.");
 
     if (reduceMotion.matches) {
-      paper.style.opacity = "0";
       finishGone();
       return;
     }
@@ -335,7 +354,6 @@
     let velY = Math.max(90, Math.min(240, Math.abs(vy) * 0.22 + 100));
     let velR = rot * 0.55 + (Math.random() * 48 - 24);
     let last = performance.now();
-    const startY = y;
     const killY = window.innerHeight + layoutRect.height + 80;
 
     const tick = (now) => {
@@ -347,10 +365,8 @@
       y += velY * dt;
       rot += velR * dt;
       paper.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg)`;
-      const fade = Math.max(0, 1 - Math.max(0, y - startY - layoutRect.height * 0.1) / (killY * 0.9));
-      paper.style.opacity = String(fade);
 
-      if (y < killY && fade > 0.02) {
+      if (y < killY) {
         motionFrame = requestAnimationFrame(tick);
       } else {
         finishGone();
