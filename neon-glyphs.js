@@ -37,9 +37,9 @@
   scheduleBoot(() => {
   const MAX_COLORS = 8;
   const MAX_CLICKS = 4;
-  const MAX_STEPS = 40;
-  const MAX_RENDER_DIM = 1600;
-  const BLOOM_LEVELS = 3;
+  const MAX_STEPS = 56;
+  const MAX_RENDER_DIM = 2400;
+  const BLOOM_LEVELS = 6;
   const INTRO_SECONDS = 2.4;
   const CLICK_SECONDS = 1.6;
   const ATLAS_CELL = 64;
@@ -473,13 +473,13 @@
   }
 
   // Site palette: dark olive → olive → acid lime (no pink/blue).
-  // Density/opacity tuned so glyphs read at rest (sparse vs Flux Lines waves)
-  // while hero copy stays readable; mouse hover still brightens locally.
+  // Restore upstream ray/bloom resolution; larger cellSize so symbols read as
+  // characters rather than blurry particles. Opacity stays high for at-rest visibility.
   const settings = {
     colors: DEFAULT_COLORS.slice(),
     characters: DEFAULT_CHARACTERS,
     fontFamily: DEFAULT_FONT,
-    cellSize: 16,
+    cellSize: 32,
     depth: 12,
     tilt: 25,
     turn: 0,
@@ -487,14 +487,14 @@
     perspective: 60,
     sway: 0.5,
     speed: 0.15,
-    density: 0.22,
-    trails: 0.3,
-    glow: 0.9,
-    flicker: 0.45,
+    density: 0.1,
+    trails: 0.25,
+    glow: 0.75,
+    flicker: 0.5,
     scramble: 0.5,
-    brightness: 1.25,
-    fade: 0.7,
-    aberration: 0.12,
+    brightness: 1.15,
+    fade: 0.75,
+    aberration: 0.25,
     variation: 0,
     opacity: 0.85,
     intro: true,
@@ -502,8 +502,7 @@
     burstOnClick: true,
     lightMode: false,
     paused: false,
-    // Match Flux Lines half-res path; keeps glyphs visible at opacity 0.85 with less GPU cost.
-    dpr: 0.5
+    dpr: undefined
   };
 
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
