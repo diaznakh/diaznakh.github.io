@@ -165,8 +165,14 @@ a.specular-button.text-button:focus-visible {
   --sb-text-color: #0c0d0c;
   --sb-radius: 10px;
   background: #c9ff4a;
-  --sb-rim: color-mix(in srgb, var(--acid, #c9ff4a) 85%, #0c0d0c);
-  --sb-glow: color-mix(in srgb, var(--acid, #c9ff4a) 70%, transparent);
+  /* Darker acid rim + wide halo so the edge reads on --paper. */
+  --sb-rim: color-mix(in srgb, #0c0d0c 22%, #c9ff4a);
+  --sb-glow: color-mix(in srgb, #c9ff4a 85%, transparent);
+  box-shadow:
+    0 0 0 2px var(--sb-rim),
+    0 0 26px 2px var(--sb-glow),
+    0 0 10px 0 color-mix(in srgb, #c9ff4a 45%, transparent),
+    0 10px 24px -14px rgba(12, 13, 12, 0.35);
 }
 
 .project-folder-meta .specular-button:hover,
@@ -213,6 +219,8 @@ a.specular-button.text-button:focus-visible {
 .project-case-actions a.specular-button {
   border: 0;
   --sb-radius: 8px;
+  justify-content: center;
+  padding: 10px 18px;
 }
 
 .project-case-actions a.specular-button:first-child,
@@ -222,6 +230,14 @@ a.specular-button.text-button:focus-visible {
   --sb-tint: #c9ff4a;
   --sb-tint-opacity: 1;
   --sb-text-color: #0c0d0c;
+  background: #c9ff4a;
+  --sb-rim: color-mix(in srgb, #0c0d0c 22%, #c9ff4a);
+  --sb-glow: color-mix(in srgb, #c9ff4a 85%, transparent);
+  box-shadow:
+    0 0 0 2px var(--sb-rim),
+    0 0 26px 2px var(--sb-glow),
+    0 0 10px 0 color-mix(in srgb, #c9ff4a 45%, transparent),
+    0 10px 24px -14px rgba(12, 13, 12, 0.35);
 }
 
 /* Secondary CTAs sit on --paper pages: ink label + soft ink tint (never paper-on-paper). */
