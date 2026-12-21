@@ -1,5 +1,22 @@
 /* Sonner toasts — minimal dark toast host for copy confirmations. */
 (() => {
+
+  const loadCss = (file) => {
+    const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("sonner.js"));
+    if (!script?.src) return;
+    const href = new URL("sonner.css?v=1", script.src).href;
+    if (document.querySelector(`link[data-ui-css="sonner.css"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.uiCss = "sonner.css";
+    document.head.appendChild(link);
+  };
+  const idle = (fn) => {
+    if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 900 });
+    else window.setTimeout(fn, 1);
+  };
+  idle(() => loadCss("sonner.css"));
   const HOST_ID = "sonner-host";
   let host;
 
@@ -18,6 +35,7 @@
   };
 
   const toast = (message, ms = 2200) => {
+    loadCss("sonner.css");
     const root = ensureHost();
     const el = document.createElement("div");
     el.className = "sonner-toast";

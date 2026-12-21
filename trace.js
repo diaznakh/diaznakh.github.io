@@ -1,5 +1,18 @@
 /* Trace — collapsible latency/span waterfall. */
 (() => {
+
+  const loadCss = (file) => {
+    const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("trace.js"));
+    if (!script?.src) return;
+    const href = new URL("trace.css?v=1", script.src).href;
+    if (document.querySelector(`link[data-ui-css="trace.css"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.uiCss = "trace.css";
+    document.head.appendChild(link);
+  };
+  loadCss("trace.css");
   const parseSpans = (raw) => {
     try {
       const data = JSON.parse(raw);

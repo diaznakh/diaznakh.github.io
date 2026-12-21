@@ -1,5 +1,18 @@
 /* File Tree — expandable folder explorer from JSON tree data. */
 (() => {
+
+  const loadCss = (file) => {
+    const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("file-tree.js"));
+    if (!script?.src) return;
+    const href = new URL("file-tree.css?v=1", script.src).href;
+    if (document.querySelector(`link[data-ui-css="file-tree.css"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.uiCss = "file-tree.css";
+    document.head.appendChild(link);
+  };
+  loadCss("file-tree.css");
   const parseTree = (raw) => {
     try {
       const data = JSON.parse(raw);

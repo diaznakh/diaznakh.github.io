@@ -1,5 +1,22 @@
 /* Command Menu — Cmd/Ctrl+K fuzzy jump palette across the site. */
 (() => {
+
+  const loadCss = (file) => {
+    const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("command-menu.js"));
+    if (!script?.src) return;
+    const href = new URL("command-menu.css?v=1", script.src).href;
+    if (document.querySelector(`link[data-ui-css="command-menu.css"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.uiCss = "command-menu.css";
+    document.head.appendChild(link);
+  };
+  const idle = (fn) => {
+    if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 900 });
+    else window.setTimeout(fn, 1);
+  };
+  idle(() => loadCss("command-menu.css"));
   const EMAIL = "diaznakh@gmail.com";
 
   const siteRoot = () => {
@@ -156,6 +173,7 @@
   };
 
   const openMenu = () => {
+    loadCss("command-menu.css");
     if (!rootEl) mount();
     open = true;
     rootEl.classList.add("is-open");
@@ -198,45 +216,47 @@
     input.addEventListener("input", applyFilter);
   };
 
-  document.addEventListener("keydown", (event) => {
-    const key = event.key;
-    if ((event.metaKey || event.ctrlKey) && !event.altKey && key.toLowerCase() === "k") {
-      event.preventDefault();
-      if (open) closeMenu();
+  idle(() => {
+    document.addEventListener("keydown", (event) => {
+      const key = event.key;
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (open) closeMenu();
+        else openMenu();
+        return;
+      }
+      if (!open) return;
+      if (key === "Escape") {
+        event.preventDefault();
+        closeMenu();
+        return;
+      }
+      if (key === "ArrowDown") {
+        event.preventDefault();
+        if (!filtered.length) return;
+        active = (active + 1) % filtered.length;
+        render();
+        return;
+      }
+      if (key === "ArrowUp") {
+        event.preventDefault();
+        if (!filtered.length) return;
+        active = (active - 1 + filtered.length) % filtered.length;
+        render();
+        return;
+      }
+      if (key === "Enter") {
+        event.preventDefault();
+        if (filtered[active]) run(filtered[active]);
+      }
+    });
+
+    document.addEventListener("zk:command-menu", (event) => {
+      if (event?.detail?.open === false) closeMenu();
       else openMenu();
-      return;
-    }
-    if (!open) return;
-    if (key === "Escape") {
-      event.preventDefault();
-      closeMenu();
-      return;
-    }
-    if (key === "ArrowDown") {
-      event.preventDefault();
-      if (!filtered.length) return;
-      active = (active + 1) % filtered.length;
-      render();
-      return;
-    }
-    if (key === "ArrowUp") {
-      event.preventDefault();
-      if (!filtered.length) return;
-      active = (active - 1 + filtered.length) % filtered.length;
-      render();
-      return;
-    }
-    if (key === "Enter") {
-      event.preventDefault();
-      if (filtered[active]) run(filtered[active]);
-    }
-  });
+    });
 
-  document.addEventListener("zk:command-menu", (event) => {
-    if (event?.detail?.open === false) closeMenu();
-    else openMenu();
+    // Expose copy helper for code-block / others via toast path already
+    window.ZKCommandMenu = { open: openMenu, close: closeMenu };
   });
-
-  // Expose copy helper for code-block / others via toast path already
-  window.ZKCommandMenu = { open: openMenu, close: closeMenu };
 })();

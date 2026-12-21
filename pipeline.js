@@ -1,5 +1,18 @@
 /* Pipeline — step pulse with active-stage detail readout. */
 (() => {
+
+  const loadCss = (file) => {
+    const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("pipeline.js"));
+    if (!script?.src) return;
+    const href = new URL("pipeline.css?v=1", script.src).href;
+    if (document.querySelector(`link[data-ui-css="pipeline.css"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.uiCss = "pipeline.css";
+    document.head.appendChild(link);
+  };
+  loadCss("pipeline.css");
   const reduce = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
   const parseStages = (raw) => {

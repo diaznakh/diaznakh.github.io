@@ -64,6 +64,12 @@
     }, Math.max(msToNextMinute, 250));
   };
 
-  document.querySelectorAll("footer, footer.article-footer").forEach(enhanceFooter);
-  document.querySelectorAll("[data-ist-clock]").forEach(mountClock);
+  const idle = (fn) => {
+    if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 900 });
+    else window.setTimeout(fn, 1);
+  };
+  idle(() => {
+    document.querySelectorAll("footer, footer.article-footer").forEach(enhanceFooter);
+    document.querySelectorAll("[data-ist-clock]").forEach(mountClock);
+  });
 })();

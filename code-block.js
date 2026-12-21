@@ -1,5 +1,18 @@
 /* Code Block — upgrade pre/code with header, lines, copy. */
 (() => {
+
+  const loadCss = (file) => {
+    const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("code-block.js"));
+    if (!script?.src) return;
+    const href = new URL("code-block.css?v=1", script.src).href;
+    if (document.querySelector(`link[data-ui-css="code-block.css"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.uiCss = "code-block.css";
+    document.head.appendChild(link);
+  };
+  loadCss("code-block.css");
   const SKIP = ".cpu-trace, [data-redis-request], [data-redis-response], .code-morph__body, .terminal-replay__body";
 
   const guessMeta = (pre) => {

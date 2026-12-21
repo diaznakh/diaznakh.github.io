@@ -592,6 +592,19 @@ assert.match(fileTreeJs, /aria-expanded/, "file tree folders must expose expande
 
 assert.match(read(path.join(root, "spec-grid.js")), /pointerType\s*(?:===|!==)\s*"mouse"/, "spec grid hover must require mouse");
 assert.match(read(path.join(root, "spec-grid.css")), /pointer:\s*fine/, "spec grid hover styles must require a fine pointer");
+assert.match(read(path.join(root, "spec-grid.css")), /gap:\s*1px/, "spec grid inner hairlines must use a 1px gap");
+assert.match(read(path.join(root, "spec-grid.css")), /background:\s*var\(--line\)/, "spec grid gap fill must use --line, not paper/white");
+assert.match(read(path.join(root, "spec-grid.css")), /\.spec-grid__cell\s*\{[^}]*background:\s*var\(--ink\)/, "spec grid cells must paint ink so gap hairlines stay uniform");
+assert.ok(!/#f1f0e9|#fff(?:fff)?\b/.test(read(path.join(root, "spec-grid.css"))), "spec grid must not use paper/white hairlines");
+assert.match(styles, /border-collapse:\s*collapse/, "site tables must collapse borders");
+assert.match(styles, /\.article-shell table[\s\S]*border:\s*1px solid var\(--line\)|\.project-shell th[\s\S]*border:\s*1px solid var\(--line\)/, "site tables must use uniform --line hairlines");
+assert.match(read(path.join(root, "line-sidebar.css")), /max-width:\s*calc\(\(100vw - min\(1180px,\s*92vw\)\)/, "line sidebar must stay inside the left content gutter");
+assert.match(read(path.join(root, "line-sidebar.css")), /max-width:\s*1479px[\s\S]*\.line-sidebar__label\s*\{[^}]*display:\s*none/, "line sidebar labels must hide until the gutter can hold them");
+assert.match(read(path.join(root, "timeline.css")), /grid-template-columns:\s*28px/, "timeline rail/dots need a dedicated gutter column");
+assert.match(commandMenuJs, /requestIdleCallback/, "command menu init should idle on the homepage budget");
+assert.match(read(path.join(root, "spec-grid.js")), /requestIdleCallback/, "spec grid init should idle on the homepage budget");
+assert.match(sonnerJs, /requestIdleCallback/, "sonner init should idle on the homepage budget");
+assert.match(siteFooterJs, /requestIdleCallback/, "footer underline/IST clock should idle on the homepage budget");
 
 for (const file of uiAssets.filter((name) => name.endsWith(".js"))) {
   assert.ok(!/getContext\(\s*['"]webgl/i.test(read(path.join(root, file))), `${file} must not create a WebGL context`);

@@ -1,5 +1,18 @@
 /* Terminal Replay — play/replay scripted CLI sessions with typing. */
 (() => {
+
+  const loadCss = (file) => {
+    const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("terminal-replay.js"));
+    if (!script?.src) return;
+    const href = new URL("terminal-replay.css?v=1", script.src).href;
+    if (document.querySelector(`link[data-ui-css="terminal-replay.css"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.uiCss = "terminal-replay.css";
+    document.head.appendChild(link);
+  };
+  loadCss("terminal-replay.css");
   const reduce = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
   const parseScript = (raw) => {

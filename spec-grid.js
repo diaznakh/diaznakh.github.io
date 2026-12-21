@@ -1,5 +1,21 @@
 /* Spec Grid — hover/focus highlights the matching system metric. */
 (() => {
+
+  const loadCss = (file) => {
+    const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("spec-grid.js"));
+    if (!script?.src) return;
+    const href = new URL("spec-grid.css?v=2", script.src).href;
+    if (document.querySelector(`link[data-ui-css="spec-grid.css"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.uiCss = "spec-grid.css";
+    document.head.appendChild(link);
+  };
+  const idle = (fn) => {
+    if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 900 });
+    else window.setTimeout(fn, 1);
+  };
   const canHover = () => window.matchMedia?.("(hover: hover) and (pointer: fine)").matches ?? false;
 
   const mount = (root) => {
@@ -28,5 +44,8 @@
     });
   };
 
-  document.querySelectorAll("[data-spec-grid]").forEach(mount);
+  loadCss("spec-grid.css");
+  idle(() => {
+    document.querySelectorAll("[data-spec-grid]").forEach(mount);
+  });
 })();
