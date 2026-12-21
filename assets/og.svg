@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="52%" r="58%">
+      <stop offset="0%" stop-color="#c9ff4a" stop-opacity=".20"/>
+      <stop offset="45%" stop-color="#4d6e1c" stop-opacity=".10"/>
+      <stop offset="100%" stop-color="#0c0d0c" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#f1f0e9" stroke-opacity=".07"/>
+    </pattern>
+    <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000" fill-opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#0c0d0c"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <g font-family="ui-monospace, JetBrains Mono, Menlo, Consolas, monospace" font-weight="700">
+    <text x="884" y="72" font-size="18" fill="#2a3d12" fill-opacity="0.16">&amp;</text>
+    <text x="1169" y="243" font-size="14" fill="#c9ff4a" fill-opacity="0.3">&lt;</text>
+    <text x="33" y="203" font-size="36" fill="#9fd636" fill-opacity="0.27">~</text>
+    <text x="709" y="144" font-size="28" fill="#2a3d12" fill-opacity="0.28">*</text>
+    <text x="561" y="84" font-size="48" fill="#9fd636" fill-opacity="0.35">@</text>
+    <text x="1150" y="340" font-size="18" fill="#c9ff4a" fill-opacity="0.5">/</text>
+    <text x="162" y="86" font-size="28" fill="#4d6e1c" fill-opacity="0.45">@</text>
+    <text x="370" y="586" font-size="18" fill="#4d6e1c" fill-opacity="0.19">&gt;</text>
+    <text x="1160" y="264" font-size="36" fill="#6f9a2a" fill-opacity="0.48">/</text>
+    <text x="85" y="363" font-size="28" fill="#9fd636" fill-opacity="0.24">$</text>
+    <text x="455" y="551" font-size="48" fill="#9fd636" fill-opacity="0.5">=</text>
+    <text x="206" y="88" font-size="80" fill="#2a3d12" fill-opacity="0.19">*</text>
+    <text x="150" y="434" font-size="64" fill="#9fd636" fill-opacity="0.38">+</text>
+    <text x="1153" y="51" font-size="36" fill="#2a3d12" fill-opacity="0.41">~</text>
+    <text x="559" y="552" font-size="14" fill="#4d6e1c" fill-opacity="0.34">~</text>
+    <text x="1059" y="243" font-size="36" fill="#4d6e1c" fill-opacity="0.28">&amp;</text>
+    <text x="683" y="540" font-size="14" fill="#2a3d12" fill-opacity="0.17">+</text>
+    <text x="510" y="99" font-size="36" fill="#4d6e1c" fill-opacity="0.5">@</text>
+    <text x="1015" y="110" font-size="18" fill="#c9ff4a" fill-opacity="0.45">%</text>
+    <text x="1145" y="209" font-size="80" fill="#6f9a2a" fill-opacity="0.35">*</text>
+    <text x="1124" y="245" font-size="28" fill="#6f9a2a" fill-opacity="0.29">|</text>
+    <text x="1079" y="502" font-size="80" fill="#2a3d12" fill-opacity="0.23">@</text>
+    <text x="63" y="607" font-size="48" fill="#4d6e1c" fill-opacity="0.37">%</text>
+    <text x="140" y="274" font-size="18" fill="#2a3d12" fill-opacity="0.51">#</text>
+    <text x="1072" y="283" font-size="18" fill="#6f9a2a" fill-opacity="0.41">!</text>
+    <text x="988" y="288" font-size="22" fill="#9fd636" fill-opacity="0.2">=</text>
+    <text x="144" y="452" font-size="18" fill="#6f9a2a" fill-opacity="0.46">$</text>
+    <text x="1147" y="140" font-size="80" fill="#2a3d12" fill-opacity="0.4">%</text>
+    <text x="841" y="100" font-size="28" fill="#4d6e1c" fill-opacity="0.28">^</text>
+    <text x="662" y="98" font-size="14" fill="#2a3d12" fill-opacity="0.37">$</text>
+    <text x="1060" y="122" font-size="14" fill="#4d6e1c" fill-opacity="0.15">+</text>
+    <text x="846" y="162" font-size="28" fill="#c9ff4a" fill-opacity="0.23">%</text>
+    <text x="878" y="575" font-size="18" fill="#6f9a2a" fill-opacity="0.52">$</text>
+    <text x="667" y="114" font-size="80" fill="#2a3d12" fill-opacity="0.32">?</text>
+    <text x="1121" y="258" font-size="18" fill="#c9ff4a" fill-opacity="0.23">&amp;</text>
+    <text x="1103" y="48" font-size="36" fill="#c9ff4a" fill-opacity="0.25">~</text>
+    <text x="561" y="158" font-size="22" fill="#2a3d12" fill-opacity="0.44">&amp;</text>
+    <text x="1055" y="540" font-size="36" fill="#6f9a2a" fill-opacity="0.51">=</text>
+    <text x="249" y="117" font-size="14" fill="#4d6e1c" fill-opacity="0.35">|</text>
+    <text x="900" y="170" font-size="22" fill="#2a3d12" fill-opacity="0.25">@</text>
+    <text x="336" y="282" font-size="64" fill="#4d6e1c" fill-opacity="0.5">@</text>
+    <text x="700" y="461" font-size="22" fill="#4d6e1c" fill-opacity="0.23">#</text>
+    <text x="99" y="521" font-size="64" fill="#4d6e1c" fill-opacity="0.21">&amp;</text>
+    <text x="692" y="325" font-size="64" fill="#6f9a2a" fill-opacity="0.27">=</text>
+    <text x="76" y="158" font-size="48" fill="#6f9a2a" fill-opacity="0.2">/</text>
+    <text x="1067" y="158" font-size="64" fill="#9fd636" fill-opacity="0.51">!</text>
+    <text x="110" y="486" font-size="36" fill="#2a3d12" fill-opacity="0.34">=</text>
+    <text x="903" y="111" font-size="48" fill="#6f9a2a" fill-opacity="0.39">=</text>
+    <text x="1058" y="356" font-size="36" fill="#9fd636" fill-opacity="0.26">&amp;</text>
+    <text x="70" y="87" font-size="22" fill="#4d6e1c" fill-opacity="0.54">=</text>
+    <text x="1161" y="295" font-size="14" fill="#2a3d12" fill-opacity="0.32">~</text>
+    <text x="926" y="556" font-size="48" fill="#9fd636" fill-opacity="0.48">~</text>
+    <text x="1087" y="536" font-size="36" fill="#4d6e1c" fill-opacity="0.24">&lt;</text>
+    <text x="151" y="464" font-size="28" fill="#9fd636" fill-opacity="0.26">*</text>
+    <text x="147" y="251" font-size="64" fill="#9fd636" fill-opacity="0.29">~</text>
+    <text x="996" y="46" font-size="64" fill="#6f9a2a" fill-opacity="0.25">#</text>
+    <text x="1122" y="599" font-size="64" fill="#c9ff4a" fill-opacity="0.51">/</text>
+    <text x="848" y="209" font-size="48" fill="#4d6e1c" fill-opacity="0.54">/</text>
+    <text x="1175" y="67" font-size="64" fill="#2a3d12" fill-opacity="0.4">#</text>
+    <text x="392" y="91" font-size="80" fill="#6f9a2a" fill-opacity="0.28">*</text>
+    <text x="689" y="385" font-size="80" fill="#9fd636" fill-opacity="0.24">=</text>
+    <text x="187" y="521" font-size="36" fill="#2a3d12" fill-opacity="0.44">|</text>
+    <text x="479" y="110" font-size="48" fill="#2a3d12" fill-opacity="0.44">$</text>
+    <text x="61" y="196" font-size="28" fill="#4d6e1c" fill-opacity="0.17">&lt;</text>
+    <text x="972" y="302" font-size="28" fill="#4d6e1c" fill-opacity="0.38">&amp;</text>
+    <text x="657" y="150" font-size="22" fill="#c9ff4a" fill-opacity="0.13">&amp;</text>
+    <text x="637" y="163" font-size="18" fill="#c9ff4a" fill-opacity="0.46">&lt;</text>
+    <text x="778" y="110" font-size="64" fill="#c9ff4a" fill-opacity="0.4">@</text>
+    <text x="1023" y="148" font-size="64" fill="#9fd636" fill-opacity="0.53">#</text>
+    <text x="972" y="486" font-size="80" fill="#c9ff4a" fill-opacity="0.24">&gt;</text>
+    <text x="708" y="69" font-size="64" fill="#9fd636" fill-opacity="0.49">~</text>
+    <text x="454" y="403" font-size="80" fill="#6f9a2a" fill-opacity="0.24">+</text>
+    <text x="1078" y="235" font-size="14" fill="#2a3d12" fill-opacity="0.22">&gt;</text>
+    <text x="1157" y="286" font-size="80" fill="#9fd636" fill-opacity="0.4">|</text>
+    <text x="55" y="135" font-size="80" fill="#6f9a2a" fill-opacity="0.22">^</text>
+    <text x="775" y="524" font-size="36" fill="#c9ff4a" fill-opacity="0.35">&lt;</text>
+    <text x="463" y="535" font-size="28" fill="#6f9a2a" fill-opacity="0.43">+</text>
+    <text x="48" y="586" font-size="36" fill="#4d6e1c" fill-opacity="0.24">+</text>
+    <text x="278" y="542" font-size="36" fill="#2a3d12" fill-opacity="0.5">$</text>
+    <text x="998" y="156" font-size="36" fill="#2a3d12" fill-opacity="0.29">$</text>
+    <text x="330" y="192" font-size="14" fill="#6f9a2a" fill-opacity="0.16">%</text>
+    <text x="1162" y="466" font-size="18" fill="#c9ff4a" fill-opacity="0.38">&lt;</text>
+    <text x="143" y="141" font-size="36" fill="#4d6e1c" fill-opacity="0.39">|</text>
+    <text x="25" y="458" font-size="22" fill="#9fd636" fill-opacity="0.42">%</text>
+    <text x="86" y="277" font-size="36" fill="#6f9a2a" fill-opacity="0.42">^</text>
+    <text x="498" y="310" font-size="18" fill="#c9ff4a" fill-opacity="0.4">~</text>
+    <text x="255" y="597" font-size="64" fill="#4d6e1c" fill-opacity="0.4">=</text>
+    <text x="166" y="101" font-size="22" fill="#4d6e1c" fill-opacity="0.46">&gt;</text>
+    <text x="1044" y="592" font-size="36" fill="#9fd636" fill-opacity="0.31">/</text>
+    <text x="571" y="81" font-size="14" fill="#4d6e1c" fill-opacity="0.32">&lt;</text>
+    <text x="840" y="603" font-size="36" fill="#2a3d12" fill-opacity="0.32">^</text>
+    <text x="682" y="158" font-size="36" fill="#9fd636" fill-opacity="0.49">!</text>
+    <text x="866" y="95" font-size="80" fill="#4d6e1c" fill-opacity="0.34">#</text>
+  </g>
+  <rect width="1200" height="630" fill="url(#scan)"/>
+  <rect x="70" y="155" width="1060" height="390" rx="18" fill="#0c0d0c" fill-opacity=".55"/>
+  <g fill="none" stroke="#c9ff4a" stroke-width="3" stroke-opacity=".9">
+    <path d="M28 64V28h36"/><path d="M1172 64V28h-36"/><path d="M28 566v36h36"/><path d="M1172 566v36h-36"/>
+  </g>
+  <g fill="#f1f0e9" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill-opacity=".65">
+    <text x="36" y="86">0,0</text>
+    <text x="1110" y="86">1200,630</text>
+    <text x="36" y="576">NIT SRINAGAR // B.TECH 2027</text>
+  </g>
+  <g transform="translate(52 46) scale(2.15)">
+    <g fill="#f1f0e9">
+      <circle cx="4" cy="4" r="2.05"/><circle cx="10" cy="4" r="2.05"/><circle cx="16" cy="4" r="2.05"/><circle cx="22" cy="4" r="2.05"/>
+      <circle cx="20" cy="10" r="2.05"/><circle cx="14" cy="16" r="2.05"/><circle cx="8" cy="22" r="2.05"/>
+      <circle cx="4" cy="28" r="2.05"/><circle cx="10" cy="28" r="2.05"/><circle cx="16" cy="28" r="2.05"/><circle cx="22" cy="28" r="2.05"/>
+      <circle cx="30" cy="4" r="2.05"/><circle cx="30" cy="10" r="2.05"/><circle cx="30" cy="16" r="2.05"/><circle cx="30" cy="22" r="2.05"/><circle cx="30" cy="28" r="2.05"/>
+      <circle cx="36" cy="10" r="2.05"/><circle cx="42" cy="4" r="2.05"/><circle cx="36" cy="22" r="2.05"/><circle cx="42" cy="28" r="2.05"/>
+    </g>
+    <circle cx="48" cy="28" r="2.05" fill="#c9ff4a"/>
+  </g>
+  <rect x="858" y="48" width="314" height="34" rx="17" fill="none" stroke="#c9ff4a" stroke-width="2"/>
+  <text x="874" y="70" fill="#c9ff4a" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="600">OPEN TO SDE · DEVOPS · PLATFORM</text>
+  <text x="600" y="268" text-anchor="middle" fill="#f1f0e9" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="96" letter-spacing="-3">ZAID KHAN</text>
+  <text x="600" y="340" text-anchor="middle" font-size="44">
+    <tspan fill="#f1f0e9" font-family="Arial, Helvetica, sans-serif">Close to the </tspan>
+    <tspan fill="#c9ff4a" font-family="Georgia, serif" font-style="italic" font-size="48">metal.</tspan>
+  </text>
+  <line x1="390" y1="372" x2="592" y2="372" stroke="#f1f0e9" stroke-opacity=".35" stroke-width="2"/>
+  <rect x="595" y="367" width="10" height="10" fill="#c9ff4a"/>
+  <line x1="608" y1="372" x2="810" y2="372" stroke="#f1f0e9" stroke-opacity=".35" stroke-width="2"/>
+  <text x="600" y="416" text-anchor="middle" fill="#f1f0e9" font-family="Arial, Helvetica, sans-serif" font-size="28">SDE · DevOps &amp; Platform · Systems &amp; AI</text>
+  <g fill="none" stroke="#c9ff4a" stroke-width="2" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16">
+    <rect x="268" y="444" width="86" height="34" rx="6"/><text x="311" y="466" text-anchor="middle" fill="#c9ff4a" stroke="none">C++17</text>
+    <rect x="366" y="444" width="86" height="34" rx="6"/><text x="409" y="466" text-anchor="middle" fill="#c9ff4a" stroke="none">Redis</text>
+    <rect x="464" y="444" width="86" height="34" rx="6"/><text x="507" y="466" text-anchor="middle" fill="#c9ff4a" stroke="none">6502</text>
+    <rect x="562" y="444" width="98" height="34" rx="6"/><text x="611" y="466" text-anchor="middle" fill="#c9ff4a" stroke="none">Docker</text>
+    <rect x="672" y="444" width="126" height="34" rx="6"/><text x="735" y="466" text-anchor="middle" fill="#c9ff4a" stroke="none">AI Agents</text>
+  </g>
+  <text x="1172" y="602" text-anchor="end" fill="#f1f0e9" fill-opacity=".8" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16">diaznakh.github.io</text>
+</svg>
