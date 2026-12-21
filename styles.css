@@ -191,7 +191,7 @@ em { color:var(--acid); font-family:Georgia,"Times New Roman",serif; font-weight
 .maze-legend i { width:8px; height:8px; border-radius:50%; }
 .maze-legend .start { background:#f1f0e9; } .maze-legend .visited-a { background:#a8d8ff; } .maze-legend .visited-b { background:#c9ff4a; } .maze-legend .path { background:#ffb45e; }
 
-.writing { background:#0c0d0c; }
+.writing { background:var(--ink); color:var(--paper); }
 .writing .section-heading em { white-space:nowrap; }
 .writing-title-row { display:flex; align-items:flex-end; gap:1.5rem; }
 .writing-title-row h2 { flex:1; }

@@ -219,6 +219,8 @@ for (const project of ["6502-emulator", "ai-support-agent", "maze-solver", "redi
 assert.match(styles, /\.hero\s*\{[^}]*background:\s*var\(--ink\)/, "hero must keep an ink background fallback");
 assert.match(styles, /\.work\s*\{[^}]*background:\s*var\(--ink\)/, "homepage Work section must use the ink background");
 assert.match(styles, /\.work-index\s*\{[^}]*background:\s*var\(--ink\)/, "Work index page must use the ink background");
+assert.match(styles, /\.writing\s*\{[^}]*background:\s*var\(--ink\)/, "homepage Writing section must use the ink background");
+assert.match(styles, /\.writing-index\s*\{[^}]*background:\s*var\(--ink\)/, "Writing index page must use the ink background");
 assert.match(styles, /--ink:#0c0d0c/, "site ink color must remain #0c0d0c");
 assert.match(styles, /--paper:#f1f0e9/, "site paper color must remain #f1f0e9");
 assert.match(styles, /--acid:#c9ff4a/, "site acid color must remain #c9ff4a");
@@ -309,6 +311,8 @@ assert.ok(!styles.includes("#0a66c2"), "LinkedIn mark must not use LinkedIn bran
 assert.match(styles, /\.linkedin-mark[^}]*background:var\(--acid\)/, "LinkedIn mark must use the acid accent");
 assert.match(styles, /scroll-padding-top:\s*88px/, "fixed Card Nav needs scroll padding so section headings stay clear");
 const writingPage = read(path.join(root, "writing/index.html"));
+assert.match(writingPage, /data-surface="dark"/, "writing page Card Nav must use the dark surface on ink");
+assert.match(writingPage, /theme-color" content="#0c0d0c"/, "writing page theme-color must match ink");
 assert.match(writingPage, /data-rb-carousel/, "writing page must use the Carousel");
 assert.equal((writingPage.match(/data-rb-carousel/g) || []).length, 2, "writing featured and archive must both use the Carousel");
 
@@ -411,7 +415,7 @@ const noiseJs = read(path.join(root, "noise.js"));
 const noiseCss = read(path.join(root, "noise.css"));
 assert.match(noiseJs, /Commons Clause/, "Noise port must keep the React Bits license notice");
 assert.match(noiseCss, /pointer-events:\s*none/, "Noise overlay must not capture pointers");
-assert.match(noiseCss, /opacity:\s*0\.0(2|3)/, "Noise opacity must stay ultra-subtle (~2–3%)");
+assert.match(noiseCss, /opacity:\s*0\.10/, "Noise opacity must be 10% (0.10)");
 assert.match(noiseJs, /site-noise/, "Noise must inject the site-noise overlay");
 assert.ok(!/getContext\(\s*['"]webgl/i.test(noiseJs), "Noise must not create a WebGL context");
 assert.match(homepage, /noise\.js/, "homepage must load Noise");
