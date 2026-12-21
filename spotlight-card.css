@@ -70,9 +70,10 @@
   }
 }
 
-/* Paper-surface variant: softer acid rim, no heavy fill wash. */
+/* Dark-surface variant (site default is already ink). */
+[data-spotlight-card][data-sc-theme="dark"],
 [data-spotlight-card][data-sc-theme="light"] {
-  --sc-color: rgba(201, 255, 74, 0.28);
-  --sc-intensity: 0.1;
-  --sc-border: 0.7;
+  --sc-color: rgba(201, 255, 74, 0.55);
+  --sc-intensity: 0.14;
+  --sc-border: 0.55;
 }

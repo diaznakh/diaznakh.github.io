@@ -220,29 +220,29 @@ a.specular-button.text-button:focus-visible {
   background: #c9ff4a;
 }
 
-/* Secondary CTAs sit on --paper pages: ink label + soft ink tint (never paper-on-paper). */
+/* Secondary CTAs on ink case studies: paper label + soft paper tint. */
 .project-case-actions a.specular-button:not(:first-child),
 .project-case-actions a.specular-button:not(:first-child):hover,
 .project-case-actions a.specular-button:not(:first-child):focus-visible {
-  color: #0c0d0c !important;
-  --sb-tint: #0c0d0c;
-  --sb-tint-opacity: 0.1;
-  --sb-text-color: #0c0d0c;
-  background: color-mix(in srgb, #0c0d0c 10%, #f1f0e9);
+  color: #f1f0e9 !important;
+  --sb-tint: #f1f0e9;
+  --sb-tint-opacity: 0.08;
+  --sb-text-color: #f1f0e9;
+  background: rgba(241, 240, 233, 0.04);
 }
 
-/* 404 / paper surfaces: ghost text-button must stay ink, not paper-on-paper. */
+/* 404 / writing index: ghost text-button on ink. */
 .writing-index a.specular-button.text-button,
 .writing-index a.specular-button.text-button:hover,
 .writing-index a.specular-button.text-button:focus-visible,
 .error-actions a.specular-button.text-button,
 .error-actions a.specular-button.text-button:hover,
 .error-actions a.specular-button.text-button:focus-visible {
-  color: #0c0d0c !important;
-  --sb-tint: #0c0d0c;
-  --sb-tint-opacity: 0.1;
-  --sb-text-color: #0c0d0c;
-  background: color-mix(in srgb, #0c0d0c 10%, #f1f0e9);
+  color: #f1f0e9 !important;
+  --sb-tint: #f1f0e9;
+  --sb-tint-opacity: 0.08;
+  --sb-text-color: #f1f0e9;
+  background: rgba(241, 240, 233, 0.04);
 }
 
 .contact-prompt a.specular-button,
