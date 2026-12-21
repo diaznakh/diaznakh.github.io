@@ -79,20 +79,3 @@ test("receipt-printer.css shows serrated bottom only when torn or falling", () =
     "pre-tear dragging must not show serrated bottom clip-path"
   );
 });
-
-test("static paper stub stays hidden until tear and is styled for the slot", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const css = fs.readFileSync(path.join(__dirname, "..", "receipt-printer.css"), "utf8");
-  const js = fs.readFileSync(path.join(__dirname, "..", "receipt-printer.js"), "utf8");
-  assert.match(html, /data-receipt-stub/, "stub markup must exist in the printer");
-  assert.match(css, /\.receipt-stub\s*\{[^}]*opacity:\s*0/s, "stub default must be invisible");
-  assert.match(css, /\.has-stub\s+\.receipt-stub\s*\{[^}]*opacity:\s*1/s, "stub appears only with has-stub");
-  assert.match(css, /\.receipt-stub\s*\{[^}]*clip-path:/s, "stub must have a serrated top edge");
-  assert.match(js, /setStubVisible\(true\)/, "tear must show the stub");
-  const finishGone = js.match(/const finishGone = \(\) => \{[\s\S]*?\n  \};/);
-  assert.ok(finishGone, "finishGone helper must exist");
-  assert.ok(
-    !finishGone[0].includes("setStubVisible(false)"),
-    "finishGone must leave the stub visible in the printer"
-  );
-});

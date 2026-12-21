@@ -7,7 +7,6 @@
   const printer = stage.querySelector(".receipt-printer");
   const feed = stage.querySelector(".receipt-feed");
   const paper = stage.querySelector(".receipt-paper");
-  const stub = stage.querySelector("[data-receipt-stub]");
   const live = stage.querySelector("[data-receipt-live]");
   const quoteEl = stage.querySelector("[data-receipt-quote]");
   const authorEl = stage.querySelector("[data-receipt-quote-author]");
@@ -105,11 +104,6 @@
     stage.classList.toggle("is-torn", Boolean(torn));
   };
 
-  const setStubVisible = (visible) => {
-    stage.classList.toggle("has-stub", Boolean(visible));
-    if (stub) stub.setAttribute("aria-hidden", visible ? "false" : "true");
-  };
-
   const setState = (next) => {
     state = next;
     stage.dataset.state = next;
@@ -151,8 +145,6 @@
     stage.style.setProperty("--rp-curl", "0.45");
     setPose(0, 0, 0);
     setTear(0);
-    setStubVisible(false);
-    setTornVisual(false);
   };
 
   const markPrinted = () => {
@@ -319,7 +311,6 @@
     const release = { ...pose };
     setTear(1);
     setTornVisual(true);
-    setStubVisible(true);
 
     // Feed perspective makes position:fixed local — reparent to body.
     // Measure the untransformed layout box first, then re-apply the drag pose
@@ -395,7 +386,6 @@
     if (!drag || drag.torn) return;
     drag.torn = true;
     setTornVisual(true);
-    setStubVisible(true);
     setTear(1);
     announce("Receipt torn from the printer.");
   };
