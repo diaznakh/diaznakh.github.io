@@ -1,13 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-ehK93riUGk3jfb70C+wXIx7uwq8OaE1GOkwFk/gtQwo='; connect-src 'self'; upgrade-insecure-requests"><title>Mini Redis Server | Zaid Khan</title><meta name="description" content="A deliberately small Redis-compatible C++ server that accepts RESP commands over POSIX TCP sockets, stores strings in memory, coordinates clients with threads and a mutex, and persists data to disk."><meta name="theme-color" content="#0c0d0c"><link rel="canonical" href="https://diaznakh.github.io/projects/redis-server/"><meta property="og:title" content="Mini Redis Server | Zaid Khan"><meta property="og:description" content="A deliberately small Redis-compatible C++ server that accepts RESP commands over POSIX TCP sockets, stores strings in memory, coordinates clients with threads and a mutex, and persists data to disk."><meta property="og:type" content="article"><meta property="og:url" content="https://diaznakh.github.io/projects/redis-server/"><meta property="og:image" content="https://diaznakh.github.io/assets/og-project-redis.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mini Redis Server — Redis-compatible C++ server by Zaid Khan"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mini Redis Server | Zaid Khan"><meta name="twitter:description" content="A deliberately small Redis-compatible C++ server that accepts RESP commands over POSIX TCP sockets, stores strings in memory, coordinates clients with threads and a mutex, and persists data to disk."><meta name="twitter:image" content="https://diaznakh.github.io/assets/og-project-redis.png"><link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-16x16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png"><link rel="stylesheet" href="../../styles.css?v=20261221-ink-all">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png"><link rel="stylesheet" href="../../styles.css?v=20261221-ui13">
   <link rel="stylesheet" href="../../card-nav.css?v=6">
   <link rel="stylesheet" href="../../specular-button.css?v=2">
   <link rel="stylesheet" href="redis-playground.css?v=2">
   <link rel="stylesheet" href="../../noise.css?v=2">
   <link rel="stylesheet" href="../../decrypted-text.css?v=2">
   <link rel="stylesheet" href="../../spotlight-card.css?v=2">
-  <link rel="stylesheet" href="../../line-sidebar.css?v=2">
+  <link rel="stylesheet" href="../../line-sidebar.css?v=3">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Mini Redis Server","description":"A deliberately small Redis-compatible C++ server that accepts RESP commands over POSIX TCP sockets, stores strings in memory, coordinates clients with threads and a mutex, and persists data to disk.","codeRepository":"https://github.com/diaznakh/Redis-Server","programmingLanguage":"C++","author":{"@type":"Person","name":"Zaid Khan","url":"https://diaznakh.github.io/"}}</script>  <script src="../../card-nav.js?v=5" defer></script>
   <script src="../../specular-button.js?v=9" defer></script>
   <script src="redis-playground.js?v=1" defer></script>
@@ -15,6 +15,15 @@
   <script src="../../decrypted-text.js?v=2" defer></script>
   <script src="../../spotlight-card.js?v=1" defer></script>
   <script src="../../line-sidebar.js?v=1" defer></script>
+  <script src="../../terminal-replay.js?v=1" defer></script>
+  <script src="../../code-morph.js?v=1" defer></script>
+  <script src="../../trace.js?v=1" defer></script>
+  <script src="../../file-tree.js?v=1" defer></script>
+  <script src="../../sonner.js?v=1" defer></script>
+  <script src="../../command-menu.js?v=1" defer></script>
+  <script src="../../keycaps.js?v=1" defer></script>
+  <script src="../../site-footer.js?v=1" defer></script>
+  <script src="../../code-block.js?v=1" defer></script>
 </head><body>
 <div class="card-nav-shell" data-card-nav data-surface="dark" data-at-top>
   <div class="card-nav">
@@ -92,6 +101,45 @@
     </div>
   </div>
 </section><div class="case-story-grid"><section><p class="eyebrow">02 / Design</p><h2>System shape</h2><p>The implementation is divided into four responsibilities. Server accepts clients, Resp translates network messages, CommandHandler validates operations, and Database owns the synchronized unordered_map plus persistence. main only wires those pieces together.</p></section></div><section class="case-detail-section"><p class="eyebrow">03 / Implementation</p><h2>What the code actually does</h2><ul class="case-implementation"><li><span>01</span><p>POSIX socket, bind, listen, accept, receive, and send flow</p></li><li><span>02</span><p>RESP parsing and Redis-compatible response encoding</p></li><li><span>03</span><p>PING, SET, GET, DEL, KEYS *, and SAVE commands</p></li><li><span>04</span><p>One worker thread per client with a mutex protecting shared data</p></li><li><span>05</span><p>Startup loading plus automatic persistence after SET and DEL</p></li></ul></section><section class="case-detail-section"><p class="eyebrow">04 / Decisions</p><h2>Engineering choices</h2><div class="case-decisions"><article><span>01</span><h3>Keep the scope readable</h3><p>The server stores strings only and intentionally avoids reproducing Redis as a whole. That keeps the networking and protocol path understandable end to end.</p></article><article><span>02</span><h3>Give each layer one job</h3><p>Protocol parsing, command selection, storage, and socket management live in separate classes, so each can change without rewriting the others.</p></article><article><span>03</span><h3>Persist visible state</h3><p>Saving after mutations makes restart behavior easy to demonstrate and gave the maze visualizer a dependable external store.</p></article></div></section><section class="case-results"><div><p class="eyebrow">Concrete outcomes</p><dl><div><dt>01</dt><dd>6 Redis commands</dd></div><div><dt>02</dt><dd>4 separated layers</dd></div><div><dt>03</dt><dd>Automatic persistence</dd></div></dl></div></section><section class="case-evidence"><p class="eyebrow">Development evidence</p><h2>Follow a request through the code.</h2><ul class="case-evidence-list"><li><a href="https://github.com/diaznakh/Redis-Server/commit/0357dd3b9df13723a07c8edbbd7e89c3be95380e" target="_blank" rel="noreferrer">Modular server rewrite commit</a></li><li><a href="https://github.com/diaznakh/Redis-Server/blob/main/src/CommandHandler.cpp" target="_blank" rel="noreferrer">Six-command dispatch and validation</a></li><li><a href="https://github.com/diaznakh/Redis-Server/blob/main/src/Server.cpp" target="_blank" rel="noreferrer">Socket and client-thread lifecycle</a></li><li><a href="https://github.com/diaznakh/Redis-Server/blob/main/src/Database.cpp" target="_blank" rel="noreferrer">Synchronized storage and persistence</a></li></ul></section><section class="case-next"><p class="eyebrow">Next iteration</p><h2>Add buffered RESP parsing, expiry support, richer data types, and an event-driven connection model while preserving the current readable architecture.</h2><div><span>C++</span><span>RESP</span><span>POSIX Sockets</span><span>Multithreading</span></div></section>
+
+<section class="case-detail-section" aria-labelledby="redis-replay-title">
+  <p class="eyebrow">Interactive / Terminal replay</p>
+  <h2 id="redis-replay-title">A short redis-cli session.</h2>
+  <div class="terminal-replay" data-terminal-replay data-autoplay="true" data-title="redis-cli · Mini Redis" data-script="[{&quot;type&quot;:&quot;out&quot;,&quot;text&quot;:&quot;Connected to Mini Redis · localhost:6379&quot;,&quot;pause&quot;:280},{&quot;type&quot;:&quot;cmd&quot;,&quot;prompt&quot;:&quot;redis> &quot;,&quot;text&quot;:&quot;SET session:42 active EX 60&quot;,&quot;speed&quot;:22,&quot;pause&quot;:360},{&quot;type&quot;:&quot;out&quot;,&quot;text&quot;:&quot;OK&quot;,&quot;pause&quot;:240},{&quot;type&quot;:&quot;cmd&quot;,&quot;prompt&quot;:&quot;redis> &quot;,&quot;text&quot;:&quot;GET session:42&quot;,&quot;speed&quot;:22,&quot;pause&quot;:300},{&quot;type&quot;:&quot;out&quot;,&quot;text&quot;:&quot;\&quot;active\&quot;&quot;,&quot;pause&quot;:240},{&quot;type&quot;:&quot;cmd&quot;,&quot;prompt&quot;:&quot;redis> &quot;,&quot;text&quot;:&quot;TTL session:42&quot;,&quot;speed&quot;:22,&quot;pause&quot;:300},{&quot;type&quot;:&quot;out&quot;,&quot;text&quot;:&quot;(integer) 57&quot;,&quot;pause&quot;:240},{&quot;type&quot;:&quot;cmd&quot;,&quot;prompt&quot;:&quot;redis> &quot;,&quot;text&quot;:&quot;SAVE&quot;,&quot;speed&quot;:22,&quot;pause&quot;:320},{&quot;type&quot;:&quot;out&quot;,&quot;text&quot;:&quot;OK&quot;,&quot;pause&quot;:200}]"></div>
+</section>
+<section class="case-detail-section" aria-labelledby="redis-trace-title">
+  <p class="eyebrow">Latency / Request path</p>
+  <h2 id="redis-trace-title">Follow one GET through the server.</h2>
+  <div class="trace" data-trace data-title="GET session:42" data-spans="[{&quot;name&quot;:&quot;socket read&quot;,&quot;start&quot;:0,&quot;duration&quot;:0.8,&quot;detail&quot;:&quot;POSIX recv into the client buffer&quot;},{&quot;name&quot;:&quot;RESP parse&quot;,&quot;start&quot;:0.8,&quot;duration&quot;:1.1,&quot;detail&quot;:&quot;Decode bulk strings into argv&quot;},{&quot;name&quot;:&quot;mutex lock&quot;,&quot;start&quot;:1.9,&quot;duration&quot;:0.4,&quot;detail&quot;:&quot;Serialize access to the shared unordered_map&quot;},{&quot;name&quot;:&quot;hash lookup&quot;,&quot;start&quot;:2.3,&quot;duration&quot;:0.6,&quot;detail&quot;:&quot;GET/SET against in-memory storage&quot;},{&quot;name&quot;:&quot;response write&quot;,&quot;start&quot;:2.9,&quot;duration&quot;:0.7,&quot;detail&quot;:&quot;Encode RESP and send to the client&quot;}]"></div>
+</section>
+<section class="case-detail-section" aria-labelledby="redis-tree-title">
+  <p class="eyebrow">Repository / Layout</p>
+  <h2 id="redis-tree-title">Where the layers live.</h2>
+  <div class="file-tree" data-file-tree data-title="Redis-Server" data-tree="[{&quot;name&quot;:&quot;src&quot;,&quot;open&quot;:true,&quot;children&quot;:[{&quot;name&quot;:&quot;Server.cpp&quot;},{&quot;name&quot;:&quot;Resp.cpp&quot;},{&quot;name&quot;:&quot;CommandHandler.cpp&quot;},{&quot;name&quot;:&quot;Database.cpp&quot;},{&quot;name&quot;:&quot;main.cpp&quot;}]},{&quot;name&quot;:&quot;include&quot;,&quot;children&quot;:[{&quot;name&quot;:&quot;Server.h&quot;},{&quot;name&quot;:&quot;Resp.h&quot;},{&quot;name&quot;:&quot;CommandHandler.h&quot;},{&quot;name&quot;:&quot;Database.h&quot;}]},{&quot;name&quot;:&quot;CMakeLists.txt&quot;},{&quot;name&quot;:&quot;README.md&quot;}]"></div>
+</section>
+<section class="case-detail-section" aria-labelledby="redis-morph-title">
+  <p class="eyebrow">Code morph / Dispatch</p>
+  <h2 id="redis-morph-title">Naive dispatch vs mutex-safe writes.</h2>
+  <div class="code-morph" data-code-morph data-file="CommandHandler.cpp" data-label-a="Naive" data-label-b="Mutex-safe">
+  <template data-side="a">
+if (cmd == "SET") {
+  db.set(key, value);
+  return okReply();
+}
+</template>
+  <template data-side="b">
+std::lock_guard&lt;std::mutex> lock(db.mutex());
+if (cmd == "SET") {
+  db.set(key, value);
+  return okReply();
+}
+</template>
+</div>
+  <pre class="article-code" data-filename="CommandHandler.cpp" data-lang="cpp"><code>std::string CommandHandler::handle(const std::vector&lt;std::string&gt;&amp; argv) {
+  // PING, SET, GET, DEL, KEYS *, SAVE
+  return dispatch(argv);
+}</code></pre>
+</section>
 <section class="case-learned"><p class="eyebrow">What I learned</p><h2>A protocol is a contract.</h2><ul><li>A protocol is a contract between independent programs, not merely a parsing format.</li><li>Shared in-memory state becomes a concurrency problem as soon as multiple clients can connect.</li><li>The current full-command-per-read assumption is intentionally simple and marks the boundary for a buffered parser.</li></ul></section>
 </article>
 <aside class="contact-prompt" aria-label="Contact"><p class="eyebrow">Contact / Let’s talk</p><h2>Have a software engineering role in mind?</h2><p>Email me with a prefilled subject so the thread is easy to find.</p><a href="mailto:diaznakh@gmail.com?subject=Software%20engineering%20opportunity" data-specular-button data-sb-size="sm" data-sb-tint="#c9ff4a" data-sb-tint-opacity="0.18" data-sb-text="#c9ff4a" data-sb-line="#c9ff4a" data-sb-base="#55564f" data-sb-radius="8">Email — Software engineering opportunity ↗</a></aside>

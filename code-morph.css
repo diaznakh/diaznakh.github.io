@@ -1,0 +1,63 @@
+/* Code Morph — toggle between two tokenized snippets. */
+.code-morph {
+  margin: 2rem 0 0;
+  border: 1px solid var(--line);
+  background: #101110;
+  overflow: hidden;
+}
+.code-morph__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #141514;
+}
+.code-morph__file {
+  color: var(--muted);
+  font: .62rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.code-morph__toggle {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  padding: 3px;
+  gap: 2px;
+  background: #0c0d0c;
+}
+.code-morph__toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 10px;
+  font: .62rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.code-morph__toggle button[aria-pressed="true"] {
+  background: var(--acid);
+  color: var(--ink);
+}
+.code-morph__body {
+  margin: 0;
+  padding: 16px 18px 18px;
+  overflow: auto;
+  color: var(--paper);
+  font: .78rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre;
+}
+.code-morph__token {
+  display: inline;
+  transition: opacity 180ms ease, color 180ms ease, filter 180ms ease;
+}
+.code-morph.is-morphing .code-morph__token.is-changing {
+  color: var(--acid);
+  filter: blur(.4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-morph__token { transition: none; filter: none !important; }
+}

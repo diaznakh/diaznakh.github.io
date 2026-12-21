@@ -27,18 +27,24 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="../styles.css?v=20261221-ink-all">
+  <link rel="stylesheet" href="../styles.css?v=20261221-ui13">
   <link rel="stylesheet" href="../card-nav.css?v=6">
   <link rel="stylesheet" href="../specular-button.css?v=2">
   <link rel="stylesheet" href="../noise.css?v=2">
   <link rel="stylesheet" href="../decrypted-text.css?v=2">
   <link rel="stylesheet" href="../spotlight-card.css?v=2">
+  <link rel="stylesheet" href="../timeline.css?v=2">
 <script src="../pixel-snow.js?v=3" defer></script>
   <script src="../card-nav.js?v=5" defer></script>
   <script src="../specular-button.js?v=9" defer></script>
   <script src="../noise.js?v=1" defer></script>
   <script src="../decrypted-text.js?v=2" defer></script>
   <script src="../spotlight-card.js?v=1" defer></script>
+  <script src="../sonner.js?v=1" defer></script>
+  <script src="../command-menu.js?v=1" defer></script>
+  <script src="../keycaps.js?v=1" defer></script>
+  <script src="../site-footer.js?v=1" defer></script>
+  <script src="../code-block.js?v=1" defer></script>
 </head>
 <body class="about-index">
   <a class="skip-link" href="#timeline">Skip to timeline</a>
@@ -80,85 +86,104 @@
         <li>Maintaining ResearchComb (v0.5.23) and continuing algorithm and systems side projects.</li>
       </ul>
     </aside>
-    <section class="experience-list" id="timeline" aria-labelledby="timeline-title">
+    <section class="experience-list zk-timeline" id="timeline" aria-labelledby="timeline-title" data-timeline>
       <p class="eyebrow">Timeline</p>
       <h2 id="timeline-title">A short dated record.</h2>
-      <article>
-        <span>2022</span>
-        <div>
-          <p class="eyebrow">Event host</p>
-          <h3>TEDx NIT Srinagar</h3>
-          <p>Hosted the event on stage, helping connect speakers, ideas, and the audience through clear live communication.</p>
+      <article class="zk-timeline__item">
+        <span class="zk-timeline__marker" aria-hidden="true"></span>
+        <span class="zk-timeline__when">B.Tech</span>
+        <div class="zk-timeline__body">
+          <p class="zk-timeline__role">Education</p>
+          <h3>NIT Srinagar · B.Tech</h3>
+          <p>National Institute of Technology Srinagar, class of 2027 · Chemical Engineering, with self-directed computer science and systems work.</p>
         </div>
       </article>
-      <article>
-        <span>Earlier</span>
-        <div>
-          <p class="eyebrow">Organiser</p>
+      <article class="zk-timeline__item">
+        <span class="zk-timeline__marker" aria-hidden="true"></span>
+        <span class="zk-timeline__when">Earlier</span>
+        <div class="zk-timeline__body">
+          <p class="zk-timeline__role">Organiser</p>
           <h3>IIMUN Kashmir</h3>
           <p>Helped organise debating conferences and managed celebrity guests for opening ceremonies.</p>
         </div>
       </article>
-      <article>
-        <span>2023–24</span>
-        <div>
-          <p class="eyebrow">Operations Lead</p>
-          <h3>Google Developer Student Club, NIT Srinagar</h3>
+      <article class="zk-timeline__item">
+        <span class="zk-timeline__marker" aria-hidden="true"></span>
+        <span class="zk-timeline__when">2022</span>
+        <div class="zk-timeline__body">
+          <p class="zk-timeline__role">Event host</p>
+          <h3>TEDx NIT Srinagar</h3>
+          <p>Hosted the event on stage, helping connect speakers, ideas, and the audience through clear live communication.</p>
+        </div>
+      </article>
+      <article class="zk-timeline__item">
+        <span class="zk-timeline__marker" aria-hidden="true"></span>
+        <span class="zk-timeline__when">2023–24</span>
+        <div class="zk-timeline__body">
+          <p class="zk-timeline__role">Operations Lead</p>
+          <h3>GDSC workshops · NIT Srinagar</h3>
           <p>Spring 2023 – Autumn 2024. Organized workshops on Git, open-source contribution, and software development best practices.</p>
         </div>
       </article>
-      <article>
-        <span>2024</span>
-        <div>
-          <p class="eyebrow">Team lead</p>
+      <article class="zk-timeline__item">
+        <span class="zk-timeline__marker" aria-hidden="true"></span>
+        <span class="zk-timeline__when">2024</span>
+        <div class="zk-timeline__body">
+          <p class="zk-timeline__role">Team lead</p>
           <h3>Techvaganza</h3>
           <p>Led a 29-member team across three months of planning and execution, translating a large event into clear responsibilities and measurable checkpoints.</p>
         </div>
       </article>
-      <article>
-        <span>2024–2025</span>
-        <div>
-          <p class="eyebrow">Systems project</p>
+      <article class="zk-timeline__item">
+        <span class="zk-timeline__marker" aria-hidden="true"></span>
+        <span class="zk-timeline__when">2024–2025</span>
+        <div class="zk-timeline__body">
+          <p class="zk-timeline__role">Systems project</p>
           <h3>MOS 6502 CPU core</h3>
           <p>Completed an unfinished MOS 6502 CPU core with instruction-level tests.</p>
         </div>
       </article>
-      <article>
-        <span>2025–26</span>
-        <div>
-          <p class="eyebrow">Systems project</p>
+      <article class="zk-timeline__item">
+        <span class="zk-timeline__marker" aria-hidden="true"></span>
+        <span class="zk-timeline__when">2025–26</span>
+        <div class="zk-timeline__body">
+          <p class="zk-timeline__role">Systems project</p>
           <h3>Redis-compatible server</h3>
           <p>Built a minimal Redis-compatible C++ server (POSIX sockets, RESP, persistence). Public GitHub also records NES-Emu (July 2025), a C++ NES emulator with PPU and mapper support.</p>
         </div>
       </article>
-      <article>
-        <span>Mar 2026</span>
-        <div>
-          <p class="eyebrow">Lead Organiser</p>
-          <h3>Cursor Hackathon Kashmir</h3>
+      <article class="zk-timeline__item is-active">
+        <span class="zk-timeline__marker" aria-hidden="true"></span>
+        <span class="zk-timeline__when">Mar 2026</span>
+        <div class="zk-timeline__body">
+          <p class="zk-timeline__role">Lead Organiser</p>
+          <h3>Cursor Hackathon NIT Srinagar</h3>
           <p>Led India’s first Cursor Hackathon—a two-day national event at NIT Srinagar with more than 600 attendees—coordinating people, logistics, communication, and delivery under a fixed deadline.</p>
         </div>
       </article>
-      <article>
-        <span>Aug 2026</span>
-        <div>
-          <p class="eyebrow">Project</p>
+      <article class="zk-timeline__item">
+        <span class="zk-timeline__marker" aria-hidden="true"></span>
+        <span class="zk-timeline__when">Aug 2026</span>
+        <div class="zk-timeline__body">
+          <p class="zk-timeline__role">Project</p>
           <h3>A* vs Dijkstra Maze Visualizer</h3>
           <p>Public repository created 22 August 2026. An ncurses C++ visualizer that compares A* and Dijkstra on the same maze and stores layouts through the Redis-compatible server.</p>
         </div>
       </article>
-      <article>
-        <span>Sep 2026</span>
-        <div>
-          <p class="eyebrow">Project</p>
+      <article class="zk-timeline__item">
+        <span class="zk-timeline__marker" aria-hidden="true"></span>
+        <span class="zk-timeline__when">Sep 2026</span>
+        <div class="zk-timeline__body">
+          <p class="zk-timeline__role">Project</p>
           <h3>AI Customer Support Agent</h3>
           <p>Public repository created 12 September 2026. Offline intent classification, BM25 retrieval, and deterministic routing guardrails, with 95.95% escalation recall on 150 held-out cases.</p>
         </div>
       </article>
-      <article>
-        <span>Oct 2026</span>
-        <div>
-          <p class="eyebrow">Open source</p>
+      <article class="zk-timeline__item">
+        <span class="zk-timeline__marker" aria-hidden="true"></span>
+        <span class="zk-timeline__when">Oct 2026</span>
+        <div class="zk-timeline__body">
+          <p class="zk-timeline__role">Open source</p>
           <h3>ResearchComb v0.5.23</h3>
           <p>Public repository created 8 October 2026. Twelve research workflows plus an update command for OpenAI Codex and Google Antigravity, with a shared evidence record. Same-day <a href="https://www.linkedin.com/posts/diaznakh_github-diaznakhresearchcomb-activity-7513998248806715392-v-l6" target="_blank" rel="noreferrer">launch post on LinkedIn</a>.</p>
         </div>

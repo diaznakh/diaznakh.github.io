@@ -1,0 +1,89 @@
+/* Command menu — site-wide fuzzy jump palette. */
+.cmd-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: grid;
+  place-items: start center;
+  padding: 12vh 16px 24px;
+  background: rgba(12, 13, 12, .72);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 160ms ease;
+}
+.cmd-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+.cmd-menu__panel {
+  width: min(560px, 100%);
+  border: 1px solid var(--line);
+  background: #111310;
+  box-shadow: 0 28px 60px -28px rgba(0, 0, 0, .75);
+  overflow: hidden;
+}
+.cmd-menu__search {
+  width: 100%;
+  padding: 16px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--paper);
+  font: .95rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  outline: none;
+}
+.cmd-menu__search::placeholder { color: var(--muted); }
+.cmd-menu__list {
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  max-height: min(420px, 55vh);
+  overflow: auto;
+}
+.cmd-menu__item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  align-items: center;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--paper);
+  text-align: left;
+  cursor: pointer;
+  font: .78rem/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.cmd-menu__item[aria-selected="true"],
+.cmd-menu__item:focus-visible {
+  border-color: rgba(201, 255, 74, .35);
+  background: rgba(201, 255, 74, .06);
+  color: var(--acid);
+  outline: none;
+}
+.cmd-menu__meta {
+  color: var(--muted);
+  font-size: .64rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.cmd-menu__empty {
+  padding: 18px 12px;
+  color: var(--muted);
+  font: .78rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.cmd-menu__hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: .62rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmd-menu { transition: none; }
+}
+body.cmd-menu-open { overflow: hidden; }

@@ -1,0 +1,43 @@
+/* Sonner-style toasts — dark ink pill, acid accent. */
+.sonner-host {
+  position: fixed;
+  z-index: 1200;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: none;
+  max-width: min(360px, calc(100vw - 32px));
+}
+.sonner-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--acid);
+  background: var(--ink);
+  color: var(--paper);
+  font: .72rem/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .04em;
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .7);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: auto;
+}
+.sonner-toast.is-in {
+  opacity: 1;
+  transform: none;
+}
+.sonner-toast__dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acid);
+}
+.sonner-toast__msg { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .sonner-toast { transition: none; transform: none; }
+}

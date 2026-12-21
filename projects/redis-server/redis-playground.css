@@ -212,7 +212,7 @@
 .redis-map-table th,
 .redis-map-table td {
   padding: 8px 0;
-  border-top: 1px solid #30332d;
+  border-top: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
