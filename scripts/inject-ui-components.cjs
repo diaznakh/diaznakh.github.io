@@ -81,9 +81,6 @@ for (const page of pages) {
 
   html = ensureLinks(html, css, js);
 
-  // Keycaps slot near hero on homepage only handled separately.
-  // Add keycaps trigger button host in footers if missing: insert before </footer> last link area — skip; homepage/hero handled manually.
-
   fs.writeFileSync(full, html);
   console.log("patched", page.file);
 }

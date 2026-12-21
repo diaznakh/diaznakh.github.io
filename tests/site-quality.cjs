@@ -473,7 +473,6 @@ const uiAssets = [
   "pipeline.js", "pipeline.css",
   "keycaps.js", "keycaps.css",
   "command-menu.js", "command-menu.css",
-  "spec-grid.js", "spec-grid.css",
   "trace.js", "trace.css",
   "code-block.js", "code-block.css",
   "timeline.css",
@@ -492,14 +491,17 @@ for (const file of uiAssets) {
 
 assert.match(styles, /site-footer__glide/, "styles.css must include gliding footer underline");
 assert.match(styles, /contact-ist/, "styles.css must include live IST contact clock styles");
-assert.match(homepage, /data-spec-grid/, "homepage must mount Ruled Spec Grid");
-assert.match(homepage, /data-keycaps/, "homepage must mount Keycaps trigger");
+assert.ok(!/data-spec-grid|class="spec-grid"/.test(homepage), "homepage About must not mount Ruled Spec Grid");
+assert.ok(!/hero-keycaps-hint|Quick jump/.test(homepage), "homepage must not show Quick jump keycaps hint");
 assert.match(homepage, /data-ist-clock/, "homepage contact must mount Bengaluru IST clock");
 assert.match(homepage, /Bengaluru ·/, "IST clock copy must mention Bengaluru");
 assert.match(homepage, /Open to SDE \/ DevOps/, "IST clock copy must keep availability line");
-assert.match(homepage, /95\.95% escalation recall/, "spec grid must use real support-agent metric");
-assert.match(homepage, /13 instruction-level tests/, "spec grid must use real 6502 metric");
-assert.match(homepage, /600\+ attendees/, "spec grid must use real hackathon metric");
+assert.match(homepage, /95\.95% escalation recall/, "homepage must keep real support-agent metric");
+assert.match(homepage, /600\+ attendees/, "homepage must keep real hackathon metric");
+assert.match(homepage, /id="about"/, "homepage must keep the About section");
+assert.match(homepage, /reflective-card|data-reflective-card/, "homepage About must keep Reflective Card");
+assert.match(homepage, /2023BCHE008/, "homepage About must keep Reflective Card ID");
+assert.match(homepage, /capability-grid/, "homepage About must keep capability grid");
 
 for (const file of htmlFiles) {
   const source = read(file);
@@ -590,19 +592,12 @@ assert.match(read(path.join(root, "trace.css")), /pointer:\s*fine/, "trace hover
 const fileTreeJs = read(path.join(root, "file-tree.js"));
 assert.match(fileTreeJs, /aria-expanded/, "file tree folders must expose expanded state");
 
-assert.match(read(path.join(root, "spec-grid.js")), /pointerType\s*(?:===|!==)\s*"mouse"/, "spec grid hover must require mouse");
-assert.match(read(path.join(root, "spec-grid.css")), /pointer:\s*fine/, "spec grid hover styles must require a fine pointer");
-assert.match(read(path.join(root, "spec-grid.css")), /gap:\s*1px/, "spec grid inner hairlines must use a 1px gap");
-assert.match(read(path.join(root, "spec-grid.css")), /background:\s*var\(--line\)/, "spec grid gap fill must use --line, not paper/white");
-assert.match(read(path.join(root, "spec-grid.css")), /\.spec-grid__cell\s*\{[^}]*background:\s*var\(--ink\)/, "spec grid cells must paint ink so gap hairlines stay uniform");
-assert.ok(!/#f1f0e9|#fff(?:fff)?\b/.test(read(path.join(root, "spec-grid.css"))), "spec grid must not use paper/white hairlines");
 assert.match(styles, /border-collapse:\s*collapse/, "site tables must collapse borders");
 assert.match(styles, /\.article-shell table[\s\S]*border:\s*1px solid var\(--line\)|\.project-shell th[\s\S]*border:\s*1px solid var\(--line\)/, "site tables must use uniform --line hairlines");
 assert.match(read(path.join(root, "line-sidebar.css")), /max-width:\s*calc\(\(100vw - min\(1180px,\s*92vw\)\)/, "line sidebar must stay inside the left content gutter");
 assert.match(read(path.join(root, "line-sidebar.css")), /max-width:\s*1479px[\s\S]*\.line-sidebar__label\s*\{[^}]*display:\s*none/, "line sidebar labels must hide until the gutter can hold them");
 assert.match(read(path.join(root, "timeline.css")), /grid-template-columns:\s*28px/, "timeline rail/dots need a dedicated gutter column");
 assert.match(commandMenuJs, /requestIdleCallback/, "command menu init should idle on the homepage budget");
-assert.match(read(path.join(root, "spec-grid.js")), /requestIdleCallback/, "spec grid init should idle on the homepage budget");
 assert.match(sonnerJs, /requestIdleCallback/, "sonner init should idle on the homepage budget");
 assert.match(siteFooterJs, /requestIdleCallback/, "footer underline/IST clock should idle on the homepage budget");
 
