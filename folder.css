@@ -280,7 +280,7 @@
   justify-items: stretch;
   align-items: stretch;
   padding: 36px 12px 48px;
-  border-top: 1px solid #cac9c1;
+  border-top: 1px solid var(--line, rgba(241, 240, 233, 0.18));
   overflow: visible;
 }
 
@@ -290,6 +290,13 @@
   overflow-y: visible;
   content-visibility: visible;
   contain: none;
+}
+
+/* Soft paper ground shadow so folders read on ink Work surfaces. */
+.section.work .folder-root,
+.work-index .folder-root {
+  --folder-ground: rgba(241, 240, 233, 0.14);
+  --folder-ground-soft: rgba(241, 240, 233, 0.08);
 }
 
 .project-folder-card {
@@ -341,14 +348,14 @@
 .project-folder-meta p {
   margin: 0 0 0.85rem;
   max-width: 100%;
-  color: #55564f;
+  color: #aeb0a8;
   line-height: 1.55;
   font-size: 0.95rem;
   align-self: start;
 }
 
 .project-folder-meta .project-proof {
-  color: #33372b;
+  color: var(--paper, #f1f0e9);
   font-weight: 700;
   font-size: 0.82rem;
 }
@@ -361,7 +368,7 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
   border-bottom: 0;
-  color: var(--ink, #0c0d0c);
+  color: var(--paper, #f1f0e9);
   align-self: start;
 }
 
@@ -408,7 +415,7 @@
   flex-wrap: wrap;
   gap: 0.35rem 0.75rem;
   margin: 0 0 0.7rem;
-  color: #666860;
+  color: #8b8c84;
   font: 0.58rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
   text-transform: uppercase;
   letter-spacing: 0.11em;
