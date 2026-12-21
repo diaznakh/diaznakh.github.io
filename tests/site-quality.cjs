@@ -217,9 +217,16 @@ for (const project of ["6502-emulator", "ai-support-agent", "maze-solver", "redi
 }
 
 assert.match(styles, /\.hero\s*\{[^}]*background:\s*var\(--ink\)/, "hero must keep an ink background fallback");
+assert.match(styles, /\.work\s*\{[^}]*background:\s*var\(--ink\)/, "homepage Work section must use the ink background");
+assert.match(styles, /\.work-index\s*\{[^}]*background:\s*var\(--ink\)/, "Work index page must use the ink background");
 assert.match(styles, /--ink:#0c0d0c/, "site ink color must remain #0c0d0c");
 assert.match(styles, /--paper:#f1f0e9/, "site paper color must remain #f1f0e9");
 assert.match(styles, /--acid:#c9ff4a/, "site acid color must remain #c9ff4a");
+assert.match(
+  specularCss,
+  /\.recruiter-actions a\.specular-button[\s\S]*?--sb-text-color:\s*#f1f0e9/,
+  "recruiter snapshot Specular buttons must use paper text on the ink Work section"
+);
 
 const homepage = read(path.join(root, "index.html"));
 assert.match(homepage, /data-stroke-heading/, "homepage hero must mount Stroke Text");

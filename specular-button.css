@@ -168,22 +168,23 @@ a.specular-button.text-button:focus-visible {
   color: #0c0d0c;
 }
 
+/* Recruiter snapshot sits on ink Work: paper label + soft paper tint (never ink-on-ink). */
 .recruiter-actions a.specular-button {
   border: 0;
   justify-content: center;
   padding: 10px 18px;
-  color: #0c0d0c;
+  color: #f1f0e9;
   letter-spacing: 0.1em;
-  --sb-tint: #0c0d0c;
+  --sb-tint: #f1f0e9;
   --sb-tint-opacity: 0.08;
-  --sb-text-color: #0c0d0c;
+  --sb-text-color: #f1f0e9;
   --sb-radius: 8px;
   box-shadow: 0 10px 24px -14px rgba(12, 13, 12, 0.35);
 }
 
 .recruiter-actions a.specular-button:hover,
 .recruiter-actions a.specular-button:focus-visible {
-  color: #0c0d0c;
+  color: #f1f0e9;
   translate: 0 -2px;
 }
 
