@@ -113,8 +113,10 @@
   transition: background-color 0.2s ease;
 }
 
-.card-nav__menu:hover {
-  background: var(--cn-hover);
+@media (hover: hover) and (pointer: fine) {
+  .card-nav__menu:hover {
+    background: var(--cn-hover);
+  }
 }
 
 .card-nav__menu:focus-visible,
@@ -226,11 +228,17 @@
   transition: filter 0.2s ease;
 }
 
-.card-nav__cta:hover,
 .card-nav__cta:focus-visible,
 .card-nav__cta:active {
   color: var(--cn-cta-ink) !important;
   filter: var(--cn-cta-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-nav__cta:hover {
+    color: var(--cn-cta-ink) !important;
+    filter: var(--cn-cta-hover);
+  }
 }
 
 /* Specular CTA keeps ink label on acid glass — including hover / expanded-menu states */
@@ -327,8 +335,12 @@
   background: var(--cn-tile);
   box-shadow: var(--cn-tile-rim);
   color: var(--cn-text);
-  transform-origin: 50% 0;
-  will-change: transform, opacity;
+}
+
+/* Pixel-grid mask: 1px/cell canvas → mask-image, scaled with crisp edges. */
+.card-nav__panel[data-pixel-mask] {
+  -webkit-mask-mode: alpha;
+  mask-mode: alpha;
 }
 
 .card-nav[data-narrow] .card-nav__card {
@@ -404,10 +416,16 @@
   transition: opacity 0.2s ease, color 0.2s ease;
 }
 
-.card-nav__link:hover,
 .card-nav__link:focus-visible {
   opacity: 1;
   color: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-nav__link:hover {
+    opacity: 1;
+    color: inherit;
+  }
 }
 
 /* Keep links readable on acid / tinted cards — never acid-on-acid */
@@ -418,11 +436,18 @@
   opacity: 0.9;
 }
 
-.card-nav__card[data-tinted] .card-nav__link:hover,
 .card-nav__card[data-tinted] .card-nav__link:focus-visible {
   opacity: 1;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-nav__card[data-tinted] .card-nav__link:hover {
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .card-nav__arrow {
@@ -451,14 +476,22 @@
   transform: translate(-110%, 110%);
 }
 
-.card-nav__link:hover .card-nav__arrow-icon--out,
 .card-nav__link:focus-visible .card-nav__arrow-icon--out {
   transform: translate(110%, -110%);
 }
 
-.card-nav__link:hover .card-nav__arrow-icon--in,
 .card-nav__link:focus-visible .card-nav__arrow-icon--in {
   transform: translate(0, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-nav__link:hover .card-nav__arrow-icon--out {
+    transform: translate(110%, -110%);
+  }
+
+  .card-nav__link:hover .card-nav__arrow-icon--in {
+    transform: translate(0, 0);
+  }
 }
 
 /* GitHub CTA stays on the bar at every width; no expanded-menu duplicate. */

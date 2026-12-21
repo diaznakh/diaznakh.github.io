@@ -31,9 +31,10 @@
   document.body.classList.add("has-card-nav");
 
   const NARROW = 560;
+  const CELL = 14;
+  const OPEN_MS = 340;
+  const CLOSE_MS = 280;
   const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-  const easeOut = (t) => 1 - (1 - t) ** 3;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Site palette (ink / paper / acid)
@@ -71,8 +72,13 @@
   let open = false;
   let shown = false;
   let narrow = false;
-  const settings = { open: false, stagger: 0.12, bounce: 0.2, speed: 1 };
-  const state = { p: 0, v: 0, height: 0, bar: 60 };
+  const state = { height: 0, bar: 60 };
+
+  // Pixel-grid mask — created lazily on first Menu open (zero load cost).
+  // Offscreen 1px/cell canvas drives mask-image with crisp pixel scaling.
+  let mask = null;
+  let progress = 0;
+  let animDir = 0;
   let raf = 0;
   let last = 0;
 
@@ -83,51 +89,152 @@
     if (cta) cta.tabIndex = 0;
   };
 
-  const render = () => {
+  const clearMask = () => {
+    panel.style.removeProperty("-webkit-mask-image");
+    panel.style.removeProperty("mask-image");
+    panel.style.removeProperty("-webkit-mask-size");
+    panel.style.removeProperty("mask-size");
+    panel.style.removeProperty("-webkit-mask-repeat");
+    panel.style.removeProperty("mask-repeat");
+    panel.style.removeProperty("-webkit-mask-position");
+    panel.style.removeProperty("mask-position");
+    panel.removeAttribute("data-pixel-mask");
+  };
+
+  const shuffle = (list) => {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const tmp = list[i];
+      list[i] = list[j];
+      list[j] = tmp;
+    }
+    return list;
+  };
+
+  const ensureMask = () => {
+    if (mask) return mask;
+    const canvas = document.createElement("canvas");
+    mask = {
+      canvas,
+      ctx: canvas.getContext("2d", { alpha: true, willReadFrequently: true }),
+      cols: 0,
+      rows: 0,
+      barRows: 0,
+      order: [],
+      pixels: null
+    };
+    return mask;
+  };
+
+  const rebuildGrid = (reshuffle) => {
+    const m = ensureMask();
+    const width = Math.max(1, panel.offsetWidth);
+    const fullHeight = Math.max(state.bar, state.bar + Math.max(0, state.height));
+    const cols = Math.max(1, Math.ceil(width / CELL));
+    const rows = Math.max(1, Math.ceil(fullHeight / CELL));
+    const barRows = Math.max(1, Math.min(rows, Math.ceil(state.bar / CELL)));
+    const sizeChanged = m.cols !== cols || m.rows !== rows || m.barRows !== barRows;
+
+    if (sizeChanged) {
+      m.cols = cols;
+      m.rows = rows;
+      m.barRows = barRows;
+      m.canvas.width = cols;
+      m.canvas.height = rows;
+      m.pixels = m.ctx.createImageData(cols, rows);
+    }
+
+    if (reshuffle || !m.order.length || sizeChanged) {
+      const cells = [];
+      for (let y = barRows; y < rows; y++) {
+        for (let x = 0; x < cols; x++) cells.push(y * cols + x);
+      }
+      m.order = shuffle(cells);
+    }
+    return m;
+  };
+
+  const paintMask = (p) => {
+    const m = rebuildGrid(false);
+    const { ctx, cols, barRows, order, pixels } = m;
+    const data = pixels.data;
+    data.fill(0);
+
+    // Keep the top bar fully visible while the dropdown footprint dissolves.
+    for (let y = 0; y < barRows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = (y * cols + x) * 4;
+        data[i] = data[i + 1] = data[i + 2] = data[i + 3] = 255;
+      }
+    }
+
+    const count = order.length;
+    const lit = count === 0 ? 0 : Math.round(Math.max(0, Math.min(1, p)) * count);
+    for (let k = 0; k < lit; k++) {
+      const i = order[k] * 4;
+      data[i] = data[i + 1] = data[i + 2] = data[i + 3] = 255;
+    }
+
+    ctx.putImageData(pixels, 0, 0);
+    // Tiny canvas (1px/cell) — toDataURL is cheap and keeps edges crisp via mask-size.
+    const url = `url(${m.canvas.toDataURL("image/png")})`;
+    panel.dataset.pixelMask = "";
+    panel.style.setProperty("-webkit-mask-image", url);
+    panel.style.setProperty("mask-image", url);
+    panel.style.setProperty("-webkit-mask-size", "100% 100%");
+    panel.style.setProperty("mask-size", "100% 100%");
+    panel.style.setProperty("-webkit-mask-repeat", "no-repeat");
+    panel.style.setProperty("mask-repeat", "no-repeat");
+    panel.style.setProperty("-webkit-mask-position", "0 0");
+    panel.style.setProperty("mask-position", "0 0");
+  };
+
+  const applyExpandedLayout = (expanded) => {
     state.bar = parseFloat(getComputedStyle(panel).getPropertyValue("--cn-bar")) || 60;
-    panel.style.height = `${state.bar + Math.max(0, state.p) * state.height}px`;
-    const targets = cardEls;
-    const count = targets.filter((el) => el && !el.hidden).length;
-    const lag = count > 1 ? Math.min(settings.stagger, 0.7 / (count - 1)) : 0;
-    const span = 1 - lag * (count - 1);
-    targets.forEach((card, index) => {
+    panel.style.height = `${state.bar + (expanded ? Math.max(0, state.height) : 0)}px`;
+    cardEls.forEach((card) => {
       if (!card || card.hidden) return;
-      const local = clamp((state.p - index * lag) / Math.max(span, 0.05), 0, 1);
-      const e = easeOut(local);
-      card.style.transform = `translateY(${(1 - e) * 26}px) scale(${0.97 + 0.03 * e})`;
-      card.style.opacity = `${e}`;
+      card.style.transform = "";
+      card.style.opacity = "";
     });
+  };
+
+  const finishClose = () => {
+    progress = 0;
+    animDir = 0;
+    shown = false;
+    root.removeAttribute("data-shown");
+    clearMask();
+    applyExpandedLayout(false);
+  };
+
+  const finishOpen = () => {
+    progress = 1;
+    animDir = 0;
+    clearMask();
+    applyExpandedLayout(true);
   };
 
   const tick = (now) => {
     raf = 0;
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    const dt = last ? Math.min(64, now - last) : 16.67;
     last = now;
-    const target = settings.open ? 1 : 0;
-    if (reduce) {
-      state.p = target;
-      state.v = 0;
-    } else {
-      const k = 160 * settings.speed * settings.speed;
-      const zeta = settings.open ? 1 - 0.68 * settings.bounce : 1;
-      const steps = Math.ceil(dt / (1 / 240));
-      const h = dt / steps;
-      for (let i = 0; i < steps; i++) {
-        state.v += (-k * (state.p - target) - 2 * zeta * Math.sqrt(k) * state.v) * h;
-        state.p += state.v * h;
-      }
+
+    if (animDir === 0) return;
+
+    const rate = animDir > 0 ? 1 / OPEN_MS : 1 / CLOSE_MS;
+    progress = Math.max(0, Math.min(1, progress + animDir * rate * dt));
+    paintMask(progress);
+
+    if (animDir > 0 && progress >= 1) {
+      finishOpen();
+      return;
     }
-    const done = Math.abs(state.p - target) < 0.0005 && Math.abs(state.v) < 0.002;
-    if (done) {
-      state.p = target;
-      state.v = 0;
+    if (animDir < 0 && progress <= 0) {
+      finishClose();
+      return;
     }
-    render();
-    if (done && target === 0) {
-      shown = false;
-      root.removeAttribute("data-shown");
-    }
-    if (!done) raf = requestAnimationFrame(tick);
+    raf = requestAnimationFrame(tick);
   };
 
   const wake = () => {
@@ -137,19 +244,31 @@
     }
   };
 
+  const cancelAnim = () => {
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    last = 0;
+  };
+
   const refresh = () => {
     state.height = content.offsetHeight;
-    render();
+    applyExpandedLayout(shown || open || progress > 0);
+    if (!reduce && (animDir !== 0 || (shown && progress < 1 && progress > 0))) {
+      paintMask(progress);
+    }
   };
 
   const setOpen = (next) => {
-    if (next === open) return;
+    if (next === open && animDir === 0) return;
+
     open = next;
-    settings.open = next;
     menuBtn.setAttribute("aria-expanded", String(next));
     content.setAttribute("aria-hidden", String(!next));
     const openWord = menuBtn.querySelector(".card-nav__word--open");
     const closeWord = menuBtn.querySelector(".card-nav__word--close");
+
     if (next) {
       shown = true;
       root.dataset.open = "";
@@ -162,8 +281,43 @@
       if (closeWord) closeWord.setAttribute("aria-hidden", "true");
     }
     setLinkTabIndex();
-    refresh();
-    wake();
+
+    if (reduce) {
+      cancelAnim();
+      if (next) {
+        state.height = content.offsetHeight;
+        finishOpen();
+      } else {
+        finishClose();
+      }
+      return;
+    }
+
+    state.height = content.offsetHeight;
+    applyExpandedLayout(true);
+
+    if (next) {
+      const startingFresh = progress <= 0 && animDir === 0;
+      rebuildGrid(startingFresh);
+      animDir = 1;
+      if (progress >= 1) {
+        finishOpen();
+        return;
+      }
+    } else {
+      if (progress <= 0 && animDir === 0) {
+        finishClose();
+        return;
+      }
+      if (progress >= 1) rebuildGrid(false);
+      animDir = -1;
+    }
+
+    cancelAnim();
+    if (animDir !== 0) {
+      paintMask(progress);
+      wake();
+    }
   };
 
   menuBtn.addEventListener("click", () => setOpen(!open));
