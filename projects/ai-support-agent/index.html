@@ -22,19 +22,34 @@
   <meta name="twitter:image" content="https://diaznakh.github.io/assets/og.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-16x16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png"><link rel="stylesheet" href="../../styles.css?v=20261221-ink-all">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png"><link rel="stylesheet" href="../../styles.css?v=20261221-ui12">
   <link rel="stylesheet" href="../../card-nav.css?v=6">
   <link rel="stylesheet" href="../../specular-button.css?v=2">
   <link rel="stylesheet" href="../../noise.css?v=2">
   <link rel="stylesheet" href="../../decrypted-text.css?v=2">
   <link rel="stylesheet" href="../../spotlight-card.css?v=2">
   <link rel="stylesheet" href="../../line-sidebar.css?v=2">
+  <link rel="stylesheet" href="../../pipeline.css?v=1">
+  <link rel="stylesheet" href="../../trace.css?v=1">
+  <link rel="stylesheet" href="../../file-tree.css?v=1">
+  <link rel="stylesheet" href="../../keycaps.css?v=1">
+  <link rel="stylesheet" href="../../command-menu.css?v=1">
+  <link rel="stylesheet" href="../../sonner.css?v=1">
+  <link rel="stylesheet" href="../../code-block.css?v=1">
 <script src="../../card-nav.js?v=5" defer></script>
   <script src="../../specular-button.js?v=9" defer></script>
   <script src="../../noise.js?v=1" defer></script>
   <script src="../../decrypted-text.js?v=2" defer></script>
   <script src="../../spotlight-card.js?v=1" defer></script>
   <script src="../../line-sidebar.js?v=1" defer></script>
+  <script src="../../pipeline.js?v=1" defer></script>
+  <script src="../../trace.js?v=1" defer></script>
+  <script src="../../file-tree.js?v=1" defer></script>
+  <script src="../../sonner.js?v=1" defer></script>
+  <script src="../../command-menu.js?v=1" defer></script>
+  <script src="../../keycaps.js?v=1" defer></script>
+  <script src="../../site-footer.js?v=1" defer></script>
+  <script src="../../code-block.js?v=1" defer></script>
 </head>
 <body>
 <div class="card-nav-shell" data-card-nav data-surface="dark" data-at-top>
@@ -112,7 +127,23 @@
 
 
     <section class="case-next"><p class="eyebrow">Future iteration</p><h2>Improve retrieval and routing on the observed failures, add current policy evidence, and run a larger shadow evaluation before enabling automatic handling.</h2><div><span>Python</span><span>Naive Bayes</span><span>BM25</span><span>Guardrails</span><span>Evaluation</span></div></section>
-    <section class="case-learned">
+    
+<section class="case-detail-section" aria-labelledby="support-pipeline-title">
+  <p class="eyebrow">Pipeline / Workflow</p>
+  <h2 id="support-pipeline-title">Query to evaluation.</h2>
+  <div class="pipeline" data-pipeline data-stages="[{&quot;label&quot;:&quot;Query&quot;,&quot;detail&quot;:&quot;Normalize the customer message before classification.&quot;},{&quot;label&quot;:&quot;Naive Bayes Intent&quot;,&quot;detail&quot;:&quot;Predict intent from tokenized AmazonHelp-style text.&quot;},{&quot;label&quot;:&quot;BM25 Retrieval&quot;,&quot;detail&quot;:&quot;Rank historical cases that ground the reply.&quot;},{&quot;label&quot;:&quot;Macro-F1 Eval&quot;,&quot;detail&quot;:&quot;Held-out evaluation: 95.95% escalation recall on 150 cases.&quot;}]"></div>
+</section>
+<section class="case-detail-section" aria-labelledby="support-trace-title">
+  <p class="eyebrow">Latency / Span waterfall</p>
+  <h2 id="support-trace-title">One offline request path.</h2>
+  <div class="trace" data-trace data-title="support request" data-spans="[{&quot;name&quot;:&quot;tokenize&quot;,&quot;start&quot;:0,&quot;duration&quot;:1.2,&quot;detail&quot;:&quot;Split and normalize the inbound query&quot;},{&quot;name&quot;:&quot;classify&quot;,&quot;start&quot;:1.2,&quot;duration&quot;:2.4,&quot;detail&quot;:&quot;Naive Bayes intent prediction&quot;},{&quot;name&quot;:&quot;BM25 rank&quot;,&quot;start&quot;:3.6,&quot;duration&quot;:3.1,&quot;detail&quot;:&quot;Retrieve similar historical support cases&quot;},{&quot;name&quot;:&quot;respond&quot;,&quot;start&quot;:6.7,&quot;duration&quot;:1.5,&quot;detail&quot;:&quot;Draft grounded guidance and apply routing guardrails&quot;}]"></div>
+</section>
+<section class="case-detail-section" aria-labelledby="support-tree-title">
+  <p class="eyebrow">Repository / Layout</p>
+  <h2 id="support-tree-title">Classifier, retrieval, and eval.</h2>
+  <div class="file-tree" data-file-tree data-title="Hiver-AiChatBot" data-tree="[{&quot;name&quot;:&quot;src&quot;,&quot;open&quot;:true,&quot;children&quot;:[{&quot;name&quot;:&quot;classify.py&quot;},{&quot;name&quot;:&quot;retrieve.py&quot;},{&quot;name&quot;:&quot;route.py&quot;},{&quot;name&quot;:&quot;evaluate.py&quot;}]},{&quot;name&quot;:&quot;data&quot;,&quot;children&quot;:[{&quot;name&quot;:&quot;heldout.json&quot;},{&quot;name&quot;:&quot;intents.json&quot;}]},{&quot;name&quot;:&quot;README.md&quot;}]"></div>
+</section>
+<section class="case-learned">
       <p class="eyebrow">What I learned</p>
       <h2>Measure the route before trusting the reply.</h2>
       <ul>

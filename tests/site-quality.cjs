@@ -466,6 +466,137 @@ for (const file of [
   assert.ok(!/getContext\(\s*['"]webgl/i.test(read(path.join(root, file))), `${file} must not create a WebGL context`);
 }
 
+// --- Twelve UI components (React Bits / ReUI inspired, vanilla) ---
+const uiAssets = [
+  "terminal-replay.js", "terminal-replay.css",
+  "code-morph.js", "code-morph.css",
+  "pipeline.js", "pipeline.css",
+  "keycaps.js", "keycaps.css",
+  "command-menu.js", "command-menu.css",
+  "spec-grid.js", "spec-grid.css",
+  "trace.js", "trace.css",
+  "code-block.js", "code-block.css",
+  "timeline.css",
+  "file-tree.js", "file-tree.css",
+  "sonner.js", "sonner.css",
+  "site-footer.js"
+];
+for (const file of uiAssets) {
+  assert.ok(fs.existsSync(path.join(root, file)), `missing UI asset ${file}`);
+  if (file.endsWith(".js") || file.endsWith(".css")) {
+    const source = read(path.join(root, file));
+    assert.ok(!/#A78BFA|#a78bfa|purple|#48b5ff|#5865F2/i.test(source), `${file} must stay on the ink/acid palette`);
+    assert.ok(!/cdn\.|unpkg|jsdelivr|react|preact/i.test(source), `${file} must remain vanilla without CDN/React`);
+  }
+}
+
+assert.match(styles, /site-footer__glide/, "styles.css must include gliding footer underline");
+assert.match(styles, /contact-ist/, "styles.css must include live IST contact clock styles");
+assert.match(homepage, /data-spec-grid/, "homepage must mount Ruled Spec Grid");
+assert.match(homepage, /data-keycaps/, "homepage must mount Keycaps trigger");
+assert.match(homepage, /data-ist-clock/, "homepage contact must mount Bengaluru IST clock");
+assert.match(homepage, /Bengaluru ·/, "IST clock copy must mention Bengaluru");
+assert.match(homepage, /Open to SDE \/ DevOps/, "IST clock copy must keep availability line");
+assert.match(homepage, /95\.95% escalation recall/, "spec grid must use real support-agent metric");
+assert.match(homepage, /13 instruction-level tests/, "spec grid must use real 6502 metric");
+assert.match(homepage, /600\+ attendees/, "spec grid must use real hackathon metric");
+
+for (const file of htmlFiles) {
+  const source = read(file);
+  assert.match(source, /command-menu\.js/, `${path.relative(root, file)} must load Command Menu`);
+  assert.match(source, /sonner\.js/, `${path.relative(root, file)} must load Sonner toasts`);
+  assert.match(source, /site-footer\.js/, `${path.relative(root, file)} must load footer enhancements`);
+  assert.match(source, /keycaps\.js/, `${path.relative(root, file)} must load Keycaps`);
+  assert.match(source, /code-block\.js/, `${path.relative(root, file)} must load Code Block`);
+}
+
+const commandMenuJs = read(path.join(root, "command-menu.js"));
+assert.match(commandMenuJs, /metaKey|\.metaKey/, "command menu must support Cmd+K");
+assert.match(commandMenuJs, /ctrlKey|\.ctrlKey/, "command menu must support Ctrl+K");
+assert.match(commandMenuJs, /ArrowDown/, "command menu must support arrow navigation");
+assert.match(commandMenuJs, /Escape/, "command menu must close on Escape");
+assert.match(commandMenuJs, /diaznakh@gmail\.com/, "command menu must offer email copy");
+assert.match(commandMenuJs, /projects\/redis-server/, "command menu must jump to Mini Redis");
+assert.match(commandMenuJs, /zaid-khan-resume\.pdf/, "command menu must link the résumé PDF");
+assert.match(commandMenuJs, /linkedin\.com\/in\/zaid-khan/, "command menu must link LinkedIn");
+
+const keycapsJs = read(path.join(root, "keycaps.js"));
+assert.match(keycapsJs, /zk:command-menu/, "keycaps must open the command menu");
+assert.match(read(path.join(root, "keycaps.css")), /pointer:\s*fine/, "keycaps hover styles must require a fine pointer");
+
+const sonnerJs = read(path.join(root, "sonner.js"));
+assert.match(sonnerJs, /ZKSonner|zk:toast/, "sonner must expose a toast API");
+assert.match(read(path.join(root, "sonner.css")), /#0c0d0c|var\(--ink\)/, "sonner toast must use ink background");
+assert.match(read(path.join(root, "sonner.css")), /var\(--acid\)|#c9ff4a/, "sonner toast must use acid accent");
+
+const codeBlockJs = read(path.join(root, "code-block.js"));
+assert.match(codeBlockJs, /clipboard\.writeText/, "code block must copy on click");
+assert.match(codeBlockJs, /Code copied|zk:toast|ZKSonner/, "code block copy must trigger a toast");
+assert.match(read(path.join(root, "code-block.css")), /#141514/, "code block header must use #141514");
+
+const siteFooterJs = read(path.join(root, "site-footer.js"));
+assert.match(siteFooterJs, /Asia\/Kolkata/, "footer clock must use Asia/Kolkata");
+assert.match(siteFooterJs, /60_000|60000/, "IST clock must refresh about once a minute");
+assert.match(siteFooterJs, /pointerType\s*(?:===|!==)\s*"mouse"/, "footer glide must gate on mouse pointerType");
+assert.match(siteFooterJs, /site-footer__glide/, "footer enhancements must mount the glide underline");
+
+assert.match(redisPage, /data-terminal-replay/, "redis case study must embed Terminal Replay");
+assert.match(redisPage, /data-trace/, "redis case study must embed Trace");
+assert.match(redisPage, /data-file-tree/, "redis case study must embed File Tree");
+assert.match(redisPage, /data-code-morph/, "redis case study must embed Code Morph");
+assert.match(redisPage, /terminal-replay\.js/, "redis must load Terminal Replay script");
+assert.match(redisPage, /SET session:42|TTL session:42|SAVE/, "redis terminal replay must cover SET/GET/TTL/SAVE session");
+
+const emuPage = read(path.join(root, "projects/6502-emulator/index.html"));
+assert.match(emuPage, /data-terminal-replay/, "6502 case study must embed Terminal Replay");
+assert.match(emuPage, /data-file-tree/, "6502 case study must embed File Tree");
+assert.match(emuPage, /opcode trace|LDA #\$05/, "6502 replay should show an opcode trace session");
+
+assert.match(mazePage, /data-code-morph/, "maze case study must embed Code Morph");
+assert.match(mazePage, /Dijkstra|A\*/, "maze code morph must toggle Dijkstra vs A*");
+
+const supportPage = read(path.join(root, "projects/ai-support-agent/index.html"));
+assert.match(supportPage, /data-pipeline/, "support agent must embed Pipeline");
+assert.match(supportPage, /data-trace/, "support agent must embed Trace");
+assert.match(supportPage, /data-file-tree/, "support agent must embed File Tree");
+assert.match(supportPage, /Naive Bayes Intent|BM25 Retrieval|Macro-F1 Eval/, "support pipeline stages must match the case study");
+
+const researchPage = read(path.join(root, "projects/researchcomb/index.html"));
+assert.match(researchPage, /data-pipeline/, "researchcomb must embed Pipeline");
+assert.match(researchPage, /pipeline\.js/, "researchcomb must load Pipeline script");
+
+const aboutPage = read(path.join(root, "about/index.html"));
+assert.match(aboutPage, /timeline\.css/, "about page must load Timeline styles");
+assert.match(aboutPage, /zk-timeline/, "about page must use the Timeline markup");
+assert.match(aboutPage, /NIT Srinagar · B\.Tech|B\.Tech/, "timeline must include NIT Srinagar B.Tech");
+assert.match(aboutPage, /Cursor Hackathon/, "timeline must include Cursor Hackathon");
+assert.match(aboutPage, /GDSC|Google Developer Student Club/, "timeline must include GDSC workshops");
+assert.match(aboutPage, /IIMUN Kashmir/, "timeline must include IIMUN Kashmir");
+assert.match(read(path.join(root, "timeline.css")), /var\(--acid\)|#c9ff4a/, "timeline active markers must use acid");
+
+const terminalJs = read(path.join(root, "terminal-replay.js"));
+assert.match(terminalJs, /prefers-reduced-motion/, "terminal replay must respect reduced motion");
+assert.match(read(path.join(root, "terminal-replay.css")), /#c9ff4a|var\(--acid\)/, "terminal prompt accents must use acid");
+
+const pipelineJs = read(path.join(root, "pipeline.js"));
+assert.match(pipelineJs, /prefers-reduced-motion/, "pipeline must respect reduced motion");
+assert.match(pipelineJs, /pointerType\s*(?:===|!==)\s*"mouse"/, "pipeline hover activation must require mouse");
+assert.match(read(path.join(root, "pipeline.css")), /#c9ff4a|var\(--acid\)/, "pipeline pulse must use acid");
+
+const traceJs = read(path.join(root, "trace.js"));
+assert.match(traceJs, /pointerType\s*(?:===|!==)\s*"mouse"/, "trace hover must require mouse pointerType");
+assert.match(read(path.join(root, "trace.css")), /pointer:\s*fine/, "trace hover styles must require a fine pointer");
+
+const fileTreeJs = read(path.join(root, "file-tree.js"));
+assert.match(fileTreeJs, /aria-expanded/, "file tree folders must expose expanded state");
+
+assert.match(read(path.join(root, "spec-grid.js")), /pointerType\s*(?:===|!==)\s*"mouse"/, "spec grid hover must require mouse");
+assert.match(read(path.join(root, "spec-grid.css")), /pointer:\s*fine/, "spec grid hover styles must require a fine pointer");
+
+for (const file of uiAssets.filter((name) => name.endsWith(".js"))) {
+  assert.ok(!/getContext\(\s*['"]webgl/i.test(read(path.join(root, file))), `${file} must not create a WebGL context`);
+}
+
 const budgets = {
   ".js": 45 * 1024,
   ".css": 80 * 1024, // room for the 404 pixel data-URI backdrop
