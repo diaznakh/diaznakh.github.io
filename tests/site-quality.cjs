@@ -274,7 +274,12 @@ assert.match(receiptJs, /TEAR_THRESHOLD/, "receipt must require a pull distance 
 assert.match(receiptJs, /pointerdown/, "printed receipt must be grabbable with pointer events");
 assert.match(receiptJs, /settleAttached/, "early release must settle the receipt back attached");
 assert.match(receiptJs, /startFall/, "release after tear must let the receipt fall");
+assert.match(receiptJs, /drag\.torn\s*=\s*true/, "tear must latch irreversibly once the pull crosses the threshold");
+assert.match(receiptJs, /is-torn/, "torn visual state must stay in sync with the latch");
+assert.match(receiptJs, /lostpointercapture/, "lost pointer capture after tear must still end the drag");
+assert.ok(/if\s*\(\s*torn\s*\)\s*\{[\s\S]*?startFall/.test(receiptJs), "latched tear must fall even if the pull is dragged back down");
 assert.ok(!/TEAR_MS|autoTear|receipt:tear|data-receipt-reprint/i.test(receiptJs), "receipt must not auto-tear or reprint");
+assert.match(read(path.join(root, "receipt-printer.css")), /\.is-torn/, "CSS must style the latched torn state");
 assert.ok(!homepage.includes("Print again"), "Print again button must be removed");
 assert.ok(!/reactbits|React Bits Pro/i.test(receiptJs), "receipt printer must be an original implementation");
 assert.match(read(path.join(root, "receipt-printer.css")), /--rp-paper-w:\s*225px/, "receipt paper width stays at 225px");

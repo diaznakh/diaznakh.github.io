@@ -100,6 +100,10 @@
     feed.style.overflow = previousOverflow;
   };
 
+  const setTornVisual = (torn) => {
+    stage.classList.toggle("is-torn", Boolean(torn));
+  };
+
   const setState = (next) => {
     state = next;
     stage.dataset.state = next;
@@ -109,6 +113,7 @@
     stage.classList.toggle("is-dragging", next === "dragging");
     stage.classList.toggle("is-falling", next === "falling");
     stage.classList.toggle("is-gone", next === "gone");
+    if (next !== "dragging" && next !== "falling") setTornVisual(false);
     const hideFeed = next === "idle" || next === "ready" || next === "gone";
     feed.setAttribute("aria-hidden", hideFeed ? "true" : "false");
   };
@@ -305,11 +310,12 @@
     drag = null;
     const release = { ...pose };
     setTear(1);
+    setTornVisual(true);
 
     // Feed perspective makes position:fixed local — reparent to body.
     // Measure the untransformed layout box first, then re-apply the drag pose
     // so release does not jump from AABB vs transform mismatch.
-    // Capture painted colors before leaving .receipt-stage (CSS vars live there).
+    // Capture painted colors/clip before leaving .receipt-stage (CSS vars live there).
     const painted = getComputedStyle(paper);
     const paperBg = painted.backgroundColor;
     const paperInk = painted.color;
@@ -340,7 +346,7 @@
     setState("falling");
     feed.style.height = "0px";
     feed.style.overflow = "hidden";
-    announce("Receipt torn from the printer.");
+    announce("Receipt falling away.");
 
     if (reduceMotion.matches) {
       finishGone();
@@ -376,11 +382,32 @@
     motionFrame = requestAnimationFrame(tick);
   };
 
+  const latchTear = () => {
+    if (!drag || drag.torn) return;
+    drag.torn = true;
+    setTornVisual(true);
+    setTear(1);
+    announce("Receipt torn from the printer.");
+  };
+
   const applyDragPose = (dx, up) => {
-    // Lift away from the bottom slot; tear amount tracks upward pull.
+    // Once torn, stay detached: never drop below the tear lift or un-tear.
+    if (drag?.torn || up >= TEAR_THRESHOLD) {
+      latchTear();
+      const minUp = TEAR_THRESHOLD;
+      const heldUp = Math.max(minUp, up);
+      const lift = -Math.min(paperHeight * 0.55, heldUp * 1.05);
+      const twist = Math.max(-18, Math.min(18, dx * 0.08));
+      setPose(dx * 0.35 + twist * 0.4, lift, twist);
+      setTear(1);
+      stage.style.setProperty("--rp-curl", "0.95");
+      return;
+    }
+
+    // Pre-tear: peel with the pull, but keep the bottom flush (no torn clip yet).
     const lift = -Math.min(paperHeight * 0.55, Math.max(0, up) * 1.05);
     const twist = Math.max(-18, Math.min(18, dx * 0.08));
-    const tear = Math.max(0, Math.min(1, up / TEAR_THRESHOLD));
+    const tear = Math.max(0, Math.min(0.99, up / TEAR_THRESHOLD));
     setPose(dx * 0.35 + twist * 0.4, lift, twist);
     setTear(tear);
     stage.style.setProperty("--rp-curl", String(0.45 + tear * 0.5));
@@ -397,6 +424,7 @@
       startX: event.clientX,
       startY: event.clientY,
       claimed: false,
+      torn: false,
       samples: [{ t: event.timeStamp, y: event.clientY, x: event.clientX }]
     };
   };
@@ -443,20 +471,20 @@
   const endDrag = (event) => {
     if (!drag || drag.id !== event.pointerId) return;
 
-    // pointercancel often reports 0,0 — use the last real sample instead.
+    // pointercancel / lostpointercapture often report 0,0 — use last sample.
     let clientX = event.clientX;
     let clientY = event.clientY;
-    const canceled = event.type === "pointercancel";
+    const canceled = event.type === "pointercancel" || event.type === "lostpointercapture";
     if (canceled && drag.samples.length) {
       const last = drag.samples[drag.samples.length - 1];
       clientX = last.x;
       clientY = last.y;
     }
 
-    const dx = clientX - drag.startX;
     const up = drag.startY - clientY;
     const { vx, vy } = sampleReleaseVelocity();
     const claimed = drag.claimed;
+    const torn = drag.torn || up >= TEAR_THRESHOLD;
     drag = null;
 
     try {
@@ -467,20 +495,25 @@
       /* ignore */
     }
 
-    if (!claimed || state !== "dragging") {
+    if (!claimed || (state !== "dragging" && state !== "falling")) {
+      if (torn && state !== "falling" && state !== "gone") {
+        startFall(vx, vy);
+        return;
+      }
+      setTornVisual(false);
       setState("printed");
       setPose(0, 0, 0);
       setTear(0);
       return;
     }
 
-    if (up >= TEAR_THRESHOLD) {
-      // Torn free at the bottom slot — fall away on release.
+    // Latched tear is irreversible: always fall, even if dragged back down.
+    if (torn) {
       startFall(vx, vy);
       return;
     }
 
-    // Not far enough (or a canceled half-gesture): settle back into the slot.
+    // Not far enough: settle back into the slot.
     settleAttached();
   };
 
@@ -488,6 +521,7 @@
   paper.addEventListener("pointermove", onPointerMove, { passive: false });
   paper.addEventListener("pointerup", endDrag);
   paper.addEventListener("pointercancel", endDrag);
+  paper.addEventListener("lostpointercapture", endDrag);
 
   window.addEventListener("resize", () => {
     if (state === "printed" || state === "printing" || state === "dragging") {
