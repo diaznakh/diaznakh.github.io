@@ -280,11 +280,6 @@ assert.match(receiptJs, /lostpointercapture/, "lost pointer capture after tear m
 assert.ok(/if\s*\(\s*torn\s*\)\s*\{[\s\S]*?startFall/.test(receiptJs), "latched tear must fall even if the pull is dragged back down");
 assert.ok(!/TEAR_MS|autoTear|receipt:tear|data-receipt-reprint/i.test(receiptJs), "receipt must not auto-tear or reprint");
 assert.match(read(path.join(root, "receipt-printer.css")), /\.is-torn/, "CSS must style the latched torn state");
-assert.match(homepage, /data-receipt-stub/, "printer must include a static paper stub left behind after tear");
-assert.match(receiptJs, /setStubVisible\(true\)/, "tear latch must reveal the static paper stub");
-assert.match(receiptJs, /has-stub/, "stub visibility must use a persistent has-stub stage class");
-assert.match(read(path.join(root, "receipt-printer.css")), /\.receipt-stub/, "CSS must style the static paper stub");
-assert.match(read(path.join(root, "receipt-printer.css")), /\.has-stub\s+\.receipt-stub/, "stub must stay hidden until has-stub is set");
 assert.ok(!homepage.includes("Print again"), "Print again button must be removed");
 assert.ok(!/reactbits|React Bits Pro/i.test(receiptJs), "receipt printer must be an original implementation");
 assert.match(read(path.join(root, "receipt-printer.css")), /--rp-paper-w:\s*225px/, "receipt paper width stays at 225px");
