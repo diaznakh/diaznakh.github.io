@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0c0d0c"/>
+  <g stroke="#f1f0e9" stroke-opacity=".045" stroke-width="1">
+    <path d="M0 90h1200M0 180h1200M0 270h1200M0 360h1200M0 450h1200M0 540h1200"/>
+    <path d="M100 0v630M200 0v630M300 0v630M400 0v630M500 0v630M600 0v630M700 0v630M800 0v630M900 0v630M1000 0v630M1100 0v630"/>
+  </g>
+  <g fill="none" stroke="#f1f0e9" stroke-opacity=".14" stroke-width="1.5">
+    <path d="M980 72h92v48M1072 120v54h-38"/>
+    <path d="M1040 88h28"/>
+    <path d="M108 520h70v42M178 562h46v-28"/>
+    <path d="M154 538h24"/>
+  </g>
+  <rect x="1064" y="112" width="8" height="8" fill="#c9ff4a"/>
+  <rect x="216" y="554" width="8" height="8" fill="#c9ff4a"/>
+  <text x="96" y="292" fill="#f1f0e9" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="92" letter-spacing="-2.5">Zaid Khan</text>
+  <rect x="96" y="328" width="10" height="10" fill="#c9ff4a"/>
+  <line x1="116" y1="333" x2="520" y2="333" stroke="#c9ff4a" stroke-width="3"/>
+  <text x="96" y="392" fill="#f1f0e9" font-family="Arial, Helvetica, sans-serif" font-weight="500" font-size="34" letter-spacing="0.5">SDE · DevOps &amp; Platform · Systems &amp; AI</text>
+</svg>
