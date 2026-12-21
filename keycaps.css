@@ -47,23 +47,3 @@
 @media (prefers-reduced-motion: reduce) {
   .keycap { transition: none; }
 }
-.hero-keycaps-hint,
-.nav-keycaps-slot {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
-  color: var(--muted);
-  font: .68rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-.hero-keycaps-hint { margin-top: 1.1rem; }
-.card-nav__bar .nav-keycaps-slot {
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  pointer-events: auto;
-}
-@media (max-width: 900px) {
-  .card-nav__bar .nav-keycaps-slot { display: none; }
-}
