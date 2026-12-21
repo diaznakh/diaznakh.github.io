@@ -20,8 +20,8 @@
  */
 (() => {
   const CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*";
-  const SPEED_MS = 28;
-  const MAX_ITERATIONS = 8;
+  const SPEED_MS = 60;
+  const MAX_ITERATIONS = 18;
   const SELECTOR = [
     ".eyebrow",
     ".project-status",
