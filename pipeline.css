@@ -1,0 +1,86 @@
+/* Pipeline — horizontal workflow nodes with acid pulse. */
+.pipeline {
+  margin: 2rem 0 0;
+  border: 1px solid var(--line);
+  background: #101110;
+  padding: 18px 18px 16px;
+}
+.pipeline__track {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.pipeline__node {
+  position: relative;
+  flex: 1 1 140px;
+  min-width: 120px;
+  padding: 14px 14px 14px 12px;
+  border-right: 1px solid var(--line);
+  color: var(--muted);
+  font: .62rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.pipeline__node:last-child { border-right: 0; }
+.pipeline__node strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--paper);
+  font-size: .78rem;
+  letter-spacing: .02em;
+  text-transform: none;
+  font-weight: 700;
+}
+.pipeline__node.is-active {
+  color: var(--acid);
+}
+.pipeline__node.is-active strong { color: var(--acid); }
+.pipeline__node.is-active::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background: var(--acid);
+  box-shadow: 0 0 12px rgba(201, 255, 74, .45);
+}
+.pipeline__pulse {
+  height: 2px;
+  margin: 14px 0 12px;
+  background: rgba(241, 240, 233, .08);
+  overflow: hidden;
+  position: relative;
+}
+.pipeline__pulse > i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--acid), transparent);
+  transform: translateX(-100%);
+}
+.pipeline__pulse.is-run > i {
+  animation: pipeline-pulse 1.8s ease-in-out infinite;
+}
+.pipeline__detail {
+  min-height: 2.6em;
+  margin: 0;
+  color: #c6c7c0;
+  font: .82rem/1.55 Arial, Helvetica, sans-serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pipeline__pulse.is-run > i { animation: none; width: 100%; transform: none; opacity: .55; }
+}
+@keyframes pipeline-pulse {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(360%); }
+}
+@media (max-width: 720px) {
+  .pipeline__track { flex-direction: column; }
+  .pipeline__node { border-right: 0; border-bottom: 1px solid var(--line); min-width: 0; }
+  .pipeline__node:last-child { border-bottom: 0; }
+}

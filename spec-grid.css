@@ -1,0 +1,89 @@
+/* Ruled Spec Grid — 6-cell capability ↔ metric grid. */
+.spec-grid {
+  margin-top: 48px;
+  border: 1px solid var(--line);
+  background: #0c0d0c;
+}
+.spec-grid__intro {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: .62rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.spec-grid__cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.spec-grid__cell {
+  min-height: 168px;
+  padding: 22px 20px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+.spec-grid__cell:nth-child(3n) { border-right: 0; }
+.spec-grid__cell:nth-last-child(-n+3) { border-bottom: 0; }
+.spec-grid__idx {
+  display: block;
+  color: var(--acid);
+  font: .62rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .1em;
+}
+.spec-grid__cell h3 {
+  margin: 1.4rem 0 .7rem;
+  font-size: 1.15rem;
+  letter-spacing: -.03em;
+}
+.spec-grid__cell p {
+  margin: 0;
+  color: #969890;
+  line-height: 1.55;
+  font-size: .92rem;
+}
+.spec-grid__spec {
+  margin-top: 1rem;
+  color: var(--paper);
+  font: .72rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .04em;
+  opacity: .55;
+}
+.spec-grid__cell.is-active,
+.spec-grid__cell:focus-visible {
+  background: rgba(201, 255, 74, .045);
+  outline: none;
+}
+.spec-grid__cell.is-active .spec-grid__spec,
+.spec-grid__cell:focus-visible .spec-grid__spec {
+  color: var(--acid);
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .spec-grid__cell:hover {
+    background: rgba(201, 255, 74, .045);
+  }
+  .spec-grid__cell:hover .spec-grid__spec {
+    color: var(--acid);
+    opacity: 1;
+  }
+}
+@media (max-width: 900px) {
+  .spec-grid__cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-grid__cell:nth-child(3n) { border-right: 1px solid var(--line); }
+  .spec-grid__cell:nth-child(2n) { border-right: 0; }
+  .spec-grid__cell:nth-last-child(-n+3) { border-bottom: 1px solid var(--line); }
+  .spec-grid__cell:nth-last-child(-n+2) { border-bottom: 0; }
+}
+@media (max-width: 560px) {
+  .spec-grid__cells { grid-template-columns: 1fr; }
+  .spec-grid__cell { border-right: 0; }
+  .spec-grid__cell:last-child { border-bottom: 0; }
+}

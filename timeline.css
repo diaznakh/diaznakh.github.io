@@ -1,0 +1,70 @@
+/* Timeline — vertical milestone rail for /about/. */
+.zk-timeline {
+  position: relative;
+  margin: 0 0 80px;
+  padding-left: 0;
+}
+.zk-timeline::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 6px;
+  width: 1px;
+  background: var(--line);
+}
+.zk-timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 36px;
+  padding: 28px 0 28px 28px;
+  border-bottom: 1px solid var(--line);
+}
+.zk-timeline__item:last-child { border-bottom: 0; }
+.zk-timeline__marker {
+  position: absolute;
+  left: 2px;
+  top: 34px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #0c0d0c;
+}
+.zk-timeline__item.is-active .zk-timeline__marker,
+.zk-timeline__item:focus-within .zk-timeline__marker {
+  border-color: var(--acid);
+  background: var(--acid);
+  box-shadow: 0 0 0 4px rgba(201, 255, 74, .12);
+}
+.zk-timeline__when {
+  color: var(--acid);
+  font: .72rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .1em;
+}
+.zk-timeline__body > .eyebrow,
+.zk-timeline__role { margin: 0; color: var(--muted); font: .62rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.zk-timeline__body h3 {
+  margin: .4rem 0 .8rem;
+  font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+  letter-spacing: -.045em;
+}
+.zk-timeline__body p:last-child {
+  max-width: 760px;
+  margin: 0;
+  color: #aeb0a8;
+  line-height: 1.7;
+}
+@media (hover: hover) and (pointer: fine) {
+  .zk-timeline__item:hover .zk-timeline__marker {
+    border-color: var(--acid);
+    background: var(--acid);
+  }
+}
+@media (max-width: 720px) {
+  .zk-timeline__item { grid-template-columns: 1fr; gap: 10px; padding-left: 28px; }
+}
+/* When experience-list is upgraded to timeline, keep spacing. */
+.about-index .experience-list.zk-timeline { border-top: 0; }
+.about-index .experience-list.zk-timeline > h2 { margin: .4rem 0 1.4rem; }
