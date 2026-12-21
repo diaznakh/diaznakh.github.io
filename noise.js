@@ -16,7 +16,7 @@
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
  *
  * Fixed full-viewport film-grain overlay via tiled SVG texture. No canvas/WebGL.
- * pointer-events:none so clicks pass through. ~2–3% opacity.
+ * pointer-events:none so clicks pass through. 10% opacity (0.10).
  */
 (() => {
   if (document.querySelector(".site-noise")) return;
