@@ -337,10 +337,20 @@
   color: var(--cn-text);
 }
 
-/* Pixel-grid mask: 1px/cell canvas → mask-image, scaled with crisp edges. */
+/* Pixel-grid reveal: full-CSS-px canvas overlay with hard ink fillRect covers. */
 .card-nav__panel[data-pixel-mask] {
-  -webkit-mask-mode: alpha;
-  mask-mode: alpha;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.card-nav__pixel-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  pointer-events: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .card-nav[data-narrow] .card-nav__card {

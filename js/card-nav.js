@@ -35,6 +35,7 @@
   const OPEN_MS = 340;
   const CLOSE_MS = 280;
   const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const COVER = "#0c0d0c"; // --ink: hard-edged cover cells (no mask-image bilinear blur)
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Site palette (ink / paper / acid)
@@ -74,8 +75,9 @@
   let narrow = false;
   const state = { height: 0, bar: 60 };
 
-  // Pixel-grid mask — created lazily on first Menu open (zero load cost).
-  // Offscreen 1px/cell canvas drives mask-image with crisp pixel scaling.
+  // Pixel-grid reveal — lazy on first Menu open.
+  // Full CSS-px canvas overlay paints hard ink fillRect covers over unlit cells.
+  // Avoids CSS mask-image (Chromium bilinear-blurs scaled/composited masks).
   let mask = null;
   let progress = 0;
   let animDir = 0;
@@ -90,14 +92,10 @@
   };
 
   const clearMask = () => {
-    panel.style.removeProperty("-webkit-mask-image");
-    panel.style.removeProperty("mask-image");
-    panel.style.removeProperty("-webkit-mask-size");
-    panel.style.removeProperty("mask-size");
-    panel.style.removeProperty("-webkit-mask-repeat");
-    panel.style.removeProperty("mask-repeat");
-    panel.style.removeProperty("-webkit-mask-position");
-    panel.style.removeProperty("mask-position");
+    if (mask?.layer) {
+      mask.layer.remove();
+      mask.attached = false;
+    }
     panel.removeAttribute("data-pixel-mask");
   };
 
@@ -111,37 +109,65 @@
     return list;
   };
 
+  const cellRect = (x, y, cssW, cssH) => {
+    const x0 = x * CELL;
+    const y0 = y * CELL;
+    return {
+      x: x0,
+      y: y0,
+      w: Math.min(CELL, cssW - x0),
+      h: Math.min(CELL, cssH - y0)
+    };
+  };
+
   const ensureMask = () => {
     if (mask) return mask;
-    const canvas = document.createElement("canvas");
+    const layer = document.createElement("canvas");
+    layer.className = "card-nav__pixel-mask";
+    layer.setAttribute("aria-hidden", "true");
+    const ctx = layer.getContext("2d", { alpha: true, willReadFrequently: true });
+    ctx.imageSmoothingEnabled = false;
     mask = {
-      canvas,
-      ctx: canvas.getContext("2d", { alpha: true, willReadFrequently: true }),
+      layer,
+      ctx,
       cols: 0,
       rows: 0,
       barRows: 0,
+      cssW: 0,
+      cssH: 0,
       order: [],
-      pixels: null
+      lit: -1,
+      attached: false
     };
     return mask;
   };
 
   const rebuildGrid = (reshuffle) => {
     const m = ensureMask();
-    const width = Math.max(1, panel.offsetWidth);
-    const fullHeight = Math.max(state.bar, state.bar + Math.max(0, state.height));
-    const cols = Math.max(1, Math.ceil(width / CELL));
-    const rows = Math.max(1, Math.ceil(fullHeight / CELL));
+    const cssW = Math.max(1, Math.round(panel.offsetWidth));
+    const cssH = Math.max(
+      1,
+      Math.round(Math.max(state.bar, state.bar + Math.max(0, state.height)))
+    );
+    const cols = Math.max(1, Math.ceil(cssW / CELL));
+    const rows = Math.max(1, Math.ceil(cssH / CELL));
     const barRows = Math.max(1, Math.min(rows, Math.ceil(state.bar / CELL)));
-    const sizeChanged = m.cols !== cols || m.rows !== rows || m.barRows !== barRows;
+    const sizeChanged =
+      m.cols !== cols || m.rows !== rows || m.barRows !== barRows || m.cssW !== cssW || m.cssH !== cssH;
 
     if (sizeChanged) {
       m.cols = cols;
       m.rows = rows;
       m.barRows = barRows;
-      m.canvas.width = cols;
-      m.canvas.height = rows;
-      m.pixels = m.ctx.createImageData(cols, rows);
+      m.cssW = cssW;
+      m.cssH = cssH;
+      m.lit = -1;
+      // Bitmap == panel CSS box → 1:1 mapping, razor-sharp fillRect cells.
+      m.layer.width = cssW;
+      m.layer.height = cssH;
+      m.layer.style.width = `${cssW}px`;
+      m.layer.style.height = `${cssH}px`;
+      m.ctx.imageSmoothingEnabled = false;
     }
 
     if (reshuffle || !m.order.length || sizeChanged) {
@@ -150,43 +176,43 @@
         for (let x = 0; x < cols; x++) cells.push(y * cols + x);
       }
       m.order = shuffle(cells);
+      m.lit = -1;
     }
     return m;
   };
 
   const paintMask = (p) => {
     const m = rebuildGrid(false);
-    const { ctx, cols, barRows, order, pixels } = m;
-    const data = pixels.data;
-    data.fill(0);
+    const { ctx, layer, cols, rows, barRows, order, cssW, cssH } = m;
+    const count = order.length;
+    const lit = count === 0 ? 0 : Math.round(Math.max(0, Math.min(1, p)) * count);
 
-    // Keep the top bar fully visible while the dropdown footprint dissolves.
+    // Transparent where revealed; hard ink covers where still hidden.
+    ctx.clearRect(0, 0, cssW, cssH);
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = COVER;
+
+    const covered = new Uint8Array(cols * rows);
+    covered.fill(1);
     for (let y = 0; y < barRows; y++) {
+      for (let x = 0; x < cols; x++) covered[y * cols + x] = 0;
+    }
+    for (let k = 0; k < lit; k++) covered[order[k]] = 0;
+
+    for (let y = barRows; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
-        const i = (y * cols + x) * 4;
-        data[i] = data[i + 1] = data[i + 2] = data[i + 3] = 255;
+        if (!covered[y * cols + x]) continue;
+        const r = cellRect(x, y, cssW, cssH);
+        if (r.w > 0 && r.h > 0) ctx.fillRect(r.x, r.y, r.w, r.h);
       }
     }
 
-    const count = order.length;
-    const lit = count === 0 ? 0 : Math.round(Math.max(0, Math.min(1, p)) * count);
-    for (let k = 0; k < lit; k++) {
-      const i = order[k] * 4;
-      data[i] = data[i + 1] = data[i + 2] = data[i + 3] = 255;
+    if (!m.attached) {
+      panel.appendChild(layer);
+      m.attached = true;
     }
-
-    ctx.putImageData(pixels, 0, 0);
-    // Tiny canvas (1px/cell) — toDataURL is cheap and keeps edges crisp via mask-size.
-    const url = `url(${m.canvas.toDataURL("image/png")})`;
+    m.lit = lit;
     panel.dataset.pixelMask = "";
-    panel.style.setProperty("-webkit-mask-image", url);
-    panel.style.setProperty("mask-image", url);
-    panel.style.setProperty("-webkit-mask-size", "100% 100%");
-    panel.style.setProperty("mask-size", "100% 100%");
-    panel.style.setProperty("-webkit-mask-repeat", "no-repeat");
-    panel.style.setProperty("mask-repeat", "no-repeat");
-    panel.style.setProperty("-webkit-mask-position", "0 0");
-    panel.style.setProperty("mask-position", "0 0");
   };
 
   const applyExpandedLayout = (expanded) => {
