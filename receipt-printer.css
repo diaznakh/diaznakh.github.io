@@ -119,12 +119,18 @@
   z-index: 8;
 }
 
-.receipt-stage.is-dragging .receipt-paper,
+.receipt-stage.is-dragging .receipt-paper {
+  pointer-events: auto;
+  cursor: grabbing;
+  touch-action: none;
+}
+
+/* Serrated bottom only after the tear latches — never before threshold. */
+.receipt-stage.is-torn .receipt-paper,
 .receipt-stage.is-falling .receipt-paper {
   pointer-events: auto;
   cursor: grabbing;
   touch-action: none;
-  /* Bottom edge becomes a torn slot edge while peeling away. */
   clip-path: polygon(
     0 10px, 2.5% 0, 5% 10px, 7.5% 0, 10% 10px, 12.5% 0, 15% 10px, 17.5% 0,
     20% 10px, 22.5% 0, 25% 10px, 27.5% 0, 30% 10px, 32.5% 0, 35% 10px, 37.5% 0,
