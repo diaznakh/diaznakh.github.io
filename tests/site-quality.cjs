@@ -328,6 +328,34 @@ assert.match(reflectiveJs, /rootMargin:\s*"280px 0px"/, "reflective card should 
 assert.match(reflectiveJs, /2023BCHE008|uTheme/, "reflective card script should remain present");
 assert.match(read(path.join(root, "index.html")), /2023BCHE008/, "homepage Reflective Card must keep ID 2023BCHE008");
 
+const redisPage = read(path.join(root, "projects/redis-server/index.html"));
+assert.match(redisPage, /data-redis-playground/, "Mini Redis case study must mount the RESP playground");
+assert.match(redisPage, /redis-playground\.js/, "Mini Redis case study must load playground script");
+assert.match(redisPage, /redis-playground\.css/, "Mini Redis case study must load playground styles");
+const redisPlaygroundJs = read(path.join(root, "projects/redis-server/redis-playground.js"));
+assert.match(redisPlaygroundJs, /prefers-reduced-motion/, "Redis playground must respect reduced motion");
+assert.match(redisPlaygroundJs, /pointerType\s*===\s*"mouse"/, "Redis playground must document mouse-only pointer gating");
+assert.match(redisPlaygroundJs, /\bSAVE\b/, "Redis playground must support SAVE");
+assert.match(redisPlaygroundJs, /KEYS/, "Redis playground must support KEYS");
+assert.ok(!/#48b5ff|#ff54c4|#A78BFA|#a78bfa/i.test(redisPlaygroundJs), "Redis playground must stay on the site palette");
+assert.match(
+  read(path.join(root, "projects/redis-server/redis-playground.css")),
+  /pointer:\s*fine/,
+  "Redis playground hover styles must require a fine pointer"
+);
+
+const mazePage = read(path.join(root, "projects/maze-solver/index.html"));
+assert.match(mazePage, /data-maze-playground/, "Maze case study must mount the shared-grid playground");
+assert.match(mazePage, /maze-playground\.js/, "Maze case study must load playground script");
+assert.match(mazePage, /maze-playground\.css/, "Maze case study must load playground styles");
+const mazePlaygroundJs = read(path.join(root, "projects/maze-solver/maze-playground.js"));
+const mazePlaygroundCss = read(path.join(root, "projects/maze-solver/maze-playground.css"));
+assert.match(mazePlaygroundJs, /prefers-reduced-motion/, "Maze playground must respect reduced motion");
+assert.match(mazePlaygroundJs, /pointerType\s*===\s*"mouse"/, "Maze playground must document mouse-only pointer gating");
+assert.match(mazePlaygroundCss, /pointer:\s*fine/, "Maze playground hover styles must require a fine pointer");
+assert.match(mazePlaygroundCss, /--acid|#c9ff4a/, "Maze playground CSS must use the acid accent");
+assert.ok(!/#48b5ff|#ff54c4|#A78BFA|#a78bfa/i.test(mazePlaygroundJs + mazePlaygroundCss), "Maze playground must stay on the site palette");
+
 const budgets = {
   ".js": 45 * 1024,
   ".css": 80 * 1024, // room for the 404 pixel data-URI backdrop
