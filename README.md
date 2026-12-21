@@ -19,11 +19,43 @@ Static engineering portfolio deployed through GitHub Pages.
 
 ## Scripts
 
+Root JavaScript lives beside matching CSS where needed. Grouped by role:
+
+**Core page behavior**
 - `script.js` — homepage UI, data loading, and reveals
-- `maze-redis-demo.js` — page-specific Redis and maze sandbox
+- `boot.js` — deferred loader for shared page bootstrapping
+- `article.js` — lightweight article reading progress
+- `site-footer.js` — footer underline and Bengaluru IST clock
+
+**Page-specific demos**
+- `maze-redis-demo.js` — Maze/Redis article sandbox
 - `maze-comparison.js` — A* and Dijkstra article visualizer
 - `cpu-demo.js` — bounded 6502 case-study demo
-- `article.js` — lightweight article reading progress
+
+**Sitewide chrome**
+- `command-menu.js` — Cmd/Ctrl+K jump palette
+- `keycaps.js` — keyboard affordances that open the command menu
+- `sonner.js` — toast host for copy confirmations
+- `code-block.js` — enhanced `pre`/`code` blocks
+- `card-nav.js` — React Bits Card Nav port
+
+**Interactive widgets**
+- `receipt-printer.js` — contact-panel thermal printer
+- `terminal-replay.js` — scripted CLI replay
+- `code-morph.js` — token morph between snippets
+- `pipeline.js` — staged pipeline readout
+- `file-tree.js` — expandable folder explorer
+- `trace.js` — collapsible latency/span waterfall
+- `folder.js` — React Bits Folder port
+
+**Visual / React Bits ports**
+- `carousel.js` / `dither.js` — writing carousels and card backgrounds
+- `decrypted-text.js` / `stroke-text.js` — text animations
+- `spotlight-card.js` / `reflective-card.js` / `specular-button.js` — card and button effects
+- `logo-loop.js` / `line-sidebar.js` — logo marquee and sidebar
+- `neon-glyphs.js` / `pixel-snow.js` / `noise.js` — background effects
+
+Build helper: `scripts/build-writing.cjs` refreshes writing carousels, RSS, and sitemap from `data/blog-posts.json`.
 
 ## Validation
 
@@ -36,6 +68,6 @@ node --test tests/*.test.cjs
 ```
 
 GitHub Actions also checks external links, validates OG images, and runs
-Lighthouse against the landing page, 6502 case study, and interactive
-Maze/Redis article. The build fails when the résumé review date is older
-than 180 days.
+Lighthouse against the landing page, 6502 case study, Maze/Redis article, and
+ResearchComb article (`/blog/building-researchcomb.html`). The build fails when
+the résumé review date is older than 180 days.
