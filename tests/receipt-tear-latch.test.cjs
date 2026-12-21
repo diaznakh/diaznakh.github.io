@@ -53,7 +53,7 @@ test("held pull after tear never drops below threshold", () => {
 });
 
 test("receipt-printer.js latches torn and falls on latched release", () => {
-  const js = fs.readFileSync(path.join(__dirname, "..", "receipt-printer.js"), "utf8");
+  const js = fs.readFileSync(path.join(__dirname, "..", "js/receipt-printer.js"), "utf8");
   assert.match(js, /torn:\s*false/, "drag state must track torn");
   assert.match(js, /drag\.torn\s*=\s*true/, "tear must latch on drag.torn");
   assert.match(js, /is-torn/, "torn visual class must be used");
@@ -72,7 +72,7 @@ test("receipt-printer.js latches torn and falls on latched release", () => {
 });
 
 test("receipt-printer.css shows serrated bottom only when torn or falling", () => {
-  const css = fs.readFileSync(path.join(__dirname, "..", "receipt-printer.css"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "..", "css/receipt-printer.css"), "utf8");
   assert.match(css, /\.is-torn\s+\.receipt-paper/, "torn class owns serrated bottom");
   assert.ok(
     !/\.is-dragging\s+\.receipt-paper\s*\{[^}]*clip-path/s.test(css),

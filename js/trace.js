@@ -4,7 +4,7 @@
   const loadCss = (file) => {
     const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("trace.js"));
     if (!script?.src) return;
-    const href = new URL("trace.css?v=1", script.src).href;
+    const href = new URL("../css/trace.css?v=1", script.src).href;
     if (document.querySelector(`link[data-ui-css="trace.css"]`)) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";

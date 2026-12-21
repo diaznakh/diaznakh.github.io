@@ -56,7 +56,7 @@ for (const file of htmlFiles) {
   }
 }
 
-const styles = read(path.join(root, "styles.css"));
+const styles = read(path.join(root, "css/styles.css"));
 assert.ok(!styles.includes('@import "tailwindcss"'), "Remove the unresolved Tailwind import");
 
 for (const project of ["6502-emulator", "ai-support-agent", "maze-solver", "redis-server"]) {
@@ -118,11 +118,11 @@ for (const file of htmlFiles) {
   assert.ok(!source.includes("card-nav__cta--wide"), `${file} must not hardcode an expanded-menu GitHub CTA`);
 }
 
-const cardNavJs = read(path.join(root, "card-nav.js"));
+const cardNavJs = read(path.join(root, "js/card-nav.js"));
 assert.ok(!cardNavJs.includes("card-nav__cta--wide") || cardNavJs.includes("never clone"), "card-nav must not mount an expanded-menu GitHub CTA");
 assert.match(cardNavJs, /cta--wide[\s\S]*remove\(\)/, "card-nav should strip any leftover wide GitHub CTA nodes");
 
-const cardNavCss = read(path.join(root, "card-nav.css"));
+const cardNavCss = read(path.join(root, "css/card-nav.css"));
 assert.match(
   cardNavCss,
   /\.card-nav\[data-narrow\]\s+\.card-nav__menu\s*\{[^}]*grid-column:\s*1/s,
@@ -144,7 +144,7 @@ assert.match(
   "narrow card-nav bar must use 1fr auto 1fr so the logo stays centered"
 );
 
-const specularJs = read(path.join(root, "specular-button.js"));
+const specularJs = read(path.join(root, "js/specular-button.js"));
 assert.match(specularJs, /MAX_ACTIVE_LIGHTS/, "specular buttons must cap concurrent logical lights");
 assert.match(specularJs, /card-nav__cta/, "specular pool must prioritize the nav GitHub CTA");
 assert.match(
@@ -160,18 +160,18 @@ assert.match(
 );
 assert.match(specularJs, /drawImage/, "shared specular renderer must blit into each button canvas");
 assert.match(
-  read(path.join(root, "neon-glyphs.js")),
+  read(path.join(root, "js/neon-glyphs.js")),
   /rebuildAfterRestore/,
   "Neon Glyphs must rebuild GPU resources after webglcontextrestored"
 );
 assert.ok(
   !/0 0 0 1\.5px var\(--sb-rim\)|0 0 26px 2px var\(--sb-glow\)|--sb-rim:|--sb-glow:/.test(
-    read(path.join(root, "specular-button.css"))
+    read(path.join(root, "css/specular-button.css"))
   ),
   "specular buttons must not use the PR #39 static neon CSS halo"
 );
 
-const specularCss = read(path.join(root, "specular-button.css"));
+const specularCss = read(path.join(root, "css/specular-button.css"));
 assert.match(
   specularCss,
   /\.project-case-actions a\.specular-button:not\(:first-child\)[\s\S]*?--sb-text-color:\s*#f1f0e9/,
@@ -193,7 +193,7 @@ assert.match(
   "specular buttons keep soft depth shadow only; edge light is WebGL"
 );
 
-const folderCss = read(path.join(root, "folder.css"));
+const folderCss = read(path.join(root, "css/folder.css"));
 assert.match(folderCss, /\.project-folders\s*\{[^}]*align-items:\s*stretch/, "project folder grid must stretch cards for shared CTA baseline");
 assert.match(folderCss, /grid-template-rows:\s*subgrid/, "folder cards must subgrid so titles, paragraphs, and CTAs share row tracks");
 assert.match(folderCss, /\.project-folder-meta\s*\{[^}]*display:\s*contents/, "folder meta must hoist children into the card subgrid");
@@ -288,11 +288,11 @@ assert.ok(!receiptHtml.includes("2023BCHE008"), "receipt must omit enrolment num
 assert.ok(!receiptHtml.includes("AI-Powered Customer Support Agent"), "receipt must not list full projects");
 assert.ok(!receiptHtml.includes("Operations Lead"), "receipt must not list full leadership");
 assert.ok(!homepage.includes("#A78BFA") && !homepage.includes("#a78bfa"), "homepage must not use React Bits default purple");
-const strokeJs = read(path.join(root, "stroke-text.js"));
+const strokeJs = read(path.join(root, "js/stroke-text.js"));
 assert.match(strokeJs, /prefers-reduced-motion/, "StrokeText must respect reduced motion");
 assert.match(strokeJs, /Commons Clause/, "StrokeText port must keep the React Bits license notice");
 assert.ok(!strokeJs.includes("#A78BFA") && !strokeJs.includes("#a78bfa"), "StrokeText must not use the default purple stroke");
-const receiptJs = read(path.join(root, "receipt-printer.js"));
+const receiptJs = read(path.join(root, "js/receipt-printer.js"));
 assert.match(receiptJs, /prefers-reduced-motion/, "receipt printer must respect reduced motion");
 assert.match(receiptJs, /IntersectionObserver/, "receipt printer should start when scrolled into view");
 assert.match(receiptJs, /QUOTES/, "receipt printer must rotate quotes");
@@ -309,17 +309,17 @@ assert.match(receiptJs, /is-torn/, "torn visual state must stay in sync with the
 assert.match(receiptJs, /lostpointercapture/, "lost pointer capture after tear must still end the drag");
 assert.ok(/if\s*\(\s*torn\s*\)\s*\{[\s\S]*?startFall/.test(receiptJs), "latched tear must fall even if the pull is dragged back down");
 assert.ok(!/TEAR_MS|autoTear|receipt:tear|data-receipt-reprint/i.test(receiptJs), "receipt must not auto-tear or reprint");
-assert.match(read(path.join(root, "receipt-printer.css")), /\.is-torn/, "CSS must style the latched torn state");
+assert.match(read(path.join(root, "css/receipt-printer.css")), /\.is-torn/, "CSS must style the latched torn state");
 assert.ok(!homepage.includes("Print again"), "Print again button must be removed");
 assert.ok(!/reactbits|React Bits Pro/i.test(receiptJs), "receipt printer must be an original implementation");
-assert.match(read(path.join(root, "receipt-printer.css")), /--rp-paper-w:\s*225px/, "receipt paper width stays at 225px");
-assert.match(read(path.join(root, "receipt-printer.css")), /\.receipt-paper__inner\s*\{[^}]*padding:\s*28px/, "taller receipt should use extra vertical padding");
+assert.match(read(path.join(root, "css/receipt-printer.css")), /--rp-paper-w:\s*225px/, "receipt paper width stays at 225px");
+assert.match(read(path.join(root, "css/receipt-printer.css")), /\.receipt-paper__inner\s*\{[^}]*padding:\s*28px/, "taller receipt should use extra vertical padding");
 assert.ok(!homepage.includes("Drag the receipt up to tear it off"), "hint text above the printer must be removed");
-assert.ok(!/receipt-panel[\s\S]{0,200}border:\s*1px/.test(read(path.join(root, "receipt-printer.css"))), "receipt panel must not use a boxed outline");
-assert.ok(!/\.receipt-reprint/.test(read(path.join(root, "receipt-printer.css"))), "reprint styles must be removed");
+assert.ok(!/receipt-panel[\s\S]{0,200}border:\s*1px/.test(read(path.join(root, "css/receipt-printer.css"))), "receipt panel must not use a boxed outline");
+assert.ok(!/\.receipt-reprint/.test(read(path.join(root, "css/receipt-printer.css"))), "reprint styles must be removed");
 
-const carouselJs = read(path.join(root, "carousel.js"));
-const carouselCss = read(path.join(root, "carousel.css"));
+const carouselJs = read(path.join(root, "js/carousel.js"));
+const carouselCss = read(path.join(root, "css/carousel.css"));
 assert.match(carouselJs, /Commons Clause/, "Carousel port must keep the React Bits license notice");
 assert.match(carouselJs, /prefers-reduced-motion/, "Carousel must respect reduced motion");
 assert.match(carouselCss, /pointer:\s*fine/, "Carousel hover styles must require a fine pointer");
@@ -344,8 +344,8 @@ assert.match(writingPage, /theme-color" content="#0c0d0c"/, "writing page theme-
 assert.match(writingPage, /data-rb-carousel/, "writing page must use the Carousel");
 assert.equal((writingPage.match(/data-rb-carousel/g) || []).length, 2, "writing featured and archive must both use the Carousel");
 
-const ditherJs = read(path.join(root, "dither.js"));
-const ditherCss = read(path.join(root, "dither.css"));
+const ditherJs = read(path.join(root, "js/dither.js"));
+const ditherCss = read(path.join(root, "css/dither.css"));
 assert.match(ditherJs, /Commons Clause/, "Dither port must keep the React Bits license notice");
 assert.match(ditherJs, /prefers-reduced-motion/, "Dither must respect reduced motion");
 assert.match(ditherJs, /pointerType\s*===\s*"mouse"/, "Dither pointer interaction must require mouse pointerType");
@@ -360,7 +360,7 @@ assert.match(homepage, /dither\.css/, "homepage must load the Dither styles");
 assert.match(writingPage, /dither\.js/, "writing page must load the Dither script");
 assert.match(writingPage, /dither\.css/, "writing page must load the Dither styles");
 
-const reflectiveJs = read(path.join(root, "reflective-card.js"));
+const reflectiveJs = read(path.join(root, "js/reflective-card.js"));
 assert.match(reflectiveJs, /rootMargin:\s*"280px 0px"/, "reflective card should lazy-boot near the viewport");
 assert.match(reflectiveJs, /2023BCHE008|uTheme/, "reflective card script should remain present");
 assert.match(read(path.join(root, "index.html")), /2023BCHE008/, "homepage Reflective Card must keep ID 2023BCHE008");
@@ -393,8 +393,8 @@ assert.match(mazePlaygroundCss, /pointer:\s*fine/, "Maze playground hover styles
 assert.match(mazePlaygroundCss, /--acid|#c9ff4a/, "Maze playground CSS must use the acid accent");
 assert.ok(!/#48b5ff|#ff54c4|#A78BFA|#a78bfa/i.test(mazePlaygroundJs + mazePlaygroundCss), "Maze playground must stay on the site palette");
 
-const decryptedJs = read(path.join(root, "decrypted-text.js"));
-const decryptedCss = read(path.join(root, "decrypted-text.css"));
+const decryptedJs = read(path.join(root, "js/decrypted-text.js"));
+const decryptedCss = read(path.join(root, "css/decrypted-text.css"));
 assert.match(decryptedJs, /Commons Clause/, "DecryptedText port must keep the React Bits license notice");
 assert.match(decryptedJs, /prefers-reduced-motion/, "DecryptedText must respect reduced motion");
 assert.match(decryptedJs, /IntersectionObserver/, "DecryptedText must reveal on scroll via IntersectionObserver");
@@ -405,8 +405,8 @@ assert.match(homepage, /decrypted-text\.css/, "homepage must load DecryptedText 
 assert.match(decryptedJs, /SPEED_MS\s*=\s*6[0-5]|SPEED_MS\s*=\s*55/, "DecryptedText scramble tick must stay in the ~55–65ms range");
 assert.match(decryptedJs, /MAX_ITERATIONS\s*=\s*(1[5-9]|20)/, "DecryptedText sequential lock-in must span enough ticks for a visible scramble");
 
-const spotlightJs = read(path.join(root, "spotlight-card.js"));
-const spotlightCss = read(path.join(root, "spotlight-card.css"));
+const spotlightJs = read(path.join(root, "js/spotlight-card.js"));
+const spotlightCss = read(path.join(root, "css/spotlight-card.css"));
 assert.match(spotlightJs, /Commons Clause/, "Spotlight Card port must keep the React Bits license notice");
 assert.match(spotlightJs, /pointerType\s*===\s*"mouse"/, "Spotlight Card must require mouse pointerType");
 assert.match(spotlightJs, /pointer:\s*fine|pointer: fine/, "Spotlight Card must gate on fine pointer media");
@@ -417,8 +417,8 @@ assert.match(homepage, /spotlight-card\.js/, "homepage must load Spotlight Card"
 assert.match(homepage, /capability-grid/, "homepage skills cards remain available for Spotlight Card");
 assert.match(read(path.join(root, "about/index.html")), /spotlight-card\.js/, "about page must load Spotlight Card");
 
-const logoLoopJs = read(path.join(root, "logo-loop.js"));
-const logoLoopCss = read(path.join(root, "logo-loop.css"));
+const logoLoopJs = read(path.join(root, "js/logo-loop.js"));
+const logoLoopCss = read(path.join(root, "css/logo-loop.css"));
 assert.match(logoLoopJs, /Commons Clause/, "Logo Loop port must keep the React Bits license notice");
 assert.match(logoLoopJs, /prefers-reduced-motion/, "Logo Loop must respect reduced motion");
 assert.match(logoLoopJs, /C\+\+17/, "Logo Loop must include C++17");
@@ -429,8 +429,8 @@ assert.ok(!logoLoopJs.includes("#A78BFA") && !logoLoopCss.includes("purple"), "L
 assert.match(homepage, /data-logo-loop/, "homepage must mount Logo Loop");
 assert.match(homepage, /logo-loop\.js/, "homepage must load Logo Loop");
 
-const lineSidebarJs = read(path.join(root, "line-sidebar.js"));
-const lineSidebarCss = read(path.join(root, "line-sidebar.css"));
+const lineSidebarJs = read(path.join(root, "js/line-sidebar.js"));
+const lineSidebarCss = read(path.join(root, "css/line-sidebar.css"));
 assert.match(lineSidebarJs, /Commons Clause/, "Line Sidebar port must keep the React Bits license notice");
 assert.match(lineSidebarJs, /1200/, "Line Sidebar must stay desktop-only at >=1200px");
 assert.match(lineSidebarCss, /min-width:\s*1200px/, "Line Sidebar CSS must hide below 1200px");
@@ -439,8 +439,8 @@ assert.match(redisPage, /line-sidebar\.js/, "case studies must load Line Sidebar
 assert.match(read(path.join(root, "blog/maze-redis-integration.html")), /line-sidebar\.js/, "blog articles must load Line Sidebar");
 assert.ok(!homepage.includes("line-sidebar.js"), "homepage must not load Line Sidebar");
 
-const noiseJs = read(path.join(root, "noise.js"));
-const noiseCss = read(path.join(root, "noise.css"));
+const noiseJs = read(path.join(root, "js/noise.js"));
+const noiseCss = read(path.join(root, "css/noise.css"));
 assert.match(noiseJs, /Commons Clause/, "Noise port must keep the React Bits license notice");
 assert.match(noiseCss, /pointer-events:\s*none/, "Noise overlay must not capture pointers");
 assert.match(noiseCss, /opacity:\s*0\.10/, "Noise opacity must be 10% (0.10)");
@@ -457,28 +457,28 @@ for (const file of htmlFiles) {
 }
 
 for (const file of [
-  "decrypted-text.js",
-  "spotlight-card.js",
-  "logo-loop.js",
-  "line-sidebar.js",
-  "noise.js"
+  "js/decrypted-text.js",
+  "js/spotlight-card.js",
+  "js/logo-loop.js",
+  "js/line-sidebar.js",
+  "js/noise.js"
 ]) {
   assert.ok(!/getContext\(\s*['"]webgl/i.test(read(path.join(root, file))), `${file} must not create a WebGL context`);
 }
 
 // --- Twelve UI components (React Bits / ReUI inspired, vanilla) ---
 const uiAssets = [
-  "terminal-replay.js", "terminal-replay.css",
-  "code-morph.js", "code-morph.css",
-  "pipeline.js", "pipeline.css",
-  "keycaps.js", "keycaps.css",
-  "command-menu.js", "command-menu.css",
-  "trace.js", "trace.css",
-  "code-block.js", "code-block.css",
-  "timeline.css",
-  "file-tree.js", "file-tree.css",
-  "sonner.js", "sonner.css",
-  "site-footer.js"
+  "js/terminal-replay.js", "css/terminal-replay.css",
+  "js/code-morph.js", "css/code-morph.css",
+  "js/pipeline.js", "css/pipeline.css",
+  "js/keycaps.js", "css/keycaps.css",
+  "js/command-menu.js", "css/command-menu.css",
+  "js/trace.js", "css/trace.css",
+  "js/code-block.js", "css/code-block.css",
+  "css/timeline.css",
+  "js/file-tree.js", "css/file-tree.css",
+  "js/sonner.js", "css/sonner.css",
+  "js/site-footer.js"
 ];
 for (const file of uiAssets) {
   assert.ok(fs.existsSync(path.join(root, file)), `missing UI asset ${file}`);
@@ -512,7 +512,7 @@ for (const file of htmlFiles) {
   assert.match(source, /code-block\.js/, `${path.relative(root, file)} must load Code Block`);
 }
 
-const commandMenuJs = read(path.join(root, "command-menu.js"));
+const commandMenuJs = read(path.join(root, "js/command-menu.js"));
 assert.match(commandMenuJs, /metaKey|\.metaKey/, "command menu must support Cmd+K");
 assert.match(commandMenuJs, /ctrlKey|\.ctrlKey/, "command menu must support Ctrl+K");
 assert.match(commandMenuJs, /ArrowDown/, "command menu must support arrow navigation");
@@ -522,21 +522,21 @@ assert.match(commandMenuJs, /projects\/redis-server/, "command menu must jump to
 assert.match(commandMenuJs, /zaid-khan-resume\.pdf/, "command menu must link the résumé PDF");
 assert.match(commandMenuJs, /linkedin\.com\/in\/zaid-khan/, "command menu must link LinkedIn");
 
-const keycapsJs = read(path.join(root, "keycaps.js"));
+const keycapsJs = read(path.join(root, "js/keycaps.js"));
 assert.match(keycapsJs, /zk:command-menu/, "keycaps must open the command menu");
-assert.match(read(path.join(root, "keycaps.css")), /pointer:\s*fine/, "keycaps hover styles must require a fine pointer");
+assert.match(read(path.join(root, "css/keycaps.css")), /pointer:\s*fine/, "keycaps hover styles must require a fine pointer");
 
-const sonnerJs = read(path.join(root, "sonner.js"));
+const sonnerJs = read(path.join(root, "js/sonner.js"));
 assert.match(sonnerJs, /ZKSonner|zk:toast/, "sonner must expose a toast API");
-assert.match(read(path.join(root, "sonner.css")), /#0c0d0c|var\(--ink\)/, "sonner toast must use ink background");
-assert.match(read(path.join(root, "sonner.css")), /var\(--acid\)|#c9ff4a/, "sonner toast must use acid accent");
+assert.match(read(path.join(root, "css/sonner.css")), /#0c0d0c|var\(--ink\)/, "sonner toast must use ink background");
+assert.match(read(path.join(root, "css/sonner.css")), /var\(--acid\)|#c9ff4a/, "sonner toast must use acid accent");
 
-const codeBlockJs = read(path.join(root, "code-block.js"));
+const codeBlockJs = read(path.join(root, "js/code-block.js"));
 assert.match(codeBlockJs, /clipboard\.writeText/, "code block must copy on click");
 assert.match(codeBlockJs, /Code copied|zk:toast|ZKSonner/, "code block copy must trigger a toast");
-assert.match(read(path.join(root, "code-block.css")), /#141514/, "code block header must use #141514");
+assert.match(read(path.join(root, "css/code-block.css")), /#141514/, "code block header must use #141514");
 
-const siteFooterJs = read(path.join(root, "site-footer.js"));
+const siteFooterJs = read(path.join(root, "js/site-footer.js"));
 assert.match(siteFooterJs, /Asia\/Kolkata/, "footer clock must use Asia/Kolkata");
 assert.match(siteFooterJs, /60_000|60000/, "IST clock must refresh about once a minute");
 assert.match(siteFooterJs, /pointerType\s*(?:===|!==)\s*"mouse"/, "footer glide must gate on mouse pointerType");
@@ -574,29 +574,29 @@ assert.match(aboutPage, /NIT Srinagar · B\.Tech|B\.Tech/, "timeline must includ
 assert.match(aboutPage, /Cursor Hackathon/, "timeline must include Cursor Hackathon");
 assert.match(aboutPage, /GDSC|Google Developer Student Club/, "timeline must include GDSC workshops");
 assert.match(aboutPage, /IIMUN Kashmir/, "timeline must include IIMUN Kashmir");
-assert.match(read(path.join(root, "timeline.css")), /var\(--acid\)|#c9ff4a/, "timeline active markers must use acid");
+assert.match(read(path.join(root, "css/timeline.css")), /var\(--acid\)|#c9ff4a/, "timeline active markers must use acid");
 
-const terminalJs = read(path.join(root, "terminal-replay.js"));
+const terminalJs = read(path.join(root, "js/terminal-replay.js"));
 assert.match(terminalJs, /prefers-reduced-motion/, "terminal replay must respect reduced motion");
-assert.match(read(path.join(root, "terminal-replay.css")), /#c9ff4a|var\(--acid\)/, "terminal prompt accents must use acid");
+assert.match(read(path.join(root, "css/terminal-replay.css")), /#c9ff4a|var\(--acid\)/, "terminal prompt accents must use acid");
 
-const pipelineJs = read(path.join(root, "pipeline.js"));
+const pipelineJs = read(path.join(root, "js/pipeline.js"));
 assert.match(pipelineJs, /prefers-reduced-motion/, "pipeline must respect reduced motion");
 assert.match(pipelineJs, /pointerType\s*(?:===|!==)\s*"mouse"/, "pipeline hover activation must require mouse");
-assert.match(read(path.join(root, "pipeline.css")), /#c9ff4a|var\(--acid\)/, "pipeline pulse must use acid");
+assert.match(read(path.join(root, "css/pipeline.css")), /#c9ff4a|var\(--acid\)/, "pipeline pulse must use acid");
 
-const traceJs = read(path.join(root, "trace.js"));
+const traceJs = read(path.join(root, "js/trace.js"));
 assert.match(traceJs, /pointerType\s*(?:===|!==)\s*"mouse"/, "trace hover must require mouse pointerType");
-assert.match(read(path.join(root, "trace.css")), /pointer:\s*fine/, "trace hover styles must require a fine pointer");
+assert.match(read(path.join(root, "css/trace.css")), /pointer:\s*fine/, "trace hover styles must require a fine pointer");
 
-const fileTreeJs = read(path.join(root, "file-tree.js"));
+const fileTreeJs = read(path.join(root, "js/file-tree.js"));
 assert.match(fileTreeJs, /aria-expanded/, "file tree folders must expose expanded state");
 
 assert.match(styles, /border-collapse:\s*collapse/, "site tables must collapse borders");
 assert.match(styles, /\.article-shell table[\s\S]*border:\s*1px solid var\(--line\)|\.project-shell th[\s\S]*border:\s*1px solid var\(--line\)/, "site tables must use uniform --line hairlines");
-assert.match(read(path.join(root, "line-sidebar.css")), /max-width:\s*calc\(\(100vw - min\(1180px,\s*92vw\)\)/, "line sidebar must stay inside the left content gutter");
-assert.match(read(path.join(root, "line-sidebar.css")), /max-width:\s*1479px[\s\S]*\.line-sidebar__label\s*\{[^}]*display:\s*none/, "line sidebar labels must hide until the gutter can hold them");
-assert.match(read(path.join(root, "timeline.css")), /grid-template-columns:\s*28px/, "timeline rail/dots need a dedicated gutter column");
+assert.match(read(path.join(root, "css/line-sidebar.css")), /max-width:\s*calc\(\(100vw - min\(1180px,\s*92vw\)\)/, "line sidebar must stay inside the left content gutter");
+assert.match(read(path.join(root, "css/line-sidebar.css")), /max-width:\s*1479px[\s\S]*\.line-sidebar__label\s*\{[^}]*display:\s*none/, "line sidebar labels must hide until the gutter can hold them");
+assert.match(read(path.join(root, "css/timeline.css")), /grid-template-columns:\s*28px/, "timeline rail/dots need a dedicated gutter column");
 assert.match(commandMenuJs, /requestIdleCallback/, "command menu init should idle on the homepage budget");
 assert.match(sonnerJs, /requestIdleCallback/, "sonner init should idle on the homepage budget");
 assert.match(siteFooterJs, /requestIdleCallback/, "footer underline/IST clock should idle on the homepage budget");

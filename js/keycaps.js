@@ -4,7 +4,7 @@
   const loadCss = (file) => {
     const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("keycaps.js"));
     if (!script?.src) return;
-    const href = new URL("keycaps.css?v=1", script.src).href;
+    const href = new URL("../css/keycaps.css?v=1", script.src).href;
     if (document.querySelector(`link[data-ui-css="keycaps.css"]`)) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
