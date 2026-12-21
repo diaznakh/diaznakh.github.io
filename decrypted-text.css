@@ -1,0 +1,28 @@
+/* Decrypted Text — React Bits port styles. Site palette only. */
+[data-decrypted-text] {
+  display: inline;
+  font-variant-ligatures: none;
+  white-space: inherit;
+}
+
+[data-decrypted-text] .dt-char {
+  display: inline-block;
+  min-width: 0.45ch;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-decrypted-text] .dt-char.is-space {
+  min-width: 0.35ch;
+}
+
+[data-decrypted-text] .dt-char.is-scrambled {
+  color: var(--acid, #c9ff4a);
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-decrypted-text] .dt-char.is-scrambled {
+    color: inherit;
+    opacity: 1;
+  }
+}

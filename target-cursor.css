@@ -1,0 +1,116 @@
+/* Target Cursor — React Bits inspired acid-lime reticle. Mouse / fine pointer only. */
+.target-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 260;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% -50%;
+  transition: opacity 120ms ease;
+  mix-blend-mode: normal;
+}
+
+.target-cursor.is-visible {
+  opacity: 1;
+}
+
+.target-cursor.is-hidden-for-field {
+  opacity: 0;
+}
+
+.target-cursor__bracket {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: var(--acid, #c9ff4a);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.92;
+  transition:
+    top 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    left 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    right 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    bottom 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-radius 160ms ease;
+}
+
+.target-cursor__bracket--tl {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.target-cursor__bracket--tr {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.target-cursor__bracket--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.target-cursor__bracket--br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+.target-cursor__dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--acid, #c9ff4a);
+  translate: -50% -50%;
+  opacity: 0.85;
+}
+
+.target-cursor.is-locked .target-cursor__dot {
+  opacity: 0.35;
+}
+
+.target-cursor.is-pressed .target-cursor__bracket {
+  width: 9px;
+  height: 9px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-target-cursor,
+  html.has-target-cursor body {
+    cursor: none;
+  }
+
+  html.has-target-cursor.has-target-cursor-field,
+  html.has-target-cursor.has-target-cursor-field body,
+  html.has-target-cursor.has-target-cursor-field a,
+  html.has-target-cursor.has-target-cursor-field button {
+    cursor: auto;
+  }
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .target-cursor {
+    display: none !important;
+  }
+
+  html.has-target-cursor,
+  html.has-target-cursor body {
+    cursor: auto !important;
+  }
+}
