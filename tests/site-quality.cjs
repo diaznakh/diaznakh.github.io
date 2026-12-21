@@ -361,6 +361,83 @@ assert.match(mazePlaygroundCss, /pointer:\s*fine/, "Maze playground hover styles
 assert.match(mazePlaygroundCss, /--acid|#c9ff4a/, "Maze playground CSS must use the acid accent");
 assert.ok(!/#48b5ff|#ff54c4|#A78BFA|#a78bfa/i.test(mazePlaygroundJs + mazePlaygroundCss), "Maze playground must stay on the site palette");
 
+const decryptedJs = read(path.join(root, "decrypted-text.js"));
+const decryptedCss = read(path.join(root, "decrypted-text.css"));
+assert.match(decryptedJs, /Commons Clause/, "DecryptedText port must keep the React Bits license notice");
+assert.match(decryptedJs, /prefers-reduced-motion/, "DecryptedText must respect reduced motion");
+assert.match(decryptedJs, /IntersectionObserver/, "DecryptedText must reveal on scroll via IntersectionObserver");
+assert.ok(!decryptedJs.includes("#A78BFA") && !decryptedJs.includes("#a78bfa"), "DecryptedText must not use React Bits default purple");
+assert.ok(!decryptedCss.includes("#A78BFA") && !decryptedCss.includes("purple"), "DecryptedText CSS must stay on the site palette");
+assert.match(homepage, /decrypted-text\.js/, "homepage must load DecryptedText");
+assert.match(homepage, /decrypted-text\.css/, "homepage must load DecryptedText styles");
+
+const spotlightJs = read(path.join(root, "spotlight-card.js"));
+const spotlightCss = read(path.join(root, "spotlight-card.css"));
+assert.match(spotlightJs, /Commons Clause/, "Spotlight Card port must keep the React Bits license notice");
+assert.match(spotlightJs, /pointerType\s*===\s*"mouse"/, "Spotlight Card must require mouse pointerType");
+assert.match(spotlightJs, /pointer:\s*fine|pointer: fine/, "Spotlight Card must gate on fine pointer media");
+assert.match(spotlightCss, /pointer:\s*fine/, "Spotlight Card hover styles must require a fine pointer");
+assert.match(spotlightCss, /#c9ff4a|var\(--acid/, "Spotlight Card must use acid-lime light");
+assert.ok(!spotlightJs.includes("#A78BFA") && !spotlightCss.includes("purple"), "Spotlight Card must stay on the site palette");
+assert.match(homepage, /spotlight-card\.js/, "homepage must load Spotlight Card");
+assert.match(homepage, /capability-grid/, "homepage skills cards remain available for Spotlight Card");
+assert.match(read(path.join(root, "about/index.html")), /spotlight-card\.js/, "about page must load Spotlight Card");
+
+const logoLoopJs = read(path.join(root, "logo-loop.js"));
+const logoLoopCss = read(path.join(root, "logo-loop.css"));
+assert.match(logoLoopJs, /Commons Clause/, "Logo Loop port must keep the React Bits license notice");
+assert.match(logoLoopJs, /prefers-reduced-motion/, "Logo Loop must respect reduced motion");
+assert.match(logoLoopJs, /C\+\+17/, "Logo Loop must include C++17");
+assert.match(logoLoopJs, /GitHub Actions/, "Logo Loop must include GitHub Actions");
+assert.match(logoLoopCss, /mask-image|webkit-mask-image/, "Logo Loop must soft-fade the marquee edges");
+assert.match(logoLoopCss, /animation-play-state:\s*paused/, "Logo Loop must pause on hover");
+assert.ok(!logoLoopJs.includes("#A78BFA") && !logoLoopCss.includes("purple"), "Logo Loop must stay on the site palette");
+assert.match(homepage, /data-logo-loop/, "homepage must mount Logo Loop");
+assert.match(homepage, /logo-loop\.js/, "homepage must load Logo Loop");
+
+const lineSidebarJs = read(path.join(root, "line-sidebar.js"));
+const lineSidebarCss = read(path.join(root, "line-sidebar.css"));
+assert.match(lineSidebarJs, /Commons Clause/, "Line Sidebar port must keep the React Bits license notice");
+assert.match(lineSidebarJs, /1200/, "Line Sidebar must stay desktop-only at >=1200px");
+assert.match(lineSidebarCss, /min-width:\s*1200px/, "Line Sidebar CSS must hide below 1200px");
+assert.match(lineSidebarJs, /pointerType\s*===\s*"mouse"/, "Line Sidebar proximity must require mouse pointerType");
+assert.match(redisPage, /line-sidebar\.js/, "case studies must load Line Sidebar");
+assert.match(read(path.join(root, "blog/maze-redis-integration.html")), /line-sidebar\.js/, "blog articles must load Line Sidebar");
+assert.ok(!homepage.includes("line-sidebar.js"), "homepage must not load Line Sidebar");
+
+const noiseJs = read(path.join(root, "noise.js"));
+const noiseCss = read(path.join(root, "noise.css"));
+assert.match(noiseJs, /Commons Clause/, "Noise port must keep the React Bits license notice");
+assert.match(noiseCss, /pointer-events:\s*none/, "Noise overlay must not capture pointers");
+assert.match(noiseCss, /opacity:\s*0\.0(2|3)/, "Noise opacity must stay ultra-subtle (~2–3%)");
+assert.match(noiseJs, /site-noise/, "Noise must inject the site-noise overlay");
+assert.ok(!/getContext\(\s*['"]webgl/i.test(noiseJs), "Noise must not create a WebGL context");
+assert.match(homepage, /noise\.js/, "homepage must load Noise");
+assert.match(homepage, /noise\.css/, "homepage must load Noise styles");
+
+const targetCursorJs = read(path.join(root, "target-cursor.js"));
+const targetCursorCss = read(path.join(root, "target-cursor.css"));
+assert.match(targetCursorJs, /Commons Clause/, "Target Cursor port must keep the React Bits license notice");
+assert.match(targetCursorJs, /pointerType\s*===\s*"mouse"/, "Target Cursor must require mouse pointerType");
+assert.match(targetCursorJs, /prefers-reduced-motion/, "Target Cursor must respect reduced motion");
+assert.match(targetCursorCss, /pointer:\s*fine/, "Target Cursor must require a fine pointer");
+assert.match(targetCursorCss, /#c9ff4a|var\(--acid/, "Target Cursor must use acid-lime brackets");
+assert.match(targetCursorJs, /input, textarea|FIELD_SELECTOR/, "Target Cursor must stay clear of text inputs");
+assert.ok(!targetCursorJs.includes("#A78BFA") && !targetCursorCss.includes("purple"), "Target Cursor must stay on the site palette");
+assert.match(homepage, /target-cursor\.js/, "homepage must load Target Cursor");
+assert.match(homepage, /target-cursor\.css/, "homepage must load Target Cursor styles");
+
+for (const file of [
+  "decrypted-text.js",
+  "spotlight-card.js",
+  "logo-loop.js",
+  "line-sidebar.js",
+  "noise.js",
+  "target-cursor.js"
+]) {
+  assert.ok(!/getContext\(\s*['"]webgl/i.test(read(path.join(root, file))), `${file} must not create a WebGL context`);
+}
+
 const budgets = {
   ".js": 45 * 1024,
   ".css": 80 * 1024, // room for the 404 pixel data-URI backdrop
