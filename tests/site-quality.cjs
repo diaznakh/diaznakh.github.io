@@ -370,6 +370,8 @@ assert.ok(!decryptedJs.includes("#A78BFA") && !decryptedJs.includes("#a78bfa"), 
 assert.ok(!decryptedCss.includes("#A78BFA") && !decryptedCss.includes("purple"), "DecryptedText CSS must stay on the site palette");
 assert.match(homepage, /decrypted-text\.js/, "homepage must load DecryptedText");
 assert.match(homepage, /decrypted-text\.css/, "homepage must load DecryptedText styles");
+assert.match(decryptedJs, /SPEED_MS\s*=\s*6[0-5]|SPEED_MS\s*=\s*55/, "DecryptedText scramble tick must stay in the ~55–65ms range");
+assert.match(decryptedJs, /MAX_ITERATIONS\s*=\s*(1[5-9]|20)/, "DecryptedText sequential lock-in must span enough ticks for a visible scramble");
 
 const spotlightJs = read(path.join(root, "spotlight-card.js"));
 const spotlightCss = read(path.join(root, "spotlight-card.css"));
@@ -415,25 +417,19 @@ assert.ok(!/getContext\(\s*['"]webgl/i.test(noiseJs), "Noise must not create a W
 assert.match(homepage, /noise\.js/, "homepage must load Noise");
 assert.match(homepage, /noise\.css/, "homepage must load Noise styles");
 
-const targetCursorJs = read(path.join(root, "target-cursor.js"));
-const targetCursorCss = read(path.join(root, "target-cursor.css"));
-assert.match(targetCursorJs, /Commons Clause/, "Target Cursor port must keep the React Bits license notice");
-assert.match(targetCursorJs, /pointerType\s*===\s*"mouse"/, "Target Cursor must require mouse pointerType");
-assert.match(targetCursorJs, /prefers-reduced-motion/, "Target Cursor must respect reduced motion");
-assert.match(targetCursorCss, /pointer:\s*fine/, "Target Cursor must require a fine pointer");
-assert.match(targetCursorCss, /#c9ff4a|var\(--acid/, "Target Cursor must use acid-lime brackets");
-assert.match(targetCursorJs, /input, textarea|FIELD_SELECTOR/, "Target Cursor must stay clear of text inputs");
-assert.ok(!targetCursorJs.includes("#A78BFA") && !targetCursorCss.includes("purple"), "Target Cursor must stay on the site palette");
-assert.match(homepage, /target-cursor\.js/, "homepage must load Target Cursor");
-assert.match(homepage, /target-cursor\.css/, "homepage must load Target Cursor styles");
+assert.ok(!fs.existsSync(path.join(root, "target-cursor.js")), "target-cursor.js must be removed");
+assert.ok(!fs.existsSync(path.join(root, "target-cursor.css")), "target-cursor.css must be removed");
+for (const file of htmlFiles) {
+  const source = read(file);
+  assert.ok(!source.includes("target-cursor"), `${file} must not reference Target Cursor`);
+}
 
 for (const file of [
   "decrypted-text.js",
   "spotlight-card.js",
   "logo-loop.js",
   "line-sidebar.js",
-  "noise.js",
-  "target-cursor.js"
+  "noise.js"
 ]) {
   assert.ok(!/getContext\(\s*['"]webgl/i.test(read(path.join(root, file))), `${file} must not create a WebGL context`);
 }
