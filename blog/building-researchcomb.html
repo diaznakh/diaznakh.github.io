@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="../css/spotlight-card.css?v=2">
   <link rel="stylesheet" href="../css/line-sidebar.css?v=3">
 <script src="../js/article.js?v=20260902-upgrade1" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Building ResearchComb to Keep Claims Tied to Sources","description":"Why I built ResearchComb, how its research workflows keep claims tied to sources inside Codex and Antigravity, and how to install the current v0.5.23 bundle.","datePublished":"2026-10-20","dateModified":"2026-10-20","mainEntityOfPage":"https://diaznakh.github.io/blog/building-researchcomb.html","author":{"@type":"Person","name":"Zaid Khan","url":"https://diaznakh.github.io/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Building ResearchComb to Keep Claims Tied to Sources","description":"Why I built ResearchComb, how its research workflows keep claims tied to sources inside Codex and Antigravity, and how to install the current v0.5.23 bundle.","datePublished":"2026-10-20","dateModified":"2026-12-21","mainEntityOfPage":"https://diaznakh.github.io/blog/building-researchcomb.html","author":{"@type":"Person","name":"Zaid Khan","url":"https://diaznakh.github.io/"}}</script>
   <script src="../js/card-nav.js?v=5" defer></script>
   <script src="../js/specular-button.js?v=9" defer></script>
   <script src="../js/noise.js?v=1" defer></script>
@@ -84,8 +84,8 @@
       <div class="article-callout"><span>The core idea</span><strong>Keep bibliographic identity, link access, and claim support as separate records, and reuse source and claim IDs across every stage of the task.</strong></div>
 
       <h2>How the workflows fit together</h2>
-      <p>Codex and Antigravity already browse, read files, and run commands. ResearchComb adds portable skill folders they can load: a general <code>researchcomb</code> router, twelve focused research workflows, and a separate <code>comb-update</code> command that checks GitHub only when asked.</p>
-      <p>The focused workflows cover surveys, investigations, source summaries, comparisons, paper-to-code audits, implementation plans, manuscripts, critiques, citation checks, experiment loops, reproductions, and a one-request topic-to-paper path called <code>comb-paper</code>. I do not ask the model to invent a pipeline each time. I ask it to load the skill that already names the stages.</p>
+      <p>Codex and Antigravity already browse, read files, and run commands. ResearchComb adds portable skill folders they can load: a general <code>researchcomb</code> router, eleven focused research workflows, and a separate <code>comb-update</code> command that checks GitHub only when asked.</p>
+      <p>The focused workflows include <code>comb-sweep</code>, <code>comb-investigate</code>, <code>comb-digest</code>, <code>comb-part</code>, <code>comb-trace</code>, <code>comb-weave</code>, <code>comb-snag</code>, <code>comb-check</code>, <code>comb-cycle</code>, and a one-request topic-to-paper path called <code>comb-paper</code>. Deprecated aliases redirect to the renamed skills. I do not ask the model to invent a pipeline each time. I ask it to load the skill that already names the stages.</p>
       <p><code>comb-paper</code> is the long path in one request: find and assess sources, read and compare evidence, draft to a requested length, then critique and verify. It keeps one <a href="https://github.com/diaznakh/ResearchComb/blob/main/skills/researchcomb/references/evidence-record.md" target="_blank" rel="noreferrer">shared evidence record</a> throughout. For open-ended live research it attempts the scholarly sources in the shared guide and follows citation trails; five papers is only the discovery floor. It skips live search when you supply a closed corpus. Experiments need authorization. If the evidence is not enough, the draft is labelled partial.</p>
       <p>Claims in the record can be <strong>supported</strong>, <strong>qualified</strong>, <strong>contradicted</strong>, <strong>unsupported</strong>, or <strong>unverified</strong>. A substantial task can save <code>evidence.json</code>; a narrow lookup can stay as a compact table in context. That is the same separation the case study starts from: identity is not support.</p>
 
@@ -103,14 +103,15 @@ Use your native plugin installer if it accepts this
 GitHub repository; otherwise copy every complete skill
 folder under skills/, including supporting files, into
 your user skills directory. Confirm researchcomb and all
-thirteen comb-* commands are available. Do not execute
+eleven comb-* commands are available (plus
+deprecated aliases). Do not execute
 repository code during installation.</code></pre>
       <p>The host may ask for its normal approval to fetch GitHub or write to its skills directory. A bare link may only open the repository; the instruction above is what requests installation.</p>
       <p>If you prefer the Codex CLI, the same pin looks like this:</p>
       <pre class="article-code"><code>codex plugin marketplace add https://github.com/diaznakh/ResearchComb.git --ref c43d1dcaef4d930c463fe51ab31ae60a1999fc73
 codex plugin add researchcomb@researchcomb</code></pre>
       <p>Start a new chat after installation. If plugins are unavailable in your Codex surface, the README says to ask <code>$skill-installer</code> to install every complete folder under <code>skills/</code> from that commit.</p>
-      <p>For Antigravity, copy every complete folder under <code>skills/</code> into <code>~/.gemini/config/skills/</code> for all workspaces, or into the workspace <code>.agents/skills/</code> directory for one project. Check <strong>Customizations → Installed → Skills &amp; Rules</strong> for <code>researchcomb</code> and the thirteen <code>comb-*</code> skills.</p>
+      <p>For Antigravity, copy every complete folder under <code>skills/</code> into <code>~/.gemini/config/skills/</code> for all workspaces, or into the workspace <code>.agents/skills/</code> directory for one project. Check <strong>Customizations → Installed → Skills &amp; Rules</strong> for <code>researchcomb</code> and the eleven <code>comb-*</code> skills (plus deprecated aliases).</p>
       <p>Then give it a task. In Codex, type <code>$</code> and select a skill. In Antigravity, use a <code>/comb-*</code> slash command. Plain-language requests such as “Use comb-check to…” work in either host:</p>
       <pre class="article-code"><code>Use comb-paper to draft a 3,000–3,500-word sourced
 literature review on when retrieval-augmented generation
@@ -127,7 +128,7 @@ paper.md with evidence.json and checks.md for me to revise.</code></pre>
 
       <h2>What the recorded runs actually cover</h2>
       <p>I am not going to treat passing tests as a user count or a quality guarantee. The public case study and README record native Codex runs on 8–9 October 2026. Earlier focused workflow cases passed 11 / 11. The one-request <code>comb-paper</code> case produced 567 measured body words inside a requested 400–600 range, preserved source IDs, and used two supplied synthetic excerpts—it did not browse or run experiments. An earlier long manuscript case produced 6,201 measured body words. An experiment kept an improvement and rejected a regression within its two-trial budget. A reproduction case correctly reported a mismatched claimed result as not reproduced.</p>
-      <p>Eight research cases use synthetic fixtures. Antigravity skill installation was checked; its behavioral tests remain unverified. Passing tests do not guarantee research accuracy.</p>
+      <p>Eight research cases use synthetic fixtures. Antigravity skill installation was checked, and an initial Antigravity <code>comb-check</code> run on Windows has been verified (<a href="https://github.com/diaznakh/ResearchComb/issues/11" target="_blank" rel="noreferrer">#11</a>/<a href="https://github.com/diaznakh/ResearchComb/pull/12" target="_blank" rel="noreferrer">#12</a>). Broader behavioural runs across the renamed skills are still to be refreshed. Passing tests do not guarantee research accuracy.</p>
 
       <h2>What I am not promising next</h2>
       <p>The repository does not publish a roadmap. The remaining limits are already documented: inaccessible sources stay recorded, experiments need an authorized local environment, recurring monitoring needs the host’s scheduler, and ResearchComb does not provision cloud compute. Outputs can still be wrong. Check sources, citations, calculations, code, and conclusions before relying on them.</p>
