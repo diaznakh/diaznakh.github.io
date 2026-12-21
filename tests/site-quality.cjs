@@ -174,8 +174,8 @@ assert.ok(
 const specularCss = read(path.join(root, "specular-button.css"));
 assert.match(
   specularCss,
-  /\.project-case-actions a\.specular-button:not\(:first-child\)[\s\S]*?--sb-text-color:\s*#0c0d0c/,
-  "secondary case-study CTAs must use ink text on paper pages"
+  /\.project-case-actions a\.specular-button:not\(:first-child\)[\s\S]*?--sb-text-color:\s*#f1f0e9/,
+  "secondary case-study CTAs must use paper text on ink pages"
 );
 assert.match(
   specularCss,
@@ -210,9 +210,11 @@ assert.match(
 
 for (const project of ["6502-emulator", "ai-support-agent", "maze-solver", "redis-server", "researchcomb"]) {
   const source = read(path.join(root, "projects", project, "index.html"));
+  assert.match(source, /theme-color" content="#0c0d0c"/, `${project} theme-color must match ink`);
+  assert.match(source, /data-surface="dark"/, `${project} Card Nav must use the dark surface`);
   assert.ok(
-    !/data-sb-text="#f1f0e9"/.test(source),
-    `${project} must not use paper-colored specular button text on paper pages`
+    !/data-surface="light"/.test(source),
+    `${project} must not use light Card Nav surface`
   );
 }
 
@@ -221,9 +223,35 @@ assert.match(styles, /\.work\s*\{[^}]*background:\s*var\(--ink\)/, "homepage Wor
 assert.match(styles, /\.work-index\s*\{[^}]*background:\s*var\(--ink\)/, "Work index page must use the ink background");
 assert.match(styles, /\.writing\s*\{[^}]*background:\s*var\(--ink\)/, "homepage Writing section must use the ink background");
 assert.match(styles, /\.writing-index\s*\{[^}]*background:\s*var\(--ink\)/, "Writing index page must use the ink background");
+assert.match(styles, /\.article-page\s*\{[^}]*background:\s*var\(--ink\)/, "article pages must use the ink background");
+assert.match(styles, /\.project-page\s*\{[^}]*background:\s*var\(--ink\)/, "case study pages must use the ink background");
 assert.match(styles, /--ink:#0c0d0c/, "site ink color must remain #0c0d0c");
 assert.match(styles, /--paper:#f1f0e9/, "site paper color must remain #f1f0e9");
 assert.match(styles, /--acid:#c9ff4a/, "site acid color must remain #c9ff4a");
+
+// No page/section surfaces may paint a light --paper / white / off-white background.
+const lightSurfaceRe =
+  /\.(?:article-page|project-page|work-index|writing-index|about-index|hero|work|writing|case-story-grid\s+section|case-facts\s+div|case-evidence|project-outcomes\s+div)\s*\{[^}]*background(?:-color)?:\s*(?:var\(--paper\)|#f1f0e9|#f7f6ef|#fff(?:fff)?|#ffffff|#fcfbf8)\b/i;
+assert.ok(
+  !lightSurfaceRe.test(styles),
+  "body/main/section surfaces must not use light --paper / white / off-white backgrounds"
+);
+assert.ok(
+  !/\.article-page\s*\{[^}]*background:\s*#f1f0e9/.test(styles),
+  "article-page must not keep the legacy paper background"
+);
+assert.ok(
+  !/\.project-page\s*\{[^}]*background:\s*var\(--paper\)/.test(styles),
+  "project-page must not keep the legacy paper background"
+);
+
+for (const file of htmlFiles) {
+  const source = read(file);
+  assert.match(source, /theme-color" content="#0c0d0c"/, `${file} theme-color must be ink #0c0d0c`);
+  if (source.includes("data-card-nav") || source.includes("card-nav-shell")) {
+    assert.match(source, /data-surface="dark"/, `${file} Card Nav must use dark surface`);
+  }
+}
 assert.match(
   specularCss,
   /\.recruiter-actions a\.specular-button[\s\S]*?--sb-text-color:\s*#f1f0e9/,
