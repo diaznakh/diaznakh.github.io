@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { SafeCPU6502, parseProgram, FLAGS, EXAMPLES } = require("../cpu-demo.js");
+const { SafeCPU6502, parseProgram, FLAGS, EXAMPLES } = require("../js/cpu-demo.js");
 
 const cpu = new SafeCPU6502(parseProgram("A9 05 69 03 8D 00 02"));
 cpu.run();

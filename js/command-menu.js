@@ -4,7 +4,7 @@
   const loadCss = (file) => {
     const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("command-menu.js"));
     if (!script?.src) return;
-    const href = new URL("command-menu.css?v=1", script.src).href;
+    const href = new URL("../css/command-menu.css?v=1", script.src).href;
     if (document.querySelector(`link[data-ui-css="command-menu.css"]`)) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";

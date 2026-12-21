@@ -4,7 +4,7 @@
   const loadCss = (file) => {
     const script = document.currentScript || [...document.scripts].find((node) => node.src && node.src.includes("sonner.js"));
     if (!script?.src) return;
-    const href = new URL("sonner.css?v=1", script.src).href;
+    const href = new URL("../css/sonner.css?v=1", script.src).href;
     if (document.querySelector(`link[data-ui-css="sonner.css"]`)) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";

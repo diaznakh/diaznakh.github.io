@@ -13,47 +13,47 @@ Static engineering portfolio deployed through GitHub Pages.
 - `llms.txt` — machine-readable site description and key links
 - `data/linkedin-posts.json` — manually maintained LinkedIn tracker
 - `data/blog-posts.json` — shared writing metadata (local articles and external LinkedIn posts); run `node scripts/build-writing.cjs` after editing to refresh the React Bits article carousels (homepage writing, writing featured, writing archive), RSS, and sitemap
-- `carousel.js` / `carousel.css` — vanilla port of the React Bits Carousel used in article sections
-- `dither.js` / `dither.css` — vanilla port of the React Bits Dither background inside article carousel cards
+- `js/carousel.js` / `css/carousel.css` — vanilla port of the React Bits Carousel used in article sections
+- `js/dither.js` / `css/dither.css` — vanilla port of the React Bits Dither background inside article carousel cards
 - `data/resume.json` — résumé path and review date used by freshness checks
 
-## Scripts
+## Scripts & styles
 
-Root JavaScript lives beside matching CSS where needed. Grouped by role:
+Shared stylesheets live in `css/`. Shared JavaScript lives in `js/`. Project playgrounds keep local assets under `projects/maze-solver/` and `projects/redis-server/`. Grouped by role:
 
 **Core page behavior**
-- `script.js` — homepage UI, data loading, and reveals
-- `boot.js` — deferred loader for shared page bootstrapping
-- `article.js` — lightweight article reading progress
-- `site-footer.js` — footer underline and Bengaluru IST clock
+- `js/script.js` — homepage UI, data loading, and reveals
+- `js/boot.js` — deferred loader for shared page bootstrapping
+- `js/article.js` — lightweight article reading progress
+- `js/site-footer.js` — footer underline and Bengaluru IST clock
 
 **Page-specific demos**
-- `maze-redis-demo.js` — Maze/Redis article sandbox
-- `maze-comparison.js` — A* and Dijkstra article visualizer
-- `cpu-demo.js` — bounded 6502 case-study demo
+- `js/maze-redis-demo.js` — Maze/Redis article sandbox
+- `js/maze-comparison.js` — A* and Dijkstra article visualizer
+- `js/cpu-demo.js` — bounded 6502 case-study demo
 
 **Sitewide chrome**
-- `command-menu.js` — Cmd/Ctrl+K jump palette
-- `keycaps.js` — keyboard affordances that open the command menu
-- `sonner.js` — toast host for copy confirmations
-- `code-block.js` — enhanced `pre`/`code` blocks
-- `card-nav.js` — React Bits Card Nav port
+- `js/command-menu.js` — Cmd/Ctrl+K jump palette
+- `js/keycaps.js` — keyboard affordances that open the command menu
+- `js/sonner.js` — toast host for copy confirmations
+- `js/code-block.js` — enhanced `pre`/`code` blocks
+- `js/card-nav.js` — React Bits Card Nav port
 
 **Interactive widgets**
-- `receipt-printer.js` — contact-panel thermal printer
-- `terminal-replay.js` — scripted CLI replay
-- `code-morph.js` — token morph between snippets
-- `pipeline.js` — staged pipeline readout
-- `file-tree.js` — expandable folder explorer
-- `trace.js` — collapsible latency/span waterfall
-- `folder.js` — React Bits Folder port
+- `js/receipt-printer.js` — contact-panel thermal printer
+- `js/terminal-replay.js` — scripted CLI replay
+- `js/code-morph.js` — token morph between snippets
+- `js/pipeline.js` — staged pipeline readout
+- `js/file-tree.js` — expandable folder explorer
+- `js/trace.js` — collapsible latency/span waterfall
+- `js/folder.js` — React Bits Folder port
 
 **Visual / React Bits ports**
-- `carousel.js` / `dither.js` — writing carousels and card backgrounds
-- `decrypted-text.js` / `stroke-text.js` — text animations
-- `spotlight-card.js` / `reflective-card.js` / `specular-button.js` — card and button effects
-- `logo-loop.js` / `line-sidebar.js` — logo marquee and sidebar
-- `neon-glyphs.js` / `pixel-snow.js` / `noise.js` — background effects
+- `js/carousel.js` / `js/dither.js` — writing carousels and card backgrounds
+- `js/decrypted-text.js` / `js/stroke-text.js` — text animations
+- `js/spotlight-card.js` / `js/reflective-card.js` / `js/specular-button.js` — card and button effects
+- `js/logo-loop.js` / `js/line-sidebar.js` — logo marquee and sidebar
+- `js/neon-glyphs.js` / `js/pixel-snow.js` / `js/noise.js` — background effects
 
 Build helper: `scripts/build-writing.cjs` refreshes writing carousels, RSS, and sitemap from `data/blog-posts.json`.
 

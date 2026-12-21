@@ -10,5 +10,6 @@ For coding tasks, use [Ponytail](https://github.com/DietrichGebert/ponytail/tree
 
 Static site. No package install. The default image already provides Node.js 22 and Python 3.
 
+- Layout: shared stylesheets live in `css/`; shared scripts live in `js/`. HTML pages, feeds, and content directories stay at their public URLs. Project playground assets stay under `projects/maze-solver/` and `projects/redis-server/`.
 - Dev server: from the repository root, `python3 -m http.server 4173 --bind 0.0.0.0`. Cloud Agent `start` runs that command and exits without starting a second server when `http://127.0.0.1:4173/` already responds.
 - Validation: `node scripts/build-writing.cjs --check`, `node tests/site-quality.cjs`, and `node --test tests/*.test.cjs`. See README.
