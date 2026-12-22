@@ -7,8 +7,8 @@ const external = {
   summary: "A & B",
   category: "LinkedIn",
   url: "https://www.linkedin.com/posts/example-activity-1",
-  date: "2026-11-01",
-  updated: "2026-11-01"
+  date: "2026-12-31",
+  updated: "2026-12-31"
 };
 const sorted = validatePosts([...posts, addition, external]);
 assert.equal(sorted[0].url, external.url);

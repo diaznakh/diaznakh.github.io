@@ -8,18 +8,18 @@
     <language>en</language>
     <atom:link href="https://diaznakh.github.io/rss.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>ResearchComb Website and v0.6.0 Open-Source Research Workflow Suite</title>
+      <link>https://www.linkedin.com/posts/diaznakh_opensource-ai-developertools-share-7541107937231138816-pT1e/</link>
+      <guid isPermaLink="true">https://www.linkedin.com/posts/diaznakh_opensource-ai-developertools-share-7541107937231138816-pT1e/</guid>
+      <pubDate>Mon, 21 Dec 2026 18:30:00 GMT</pubDate>
+      <description>Launching the ResearchComb website and v0.6.0 — an open-source research workflow suite with 11 comb-* commands, a shared evidence.json + checks.md audit trail, and support for Codex, Cursor, Claude Code, and Antigravity with no server or extra API keys.</description>
+    </item>
+    <item>
       <title>Building ResearchComb to Keep Claims Tied to Sources</title>
       <link>https://diaznakh.github.io/blog/building-researchcomb.html</link>
       <guid isPermaLink="true">https://diaznakh.github.io/blog/building-researchcomb.html</guid>
       <pubDate>Mon, 19 Oct 2026 18:30:00 GMT</pubDate>
       <description>Why I built ResearchComb, how its workflows keep claims tied to sources inside Codex and Antigravity, and how to install the current v0.5.23 bundle.</description>
-    </item>
-    <item>
-      <title>ResearchComb Open-Source Research Toolkit for Codex and Antigravity</title>
-      <link>https://www.linkedin.com/posts/diaznakh_github-diaznakhresearchcomb-activity-7513998248806715392-v-l6</link>
-      <guid isPermaLink="true">https://www.linkedin.com/posts/diaznakh_github-diaznakhresearchcomb-activity-7513998248806715392-v-l6</guid>
-      <pubDate>Wed, 07 Oct 2026 18:30:00 GMT</pubDate>
-      <description>I’m sharing ResearchComb — an open-source research toolkit designed for Codex and Antigravity, directly inside your AI chat. There’s no ResearchComb server, separate app, or API key to configure.</description>
     </item>
     <item>
       <title>What The Imitation Game Taught Me About System Design</title>
