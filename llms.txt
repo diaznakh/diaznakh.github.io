@@ -23,7 +23,7 @@ The site is static HTML, CSS, and vanilla JavaScript, hosted on GitHub Pages. Pr
 ## Writing
 
 - [Building ResearchComb to Keep Claims Tied to Sources](https://diaznakh.github.io/blog/building-researchcomb.html)
-- [ResearchComb Open-Source Research Toolkit for Codex and Antigravity](https://www.linkedin.com/posts/diaznakh_github-diaznakhresearchcomb-activity-7513998248806715392-v-l6) (LinkedIn)
+- [ResearchComb Website and v0.6.0 Open-Source Research Workflow Suite](https://www.linkedin.com/posts/diaznakh_opensource-ai-developertools-share-7541107937231138816-pT1e/) (LinkedIn)
 - [What The Imitation Game Taught Me About System Design](https://diaznakh.github.io/blog/imitation-game-system-design.html)
 - [Connecting My Maze Visualizer to Redis](https://diaznakh.github.io/blog/maze-redis-integration.html)
 - [Why Dijkstra Beat A* in My Tiny Maze](https://diaznakh.github.io/blog/astar-vs-dijkstra.html)
